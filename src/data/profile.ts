@@ -25,7 +25,7 @@ export const internships: { org: string; role: string | null; dates: string | nu
   { org: 'Future Interns', role: 'Full-stack development intern', dates: 'Oct to Nov 2025' },
 ]
 
-// From the resume. Shown at the top of the About page.
+// From the resume and LinkedIn. Shown at the top of the About page.
 export const achievements = [
   {
     title: '1st place and Project Excellence Award, Tech Anveshanam',
@@ -35,12 +35,80 @@ export const achievements = [
     title: 'Best Technical Implementation, Colossus 3.0',
     detail: 'National-level 24-hour hackathon at Dr. Ambedkar Institute of Technology, Bengaluru (Nov 2026). Cybersecurity track, 70 finalist teams shortlisted from 2,500+ registrations.',
   },
+  {
+    title: '1st place, ABBS Bangalore Autonomous Hackathon',
+    detail: 'With RESQ (Feb 2026), a street-animal rescue platform: photo and map reports for citizens, case dashboards for NGOs, clinic maps and adoption tracking. Built with React, Supabase and Leaflet.',
+  },
 ]
 
 export const research = [
   {
     title: 'Pattern of an AI Playwright',
-    detail: "Co-authored with Manoj Bharadwaj. Presented at the National Level Students' Conference, St. Francis College, Bengaluru (Oct 2026).",
+    detail: "Co-authored with Manoj Bharadwaj. Presented at the National Level Students' Conference, St. Francis College, Bengaluru (Oct 2026), and published in its proceedings (ISBN 978-93-47490-03-3). We gave Claude, ChatGPT, Gemini and Perplexity the same prompt across six genres and matched the 24 stories to classic structures: genre decided the structure more than the model did.",
+  },
+]
+
+// Posts from my LinkedIn, newest first. Shown on the About page under "From LinkedIn".
+export const linkedinPosts: { date: string; title: string; line: string; url: string }[] = [
+  {
+    date: 'Dec 2026',
+    title: 'Research paper published',
+    line: '"Pattern of an AI Playwright" is out in the St. Francis College conference proceedings.',
+    url: 'https://www.linkedin.com/posts/bipinjr_research-ai-llms-activity-7537715730922758144-LfC2',
+  },
+  {
+    date: 'Dec 2026',
+    title: 'Best Technical Implementation at Colossus 3.0',
+    line: 'Team Zenith built DECODR, an Android app, in 24 hours at Dr. AIT, Bengaluru.',
+    url: 'https://www.linkedin.com/posts/bipinjr_hackathon-colossus3-drait-activity-7537713331906748416-qdtl',
+  },
+  {
+    date: 'Oct 2026',
+    title: '1st place at Tech Anveshanam',
+    line: 'Scam Decoder won the Project Excellence Award: it explains every trick in a scam message, call or screenshot, in 9 Indian languages.',
+    url: 'https://www.linkedin.com/posts/bipinjr_techanveshanam-klesnc-cybersecurity-activity-7519812556165865472-RW4A',
+  },
+  {
+    date: 'Oct 2026',
+    title: 'Campus Ambassador for Code-A-Nova',
+    line: 'Campus lead for KLE BCA, Rajajinagar, helping students find internships and hackathons.',
+    url: 'https://www.linkedin.com/posts/bipinjr_id-activity-7511459591264677888-U5hz',
+  },
+  {
+    date: 'Sep 2026',
+    title: 'Built and deployed an AI agent in a 2-day workshop',
+    line: 'A LangChain agent on Groq behind a FastAPI REST API, packaged with Docker and deployed to Vercel, Render and Railway.',
+    url: 'https://www.linkedin.com/posts/bipinjr_github-bipinjrdockerrworkshop-a-docker-activity-7510377788911136768-uCtC',
+  },
+  {
+    date: 'Apr 2026',
+    title: 'Tech Lead for HackMarch 2.0',
+    line: "Built and ran klesnc.online, the official site for KLE SNC's BCA and MCA hackathon: registrations and live updates.",
+    url: 'https://www.linkedin.com/posts/bipinjr_hackmarch2-techlead-webdevelopment-activity-7454400489263222784-fmLy',
+  },
+  {
+    date: 'Apr 2026',
+    title: "Jain University's national hackathon",
+    line: 'Represented KLE SNC with KrishiDrishti 3.0 and PestGuard, an AI assistant for crop monitoring and pest detection.',
+    url: 'https://www.linkedin.com/posts/bipinjr_webdevelopment-klesnc-agritech-activity-7454410583568924672-F_uj',
+  },
+  {
+    date: 'Apr 2026',
+    title: "HACK MALENADU'26",
+    line: 'A 24-hour national innovation sprint at PESITM, Shivamogga, with 2,356 registered participants.',
+    url: 'https://www.linkedin.com/posts/bipinjr_hackmalenadu-hackathon-pesitm-activity-7454434933147631616-NA_8',
+  },
+  {
+    date: 'Feb 2026',
+    title: '1st place at the ABBS Bangalore Autonomous Hackathon',
+    line: 'RESQ helps citizens report street animals in need and lets NGOs pick up and track each case.',
+    url: 'https://www.linkedin.com/posts/bipinjr_hackathonwin-animalrescue-activity-7433535700387647488-yS4r',
+  },
+  {
+    date: 'Feb 2026',
+    title: 'Emotion recognition from speech',
+    line: 'A CNN-LSTM model that recognises 6 emotions from voice recordings, built during my CodeAlpha internship.',
+    url: 'https://www.linkedin.com/posts/bipinjr_google-colab-activity-7432438802180296704-ules',
   },
 ]
 
