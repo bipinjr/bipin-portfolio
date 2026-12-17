@@ -10,6 +10,38 @@ import { offers, profile } from '../data/profile'
 // Page frame: top bar with links and the local time, the pull cord that switches day and dusk,
 // and the dark closing section with the footer.
 
+const SITE = 'https://bipinjr.vercel.app'
+const DEFAULT_DESCRIPTION =
+  'Bipin A (bipinjr) is a freelance full-stack developer in Bengaluru, Karnataka building websites, web apps, AI tools and automations. Code on GitHub at github.com/bipinjr, profile on LinkedIn at linkedin.com/in/bipinjr.'
+
+/** Search titles and descriptions for the pages people find through Google. Other pages keep their island names. */
+function seoFor(path: string): { title: string; description: string } | null {
+  if (path === '/') return { title: 'Bipin A (bipinjr) | Freelance web developer in Bengaluru, Karnataka', description: DEFAULT_DESCRIPTION }
+  if (path === '/services' || path === '/work')
+    return {
+      title: 'Freelance web developer in Bengaluru, Karnataka | Bipin A',
+      description:
+        'Hire Bipin A, a freelance web and AI developer in Bengaluru, Karnataka: business websites with bookings, event sign-up sites, automations, AI tools and MVP builds for businesses and startups across India and abroad.',
+    }
+  const offer = offers.find((o) => path === `/work/${o.id}`)
+  if (offer)
+    return {
+      title: `${offer.title} | Freelance developer in Bengaluru, Karnataka | Bipin A`,
+      description: `${offer.usedFor} Built by Bipin A, a freelance developer in Bengaluru, Karnataka, for ${offer.who}.`,
+    }
+  if (path === '/about') return { title: 'About Bipin A (bipinjr) | Developer in Bengaluru, Karnataka', description: DEFAULT_DESCRIPTION }
+  if (path === '/contact')
+    return {
+      title: 'Hire a freelance developer in Bengaluru, Karnataka | Contact Bipin A',
+      description: 'Send Bipin A a few lines about your website, app, AI tool or automation. Based in Bengaluru, Karnataka, working with clients across India and abroad.',
+    }
+  return null
+}
+
+function setMeta(selector: string, attr: string, value: string) {
+  document.head.querySelector(selector)?.setAttribute(attr, value)
+}
+
 const links = [
   { to: '/', label: 'Home' },
   { to: '/work', label: 'Work' },
@@ -73,7 +105,13 @@ export default function Shell() {
   }, [pathname, hash])
   useEffect(() => {
     const p = placeFor(pathname)
-    document.title = pathname === '/' ? 'Bipin A (bipinjr) | Full-stack developer in Bengaluru' : p.id === 'plaza' ? 'Lost in the clouds | Bipin A' : `${p.page} · ${p.name} | Bipin A`
+    const seo = seoFor(pathname)
+    document.title = seo?.title ?? (p.id === 'plaza' ? 'Lost in the clouds | Bipin A' : `${p.page} · ${p.name} | Bipin A`)
+    setMeta('meta[name="description"]', 'content', seo?.description ?? DEFAULT_DESCRIPTION)
+    // each page names itself as the address search engines should list, so /services is not folded into the home page
+    const url = `${SITE}${pathname === '/' ? '/' : pathname.replace(/\/$/, '')}`
+    setMeta('link[rel="canonical"]', 'href', url)
+    setMeta('meta[property="og:url"]', 'content', url)
   }, [pathname])
   return (
     <div className="flex min-h-dvh flex-col">
@@ -111,7 +149,7 @@ export default function Shell() {
             Tell me what{' '}
             <span className="block text-[#9a8f8f]">you're building.</span>
           </h2>
-          <p className="mt-6 max-w-md text-[#cfc7c3]">I work remotely with founders and businesses in India and abroad. Send a few lines about the idea and I'll reply within a day with how I'd build it.</p>
+          <p className="mt-6 max-w-md text-[#cfc7c3]">I'm based in Bengaluru, Karnataka and work with founders and businesses across India and abroad. Send a few lines about the idea and I'll reply within a day with how I'd build it.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <L to="/contact" className="pill pill-light">
               Start a project
