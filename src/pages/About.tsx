@@ -1,6 +1,6 @@
 import PlaceHero from '../components/PlaceHero'
 import { L, Ph } from '../components/bits'
-import { achievements, certifications, internships, openSource, profile, skills } from '../data/profile'
+import { achievements, certifications, research, internships, openSource, profile, skills } from '../data/profile'
 import { projects } from '../data/projects'
 
 export default function About() {
@@ -17,7 +17,7 @@ export default function About() {
         </div>
       </section>
 
-      <section className="mt-14 grid gap-4" aria-label="Achievements">
+      <section id="achievements" className="mt-14 grid scroll-mt-24 gap-4" aria-label="Achievements">
         {achievements.map((a) => (
           <div key={a.title} className="rounded-3xl bg-ink p-6 text-paper sm:p-10">
             <h2 className="display text-3xl sm:text-5xl">{a.title}</h2>
@@ -88,6 +88,20 @@ export default function About() {
             </div>
           ))}
         </dl>
+      </section>
+
+      <section id="research" className="mt-14 scroll-mt-24" aria-labelledby="research-h">
+        <h2 id="research-h" className="display text-4xl sm:text-5xl">
+          Research
+        </h2>
+        <ul className="mt-5 grid gap-4">
+          {research.map((r) => (
+            <li key={r.title} className="border-t border-rule pt-3">
+              <p className="font-semibold">{r.title}</p>
+              <p className="mt-1 text-muted">{r.detail}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="mt-14" aria-labelledby="cert-h">

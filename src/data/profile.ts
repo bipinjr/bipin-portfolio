@@ -32,6 +32,13 @@ export const achievements = [
   },
 ]
 
+export const research = [
+  {
+    title: 'Pattern of an AI Playwright',
+    detail: "Co-authored with Manoj Bharadwaj. Presented at the National Level Students' Conference, St. Francis College, Bengaluru (Oct 2026).",
+  },
+]
+
 export const certifications = [
   'Cybersecurity Fundamentals, IBM SkillsBuild',
   'Threat Intelligence and Hunting, IBM SkillsBuild',
