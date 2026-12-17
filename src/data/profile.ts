@@ -38,6 +38,9 @@ export const achievements = [
   {
     title: '1st place, ABBS Bangalore Autonomous Hackathon',
     detail: 'With RESQ (Feb 2026), a street-animal rescue platform: photo and map reports for citizens, case dashboards for NGOs, clinic maps and adoption tracking. Built with React, Supabase and Leaflet.',
+  },  {
+    title: 'Runner-up, Live Deploy Race',
+    detail: 'Nov 2026, in a team of two.',
   },
 ]
 
@@ -49,7 +52,8 @@ export const research = [
 ]
 
 // Posts from my LinkedIn, newest first. Shown on the About page under "From LinkedIn".
-export const linkedinPosts: { date: string; title: string; line: string; url: string }[] = [
+// repost: someone else's post about my work that I reposted.
+export const linkedinPosts: { date: string; title: string; line: string; url: string; repost?: boolean }[] = [
   {
     date: 'Dec 2026',
     title: 'Research paper published',
@@ -61,6 +65,27 @@ export const linkedinPosts: { date: string; title: string; line: string; url: st
     title: 'Best Technical Implementation at Colossus 3.0',
     line: 'Team Zenith built DECODR, an Android app, in 24 hours at Dr. AIT, Bengaluru.',
     url: 'https://www.linkedin.com/posts/bipinjr_hackathon-colossus3-drait-activity-7537713331906748416-qdtl',
+  },
+  {
+    date: "Nov 2026",
+    title: "Runner-up, Live Deploy Race",
+    line: "My teammate's post on our runner-up finish as a team of two.",
+    url: "https://www.linkedin.com/posts/manasa-v-227075376_livedeployrace-runnerup-teamwork-activity-7524874556617080832-Xu3W",
+    repost: true,
+  },
+  {
+    date: "Nov 2026",
+    title: "Runner-up, Imarticus Datathon 2026",
+    line: "The runner-up team at the datathon run by KLE SNC's Computer Applications department with Imarticus Learning: aptitude, a data quiz, visualisation and a business pitch.",
+    url: "https://www.linkedin.com/posts/lohithl_datathon2026-imarticus-datascience-ugcPost-7523797917229375489-C-rL",
+    repost: true,
+  },
+  {
+    date: "Oct 2026",
+    title: "KLE BCA project showcase",
+    line: "The guest judge's post on the BCA project showcase, tagging me and my team.",
+    url: "https://www.linkedin.com/posts/ugcPost-7520358487315439616-tDuX",
+    repost: true,
   },
   {
     date: 'Oct 2026',
@@ -79,6 +104,13 @@ export const linkedinPosts: { date: string; title: string; line: string; url: st
     title: 'Built and deployed an AI agent in a 2-day workshop',
     line: 'A LangChain agent on Groq behind a FastAPI REST API, packaged with Docker and deployed to Vercel, Render and Railway.',
     url: 'https://www.linkedin.com/posts/bipinjr_github-bipinjrdockerrworkshop-a-docker-activity-7510377788911136768-uCtC',
+  },
+  {
+    date: "May 2026",
+    title: "Celonis Student Day, Bengaluru",
+    line: "My faculty mentor's post on our visit to learn about process intelligence on the Celonis platform.",
+    url: "https://www.linkedin.com/posts/vibhadesaiweb_from-classrooms-to-industry-exposure-happy-ugcPost-7462724602629357569-Kf3g",
+    repost: true,
   },
   {
     date: 'Apr 2026',
@@ -115,12 +147,19 @@ export const linkedinPosts: { date: string; title: string; line: string; url: st
 export const certifications = [
   'Cybersecurity Fundamentals, IBM SkillsBuild',
   'Threat Intelligence and Hunting, IBM SkillsBuild',
-  'Generative AI and ChatGPT, GeeksforGeeks',
   'AI Fundamentals, IBM',
+  'Generative AI and ChatGPT, GeeksforGeeks',
+  'Generative AI Mastermind, Outskill',
+  'Introduction to Generative AI Studio, Google Cloud and Simplilearn',
+  'Introduction to Prompt Engineering with GitHub Copilot, Microsoft and Simplilearn',
+  'AI course, Elythra Edufyi Tech Solutions',
   'UiPath Agentic Automation Developer Associate',
   "From Relational Model (SQL) to MongoDB's Document Model",
   'Celonis Process Mining Fundamentals',
+  'Problem Solving and Innovation, Wadhwani Foundation',
+  'Full Stack Web Development, Future Interns',
   'Software Engineering Virtual Experience (Forage): J.P. Morgan, Deloitte, Accenture, Tata, Electronic Arts',
+  'Hackathon participation: Solution Challenge 2026 Build with AI (Hack2skill), Aether HackConquest (TCET Mumbai), HackDevengers 1.0',
 ]
 
 export const openSource = {
