@@ -1,6 +1,6 @@
 import PlaceHero from '../components/PlaceHero'
 import { L, Ph } from '../components/bits'
-import { achievements, certifications, research, internships, openSource, profile, skills } from '../data/profile'
+import { achievements, certifications, linkedinPosts, research, internships, openSource, profile, skills } from '../data/profile'
 import { projects } from '../data/projects'
 
 export default function About() {
@@ -114,6 +114,31 @@ export default function About() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section id="linkedin" className="mt-14 scroll-mt-24" aria-labelledby="linkedin-h">
+        <h2 id="linkedin-h" className="display text-4xl sm:text-5xl">
+          From LinkedIn
+        </h2>
+        <p className="mt-2 text-muted">What I have posted about my work, newest first.</p>
+        <ul className="mt-5 divide-y divide-rule border-y border-rule">
+          {linkedinPosts.map((post) => (
+            <li key={post.url}>
+              <a href={post.url} target="_blank" rel="noreferrer" className="grid gap-1 py-4 sm:grid-cols-[8rem_1fr] sm:gap-6">
+                <span className="text-muted">{post.date}</span>
+                <span>
+                  <span className="font-bold underline decoration-rule underline-offset-4">{post.title}</span>
+                  <span className="mt-1 block text-muted">{post.line}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        {profile.linkedin && (
+          <a className="mt-4 inline-block font-bold underline underline-offset-4" href={profile.linkedin} target="_blank" rel="noreferrer">
+            See all my posts on LinkedIn
+          </a>
+        )}
       </section>
 
       <section className="mt-14" aria-labelledby="cert-h">
