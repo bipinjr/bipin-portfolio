@@ -120,12 +120,15 @@ export default function About() {
         <h2 id="linkedin-h" className="display text-4xl sm:text-5xl">
           From LinkedIn
         </h2>
-        <p className="mt-2 text-muted">What I have posted about my work, newest first.</p>
+        <p className="mt-2 text-muted">What I have posted about my work, and posts about it that I reposted, newest first.</p>
         <ul className="mt-5 divide-y divide-rule border-y border-rule">
           {linkedinPosts.map((post) => (
             <li key={post.url}>
               <a href={post.url} target="_blank" rel="noreferrer" className="grid gap-1 py-4 sm:grid-cols-[8rem_1fr] sm:gap-6">
-                <span className="text-muted">{post.date}</span>
+                <span className="text-muted">
+                  {post.date}
+                  {post.repost && <span className="block text-sm">Repost</span>}
+                </span>
                 <span>
                   <span className="font-bold underline decoration-rule underline-offset-4">{post.title}</span>
                   <span className="mt-1 block text-muted">{post.line}</span>
