@@ -68,7 +68,7 @@ export default function Shell() {
   const { pathname } = useLocation()
   useEffect(() => {
     const p = placeFor(pathname)
-    document.title = pathname === '/' ? 'Bipin A | Full-stack developer in Bengaluru' : p.id === 'plaza' ? 'Lost in the clouds | Bipin A' : `${p.page} · ${p.name} | Bipin A`
+    document.title = pathname === '/' ? 'Bipin A (bipinjr) | Full-stack developer in Bengaluru' : p.id === 'plaza' ? 'Lost in the clouds | Bipin A' : `${p.page} · ${p.name} | Bipin A`
   }, [pathname])
   return (
     <div className="flex min-h-dvh flex-col">
