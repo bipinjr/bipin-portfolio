@@ -9,9 +9,21 @@ export default function About() {
     <>
       <PlaceHero id="house" title={<>About <span className="serif">me</span></>} lead="Who I am, how I like to work with people, and what I have done so far." />
 
-      <section className="mt-8">
+      <section className="mt-8 flex flex-col gap-6 sm:flex-row sm:items-center">
+        {profile.photo && (
+          <img
+            src={profile.photo}
+            alt="Bipin A (Bipin Anthony, bipinjr), full-stack developer in Bengaluru, Karnataka"
+            width={600}
+            height={600}
+            className="h-32 w-32 shrink-0 rounded-full object-cover sm:h-40 sm:w-40"
+          />
+        )}
         <div>
-          <p className="text-xl font-medium sm:text-2xl">{profile.role}.</p>
+          <p className="text-muted">
+            I'm <strong className="text-ink">{profile.name}</strong>, also known as {profile.otherNames}.
+          </p>
+          <p className="mt-1 text-xl font-medium sm:text-2xl">{profile.role}.</p>
           <p className="mt-2 text-muted">{profile.education}</p>
           <p className="mt-1 text-muted">{profile.availability}.</p>
         </div>

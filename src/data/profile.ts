@@ -12,7 +12,8 @@ export const profile = {
   whatsapp: '919108316234' as string | null, // digits only, with country code
   linkedin: 'https://www.linkedin.com/in/bipinjr' as string | null,
   resume: '/resume.pdf' as string | null, // the file is public/resume.pdf
-  photo: '/images/me.jpg' as string | null,
+  photo: '/images/bipin-a.jpg' as string | null,
+  otherNames: 'Bipin Anthony, bipinjr',
 }
 
 export const internships: { org: string; role: string | null; dates: string | null }[] = [
@@ -26,6 +27,10 @@ export const internships: { org: string; role: string | null; dates: string | nu
 
 // From the resume. Shown at the top of the About page.
 export const achievements = [
+  {
+    title: '1st place and Project Excellence Award, Tech Anveshanam',
+    detail: 'BCA Department, K.L.E. Society\'s S. Nijalingappa College, Bengaluru (Oct 2026), for the cybersecurity project Scam Decoder.',
+  },
   {
     title: 'Best Technical Implementation, Colossus 3.0',
     detail: 'National-level 24-hour hackathon at Dr. Ambedkar Institute of Technology, Bengaluru (Nov 2026). Cybersecurity track, 70 finalist teams shortlisted from 2,500+ registrations.',
