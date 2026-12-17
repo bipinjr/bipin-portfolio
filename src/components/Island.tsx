@@ -381,10 +381,10 @@ export default function Island({ phase, fast, onLanded }: Props) {
 
         <div className={`isle-copy ${phase === 'done' && atTop ? 'on' : ''}`}>
           <p className="text-sm font-medium tracking-wide">Bipin A · Full-stack developer · Bengaluru, working worldwide</p>
-          <h1 className="isle-h1">
+          <h2 className="isle-h1">
             Websites, AI tools and automations
             <span className="serif"> that feel like this.</span>
-          </h1>
+          </h2>
           <div className="mt-6 flex flex-wrap gap-3">
             <a href="/contact" onClick={(e) => (e.preventDefault(), travel('/contact'))} className="pill pill-dark" data-cursor="Let's talk">
               Start a project

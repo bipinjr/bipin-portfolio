@@ -1,4 +1,4 @@
-import { achievements, internships, offers, profile, skills } from './profile'
+import { achievements, internships, offers, profile, research, skills } from './profile'
 import { projects } from './projects'
 import { isNight } from './island'
 
@@ -45,10 +45,10 @@ const FACTS: Record<Topic, () => Reply> = {
   available: () => ({ text: `Yes. ${profile.availability}.`, link: { to: '/contact', text: 'Start a project' } }),
   contact: () => ({ text: 'WhatsApp is fastest; email works too. Everything is at the Lighthouse.', link: { to: '/contact', text: 'Go to the Lighthouse' } }),
   projects: () => ({ text: `Things he has shipped: ${list(projects.slice(0, 5).map((p) => p.name))}.`, link: { to: '/projects', text: 'Visit the Lab' } }),
-  hackathon: () => ({ text: `${achievements[0].title}. ${achievements[0].detail}`, link: { to: '/about', text: 'More wins' } }),
+  hackathon: () => ({ text: `${achievements[0].title}. ${achievements[0].detail}`, link: { to: '/about#achievements', text: 'More wins' } }),
   skills: () => ({ text: `His toolbox: ${list(Object.values(skills).flat().slice(0, 8))}.`, link: { to: '/about', text: 'All skills' } }),
   experience: () => ({ text: `${internships.length} internships so far, at ${list(internships.slice(0, 4).map((i) => i.org))} and more.`, link: { to: '/story', text: 'The full story' } }),
-  research: () => ({ text: 'He has written research papers; Nova is still shelving them in the Observatory. They land here soon.' }),
+  research: () => ({ text: `His paper: ${research[0].title}. ${research[0].detail}`, link: { to: '/about#research', text: 'Visit the Observatory' } }),
   schedule: () => ({ text: `It is ${bengaluruTime()} in Bengaluru. ${isNight() ? 'The boss is probably asleep, but messages wait for him.' : 'The boss is around and working.'} He works with clients across time zones.` }),
   where: () => ({ text: `${profile.city}, India. He works remotely with clients in India and abroad.` }),
   crew: () => ({ text: 'Twelve bots, one boss. Each of us looks after a place on this island.', link: { to: '/crew', text: 'Meet the crew' } }),

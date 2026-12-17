@@ -50,7 +50,7 @@ export const PLACES: Place[] = [
     },
   },
   {
-    id: 'observatory', at: [19,24], end: [17.8,22.8], w: 9, h: 12, name: 'Observatory', page: 'Research papers', to: null,
+    id: 'observatory', at: [19,24], end: [17.8,22.8], w: 9, h: 12, name: 'Observatory', page: 'Research papers', to: '/about#research',
     host: {
       name: 'Nova', role: 'Head of research',
       voice: 'Precise, curious, gets very excited about findings',
@@ -61,7 +61,7 @@ export const PLACES: Place[] = [
     },
   },
   {
-    id: 'summit', at: [43,20], end: [42.5,18.3], w: 12, h: 14, name: 'The Summit', page: 'Achievements', to: '/about',
+    id: 'summit', at: [43,20], end: [42.5,18.3], w: 12, h: 14, name: 'The Summit', page: 'Achievements', to: '/about#achievements',
     host: {
       name: 'Scout', role: 'Commentator',
       voice: 'Sports commentator, big energy, play-by-play',

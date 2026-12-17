@@ -65,7 +65,12 @@ export default function Shell() {
   const { time, date } = useLocalTime()
   useReveal()
   // each page gets its own tab title, named after its place on the island
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
+  useEffect(() => {
+    if (!hash) return
+    const id = setTimeout(() => document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400)
+    return () => clearTimeout(id)
+  }, [pathname, hash])
   useEffect(() => {
     const p = placeFor(pathname)
     document.title = pathname === '/' ? 'Bipin A (bipinjr) | Full-stack developer in Bengaluru' : p.id === 'plaza' ? 'Lost in the clouds | Bipin A' : `${p.page} · ${p.name} | Bipin A`
@@ -103,7 +108,7 @@ export default function Shell() {
       <footer className="bg-[#1a1818] text-[#e8e4e0]">
         <div className="mx-auto max-w-[88rem] px-5 pt-20 pb-10 sm:px-10">
           <h2 className="display text-[clamp(2.6rem,7.5vw,6.5rem)]">
-            Tell me what
+            Tell me what{' '}
             <span className="block text-[#9a8f8f]">you're building.</span>
           </h2>
           <p className="mt-6 max-w-md text-[#cfc7c3]">I work remotely with founders and businesses in India and abroad. Send a few lines about the idea and I'll reply within a day with how I'd build it.</p>
