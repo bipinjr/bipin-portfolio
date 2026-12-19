@@ -6,6 +6,8 @@
 
 **Full-stack developer in Bengaluru, building websites, AI tools and automations for clients in India and abroad.**
 
+**Live at [bipinjr.vercel.app](https://bipinjr.vercel.app/)**
+
 ![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-646cff?logo=vite&logoColor=white)
@@ -37,7 +39,8 @@ Twelve robots live here. Bipin is their boss. They fish, mop, oil the clock gear
 | Lighthouse | Contact | **Echo** | Radio operator. Over. |
 | Bot Citadel | The crew | **Byte** | Runs operations, a bit bossy |
 | Notice Pier | Privacy | **Chip** | Detective; reads the fine print |
-| Observatory and Summit | Research papers, achievements | **Nova**, **Scout** | Coming soon |
+| Observatory | Research papers (About page) | **Nova** | Precise, curious, very excited about findings |
+| The Summit | Achievements (About page) | **Scout** | Sports commentator, big energy, play-by-play |
 
 ## What makes it tick
 
@@ -74,14 +77,14 @@ npm run build
 | What | File |
 |---|---|
 | Projects, links, screenshots | `src/data/projects.ts` |
-| Email, WhatsApp, LinkedIn, resume, internships, skills, services | `src/data/profile.ts` |
+| Email, WhatsApp, LinkedIn, resume, internships, skills, services, achievements, research papers, certificates, LinkedIn posts | `src/data/profile.ts` |
 | Places, host bots, townsbot dialogue | `src/data/island.ts` |
 | Bot chat answers and voices | `src/data/chat.ts` |
 | Bot outfits | `src/components/crew-looks.tsx` |
 | Colours, fonts, cursors | `src/index.css` |
 
 - **Island video:** `public/video/island-intro.mp4` (cloud dive, plays once) and `public/video/island-loop.mp4` (the drifting loop). Hotspot positions in `island.ts` are percentages of that frame.
-- **Share image:** `public/og.jpg` (1200x630).
+- **Share image:** `public/og-bipin-a.jpg` (1200x630), set in `index.html`.
 
 </details>
 
