@@ -17,6 +17,7 @@ export type Project = {
   stack: string[]
   links: { live?: string; github?: string; caseStudy?: string }
   image?: string
+  shot?: string // a still of the live site, used where the live preview can't run (phones, sites that refuse frames)
   embed?: boolean // false when the live site refuses to be shown inside another page
   event?: string // set for hackathon / buildathon projects
   placeholder?: string // marks a slot that is not a real project yet
@@ -25,6 +26,7 @@ export type Project = {
 export const projects: Project[] = [
   {
     slug: 'scamdecoder',
+    shot: '/images/projects/scamdecoder.webp',
     name: 'DECODR',
     short: 'DECODR',
     line: 'startup',
@@ -37,6 +39,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'yojana-saathi',
+    shot: '/images/projects/yojana-saathi.webp',
     name: 'Yojana Saathi',
     short: 'Yojana Saathi',
     line: 'startup',
@@ -51,14 +54,15 @@ export const projects: Project[] = [
   },
   {
     slug: 'medbuddy',
+    shot: '/images/projects/medbuddy.webp',
     name: 'MedBuddy',
     short: 'MedBuddy',
     line: 'startup',
     featured: true,
     problem: 'Patients forget doses, and their families only find out later.',
     built:
-      'A medicine companion: upload a prescription and it reads the medicines, sets reminders, and alerts a family member when a dose is missed. Made for older patients and their families, in 8 Indian languages, with adherence reports as PDFs.',
-    stack: ['React', 'Supabase', 'Twilio', 'Vercel'],
+      'A medicine companion for older patients and their families: upload a photo of a prescription and Gemini reads every medicine, dose and time, then sends reminders in 8 Indian languages and alerts a family member when a dose is missed. Tracks how well doses are kept over time.',
+    stack: ['React', 'Supabase', 'Gemini', 'Vercel'],
     links: { live: 'https://med-buddy-chi.vercel.app', github: 'https://github.com/bipinjr/MedBuddy' },
   },
   {
@@ -75,6 +79,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'hackmarch',
+    shot: '/images/projects/hackmarch.webp',
     name: 'HackMarch 2.0 registration',
     short: 'HackMarch',
     line: 'local',
@@ -86,11 +91,12 @@ export const projects: Project[] = [
   },
   {
     slug: 'gravity-dance-academy',
+    shot: '/images/projects/gravity-dance-academy.webp',
     name: 'Gravity Dance Academy',
     short: 'Gravity Dance',
     line: 'local',
     featured: true,
-    placeholder: '[demo, add once the academy approves]',
+    event: 'Client demo',
     problem: 'A dance academy needs new students to find it and enrol without a phone call.',
     built: 'A website for a dance academy in Rajajinagar. The enrolment form opens WhatsApp with the message already filled in.',
     stack: ['React', 'TypeScript', 'Vite', 'Tailwind CSS'],
@@ -98,6 +104,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'skillmatch-ai',
+    shot: '/images/projects/skillmatch-ai.webp',
     name: 'SkillMatch AI',
     short: 'SkillMatch',
     line: 'startup',
@@ -110,6 +117,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'city-pulse',
+    shot: '/images/projects/city-pulse.webp',
     name: 'City Pulse',
     short: 'City Pulse',
     line: 'local',
@@ -122,6 +130,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'interactup-reimagined',
+    shot: '/images/projects/interactup-reimagined.webp',
     name: 'InteractUp, reimagined',
     short: 'InteractUp',
     line: 'startup',
@@ -135,6 +144,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'air-pen',
+    shot: '/images/projects/air-pen.webp',
     name: 'Air Pen',
     short: 'Air Pen',
     line: 'startup',
@@ -147,6 +157,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'command-the-future',
+    shot: '/images/projects/command-the-future.webp',
     name: 'Command the Future',
     short: 'Voice 3D world',
     line: 'startup',
