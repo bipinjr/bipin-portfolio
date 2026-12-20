@@ -5,7 +5,7 @@ export const profile = {
   name: 'Bipin A',
   role: 'Full-stack developer building web apps, AI features and automations',
   city: 'Bengaluru',
-  education: "BCA, K.L.E. Society's S. Nijalingappa College, Bengaluru (June 2024 to present)",
+  education: "BCA, K.L.E. Society's S. Nijalingappa College, Bengaluru (August 2024 to present)",
   availability: 'Open to freelance projects and part-time roles, remote, for clients in India and abroad',
   github: 'https://github.com/bipinjr',
   email: 'anthonybipin23@gmail.com' as string | null,
@@ -17,35 +17,42 @@ export const profile = {
   otherNames: 'Bipin Anthony, bipinjr',
 }
 
+// Internships, newest first. Details and photos of each are on the My story page.
 export const internships: { org: string; role: string | null; dates: string | null }[] = [
-  { org: 'Edufyi Tech Solutions', role: 'AI/ML engineering intern', dates: 'Jul to Oct 2026' },
-  { org: 'CodeAlpha', role: 'AI/ML engineering intern', dates: 'Feb to Mar 2026' },
-  { org: 'InternPe', role: 'AI/ML engineering intern', dates: 'Oct to Nov 2025' },
-  { org: 'SkillCraft Technology', role: 'Full-stack development intern', dates: 'Oct to Nov 2025' },
-  { org: 'StaxTech', role: 'Full-stack development intern', dates: 'Oct to Nov 2025' },
-  { org: 'Future Interns', role: 'Full-stack development intern', dates: 'Oct to Nov 2025' },
+  { org: 'Elythra Edufyi Tech Solutions', role: 'Career Oriented Training and Internship Program', dates: 'Jul to Oct 2026' },
+  { org: 'CodeAlpha', role: 'Machine learning intern', dates: 'Feb to Mar 2026' },
+  { org: 'SkillCraft Technology', role: 'Full-stack web development intern', dates: 'Nov 2025' },
+  { org: 'InternPe', role: 'AI/ML intern', dates: 'Oct to Nov 2025' },
+  { org: 'Future Interns', role: 'Full-stack web development intern', dates: 'Oct 2025' },
+  { org: 'StaxTech', role: 'Internship trainee', dates: 'Sep 2025' },
 ]
 
-// From the resume and LinkedIn. Shown at the top of the About page as photo cards.
-// image: a photo from the LinkedIn post (public/images/linkedin), url: that post.
-export type Achievement = { title: string; event: string; date: string; detail: string; image?: string; alt?: string; url?: string }
+export type Photo = { src: string; alt: string }
+
+// Hackathon wins, from LinkedIn. Shown at the top of the About page as photo cards.
+// photos: the first one is the cover; url: the LinkedIn post.
+export type Achievement = { title: string; event: string; date: string; detail: string; photos: Photo[]; url: string }
 export const achievements: Achievement[] = [
   {
     title: '1st place and Project Excellence Award',
     event: 'Tech Anveshanam',
     date: 'Oct 2026',
     detail: "BCA Department, K.L.E. Society's S. Nijalingappa College, Bengaluru, for the cybersecurity project Scam Decoder. It explains every trick in a scam message, call or screenshot, in 9 Indian languages.",
-    image: '/images/linkedin/tech-anveshanam.webp',
-    alt: 'Bipin A and his team holding their Tech Anveshanam certificates on stage at KLE SNC',
+    photos: [
+      { src: '/images/linkedin/tech-anveshanam.webp', alt: 'Bipin A and his team holding their Tech Anveshanam certificates on stage at KLE SNC' },
+      { src: '/images/linkedin/tech-anveshanam-2.webp', alt: 'The Tech Anveshanam winners with the judges in front of the event poster' },
+    ],
     url: 'https://www.linkedin.com/posts/bipinjr_techanveshanam-klesnc-cybersecurity-activity-7519812556165865472-RW4A',
   },
   {
     title: 'Best Technical Implementation',
     event: 'Colossus 3.0',
     date: 'Nov 2026',
-    detail: 'National-level 24-hour hackathon at Dr. Ambedkar Institute of Technology, Bengaluru. Team Zenith built DECODR, an Android app, in the cybersecurity track: 70 finalist teams from 2,500+ registrations.',
-    image: '/images/linkedin/colossus.webp',
-    alt: 'Team Zenith receiving the Best Technical Implementation award on stage at Dr. AIT, Bengaluru',
+    detail: 'National-level 24-hour hackathon at Dr. Ambedkar Institute of Technology, Bengaluru. Team Zenith built DECODR in the cybersecurity track: 70 finalist teams from 2,500+ registrations.',
+    photos: [
+      { src: '/images/linkedin/colossus.webp', alt: 'Team Zenith receiving the Best Technical Implementation award on stage at Dr. AIT, Bengaluru' },
+      { src: '/images/linkedin/colossus-stage.webp', alt: 'The Colossus 3.0 banner on stage at Dr. Ambedkar Institute of Technology' },
+    ],
     url: 'https://www.linkedin.com/posts/bipinjr_hackathon-colossus3-drait-activity-7537713331906748416-qdtl',
   },
   {
@@ -53,59 +60,65 @@ export const achievements: Achievement[] = [
     event: 'ABBS Bangalore Autonomous Hackathon',
     date: 'Feb 2026',
     detail: 'With RESQ, a street-animal rescue platform: photo and map reports for citizens, case dashboards for NGOs, clinic maps and adoption tracking. Built with React, Supabase and Leaflet.',
-    image: '/images/linkedin/resq.webp',
-    alt: 'The Regalia 2026 hackathon winner trophy next to the 1st place certificate',
+    photos: [
+      { src: '/images/linkedin/resq.webp', alt: 'The Regalia 2026 hackathon winner trophy next to the 1st place certificate' },
+      { src: '/images/linkedin/resq-demo.webp', alt: 'RESQ open on a laptop during the demo round' },
+    ],
     url: 'https://www.linkedin.com/posts/bipinjr_hackathonwin-animalrescue-activity-7433535700387647488-yS4r',
   },
   {
     title: 'Runner-up',
     event: 'Live Deploy Race',
     date: 'Nov 2026',
-    detail: 'In a team of two: build and ship a working app live, against the clock.',
+    detail: 'At VYBE 2K26, in a team of two: build a working website and put it live, against the clock.',
+    photos: [{ src: '/images/linkedin/live-deploy.webp', alt: 'Bipin A and his teammate with the runner-up trophy and certificates at VYBE 2K26' }],
     url: 'https://www.linkedin.com/posts/manasa-v-227075376_livedeployrace-runnerup-teamwork-activity-7524874556617080832-Xu3W',
   },
   {
     title: 'Runner-up',
     event: 'Imarticus Datathon 2026',
     date: 'Nov 2026',
-    detail: "Run by KLE SNC's Computer Applications department with Imarticus Learning: aptitude, a data quiz, visualisation and a business pitch.",
+    detail: "Run by KLE SNC's Department of Computer Applications with Imarticus Learning, over four rounds: an aptitude test, a data quiz, data visualisation and a business pitch.",
+    photos: [{ src: '/images/linkedin/datathon.webp', alt: 'The Datathon 2026 prize winners with their certificates at KLE SNC' }],
     url: 'https://www.linkedin.com/posts/lohithl_datathon2026-imarticus-datascience-ugcPost-7523797917229375489-C-rL',
   },
 ]
 
-// Photos from hackathons and events I took part in or ran. Shown on the About page.
-export const moments: { title: string; line: string; date: string; image: string; alt: string; url: string }[] = [
+// Hackathons I ran, built at or travelled to. Shown on the About page.
+export const moments: { title: string; line: string; date: string; photos: Photo[]; url: string }[] = [
   {
     title: 'Tech Lead, HackMarch 2.0',
-    line: "Built and ran klesnc.online for KLE SNC's BCA and MCA hackathon: registrations and live updates.",
+    line: "Led the tech team for KLE SNC's BCA and MCA hackathon on Agentic AI (28 Mar 2026), and built and ran its site, klesnc.online: registrations and live updates.",
     date: 'Mar 2026',
-    image: '/images/linkedin/hackmarch.webp',
-    alt: 'Students crowding the registration desk at HackMarch 2.0, KLE SNC',
+    photos: [
+      { src: '/images/linkedin/hackmarch.webp', alt: 'Students crowding the registration desk at HackMarch 2.0, KLE SNC' },
+      { src: '/images/linkedin/hackmarch-stage.webp', alt: 'Organisers and winners on stage under the HackMarch 2.0 screen' },
+    ],
     url: 'https://www.linkedin.com/posts/bipinjr_hackmarch2-techlead-webdevelopment-activity-7454400489263222784-fmLy',
   },
   {
     title: "Jain University's national hackathon",
-    line: 'KrishiDrishti 3.0 and PestGuard, an AI assistant for crop monitoring and pest detection.',
+    line: 'Team BuildCrew ranked 28th in the online screening, then built KrishiDrishti 3.0 and PestGuard on 4 Apr: an AI assistant for crop monitoring and pest detection.',
     date: 'Apr 2026',
-    image: '/images/linkedin/jain-hackathon.webp',
-    alt: 'Bipin A with his teammates at table 13 at the Jain University hackathon',
+    photos: [{ src: '/images/linkedin/jain-hackathon.webp', alt: 'Bipin A with his teammates at table 13 at the Jain University hackathon' }],
     url: 'https://www.linkedin.com/posts/bipinjr_webdevelopment-klesnc-agritech-activity-7454410583568924672-F_uj',
   },
   {
     title: "HACK MALENADU'26",
     line: 'A 24-hour national innovation sprint at PESITM, Shivamogga, with 2,356 registered participants.',
     date: 'Apr 2026',
-    image: '/images/linkedin/hack-malenadu.webp',
-    alt: "Bipin A's team building on laptops through the night at HACK MALENADU'26",
+    photos: [
+      { src: '/images/linkedin/hack-malenadu.webp', alt: "Bipin A's team building on laptops through the night at HACK MALENADU'26" },
+      { src: '/images/linkedin/hack-malenadu-2.webp', alt: "Teams at work on their laptops in the hall at HACK MALENADU'26" },
+    ],
     url: 'https://www.linkedin.com/posts/bipinjr_hackmalenadu-hackathon-pesitm-activity-7454434933147631616-NA_8',
   },
 ]
 
-// Roles outside internships, newest first.
+// Roles outside internships and hackathons, newest first.
 export const leadership: { role: string; org: string; dates: string }[] = [
-  { role: 'Campus Ambassador', org: 'Techfest, IIT Bombay', dates: 'Jul 2026 to now' },
   { role: 'Campus Ambassador (Campus Lead)', org: 'Code-A-Nova, for KLE BCA Rajajinagar', dates: 'Oct 2026 to now' },
-  { role: 'Tech Lead', org: "HackMarch 2.0, KLE SNC's BCA and MCA hackathon", dates: 'Mar 2026' },
+  { role: 'Campus Ambassador', org: 'Techfest, IIT Bombay', dates: 'Jul 2026 to now' },
   { role: 'Speaker', org: 'Student Development Program at KLE SNC: sessions for juniors on research papers, Git and GitHub, and hackathons', dates: '' },
 ]
 
@@ -118,60 +131,8 @@ export const research: { title: string; detail: string; image?: string; url?: st
   },
 ]
 
-// Posts from my LinkedIn, newest first. Shown on the About page under "From LinkedIn".
-// repost: someone else's post about my work that I reposted.
-export const linkedinPosts: { date: string; title: string; line: string; url: string; repost?: boolean }[] = [
-  {
-    date: 'Dec 2026',
-    title: 'Contributor, Winter of Code Social 2026',
-    line: 'Accepted to contribute to open-source projects over the next few weeks, mostly in TypeScript.',
-    url: 'https://www.linkedin.com/posts/bipinjr_winterofcodesocial-wocs-opensource-activity-7539862141684846592-OYhw',
-  },
-  {
-    date: 'Dec 2026',
-    title: 'Research paper published',
-    line: '"Pattern of an AI Playwright" is out in the St. Francis College conference proceedings.',
-    url: 'https://www.linkedin.com/posts/bipinjr_research-ai-llms-activity-7537715730922758144-LfC2',
-  },
-  {
-    date: 'Dec 2026',
-    title: 'Best Technical Implementation at Colossus 3.0',
-    line: 'Team Zenith built DECODR, an Android app, in 24 hours at Dr. AIT, Bengaluru.',
-    url: 'https://www.linkedin.com/posts/bipinjr_hackathon-colossus3-drait-activity-7537713331906748416-qdtl',
-  },
-  {
-    date: "Nov 2026",
-    title: "Runner-up, Live Deploy Race",
-    line: "My teammate's post on our runner-up finish as a team of two.",
-    url: "https://www.linkedin.com/posts/manasa-v-227075376_livedeployrace-runnerup-teamwork-activity-7524874556617080832-Xu3W",
-    repost: true,
-  },
-  {
-    date: "Nov 2026",
-    title: "Runner-up, Imarticus Datathon 2026",
-    line: "The runner-up team at the datathon run by KLE SNC's Computer Applications department with Imarticus Learning: aptitude, a data quiz, visualisation and a business pitch.",
-    url: "https://www.linkedin.com/posts/lohithl_datathon2026-imarticus-datascience-ugcPost-7523797917229375489-C-rL",
-    repost: true,
-  },
-  {
-    date: "Oct 2026",
-    title: "KLE BCA project showcase",
-    line: "The guest judge's post on the BCA project showcase, tagging me and my team.",
-    url: "https://www.linkedin.com/posts/ugcPost-7520358487315439616-tDuX",
-    repost: true,
-  },
-  {
-    date: 'Oct 2026',
-    title: '1st place at Tech Anveshanam',
-    line: 'Scam Decoder won the Project Excellence Award: it explains every trick in a scam message, call or screenshot, in 9 Indian languages.',
-    url: 'https://www.linkedin.com/posts/bipinjr_techanveshanam-klesnc-cybersecurity-activity-7519812556165865472-RW4A',
-  },
-  {
-    date: 'Oct 2026',
-    title: 'Campus Ambassador for Code-A-Nova',
-    line: 'Campus lead for KLE BCA, Rajajinagar, helping students find internships and hackathons.',
-    url: 'https://www.linkedin.com/posts/bipinjr_id-activity-7511459591264677888-U5hz',
-  },
+// LinkedIn posts that are not shown anywhere else on the site, newest first.
+export const linkedinPosts: { date: string; title: string; line: string; url: string }[] = [
   {
     date: 'Sep 2026',
     title: 'Built and deployed an AI agent in a 2-day workshop',
@@ -179,60 +140,80 @@ export const linkedinPosts: { date: string; title: string; line: string; url: st
     url: 'https://www.linkedin.com/posts/bipinjr_github-bipinjrdockerrworkshop-a-docker-activity-7510377788911136768-uCtC',
   },
   {
-    date: "May 2026",
-    title: "Celonis Student Day, Bengaluru",
-    line: "My faculty mentor's post on our visit to learn about process intelligence on the Celonis platform.",
-    url: "https://www.linkedin.com/posts/vibhadesaiweb_from-classrooms-to-industry-exposure-happy-ugcPost-7462724602629357569-Kf3g",
-    repost: true,
+    date: 'May 2026',
+    title: 'Celonis Student Day, Bengaluru',
+    line: 'Went with two classmates and our faculty mentor to learn how process intelligence helps companies put AI to work.',
+    url: 'https://www.linkedin.com/posts/bipinjr_celonis-processintelligence-pidaybengaluru-activity-7461027625646407680-Ltjg',
   },
   {
-    date: 'Apr 2026',
-    title: 'Tech Lead for HackMarch 2.0',
-    line: "Built and ran klesnc.online, the official site for KLE SNC's BCA and MCA hackathon: registrations and live updates.",
-    url: 'https://www.linkedin.com/posts/bipinjr_hackmarch2-techlead-webdevelopment-activity-7454400489263222784-fmLy',
-  },
-  {
-    date: 'Apr 2026',
-    title: "Jain University's national hackathon",
-    line: 'Represented KLE SNC with KrishiDrishti 3.0 and PestGuard, an AI assistant for crop monitoring and pest detection.',
-    url: 'https://www.linkedin.com/posts/bipinjr_webdevelopment-klesnc-agritech-activity-7454410583568924672-F_uj',
-  },
-  {
-    date: 'Apr 2026',
-    title: "HACK MALENADU'26",
-    line: 'A 24-hour national innovation sprint at PESITM, Shivamogga, with 2,356 registered participants.',
-    url: 'https://www.linkedin.com/posts/bipinjr_hackmalenadu-hackathon-pesitm-activity-7454434933147631616-NA_8',
-  },
-  {
-    date: 'Feb 2026',
-    title: '1st place at the ABBS Bangalore Autonomous Hackathon',
-    line: 'RESQ helps citizens report street animals in need and lets NGOs pick up and track each case.',
-    url: 'https://www.linkedin.com/posts/bipinjr_hackathonwin-animalrescue-activity-7433535700387647488-yS4r',
-  },
-  {
-    date: 'Feb 2026',
-    title: 'Emotion recognition from speech',
-    line: 'A CNN-LSTM model that recognises 6 emotions from voice recordings, built during my CodeAlpha internship.',
-    url: 'https://www.linkedin.com/posts/bipinjr_google-colab-activity-7432438802180296704-ules',
+    date: 'Nov 2025',
+    title: 'AI Agents course by Kaggle and Google',
+    line: 'Notes from the sessions on agent tools, the Model Context Protocol (MCP) and production-ready agents.',
+    url: 'https://www.linkedin.com/posts/bipinjr_aiagents-machinelearning-artificialintelligence-activity-7394928113668993024-7vtV',
   },
 ]
 
-export const certifications = [
-  'Cybersecurity Fundamentals, IBM SkillsBuild',
-  'Threat Intelligence and Hunting, IBM SkillsBuild',
-  'AI Fundamentals, IBM',
-  'Generative AI and ChatGPT, GeeksforGeeks',
-  'Generative AI Mastermind, Outskill',
-  'Introduction to Generative AI Studio, Google Cloud and Simplilearn',
-  'Introduction to Prompt Engineering with GitHub Copilot, Microsoft and Simplilearn',
-  'AI course, Elythra Edufyi Tech Solutions',
-  'UiPath Agentic Automation Developer Associate',
-  "From Relational Model (SQL) to MongoDB's Document Model",
-  'Celonis Process Mining Fundamentals',
-  'Problem Solving and Innovation, Wadhwani Foundation',
-  'Full Stack Web Development, Future Interns',
-  'Software Engineering Virtual Experience (Forage): J.P. Morgan, Deloitte, Accenture, Tata, Electronic Arts',
-  'Hackathon participation: Solution Challenge 2026 Build with AI (Hack2skill), Aether HackConquest (TCET Mumbai), HackDevengers 1.0',
+// Certificates. image: a picture of the certificate (public/images/certificates), url: where it can be checked.
+export const certifications: { title: string; issuer: string; date?: string; image?: string; url?: string }[] = [
+  {
+    title: 'Software Engineering Job Simulation',
+    issuer: 'J.P. Morgan, on Forage',
+    date: 'Oct 2025',
+    image: '/images/certificates/forage-jpmorgan.webp',
+    url: 'https://www.theforage.com/completion-certificates/Sj7temL583QAYpHXD/E6McHJDKsQYh79moz_Sj7temL583QAYpHXD_68ca62b10b0b9899832608f7_1761801366350_completion_certificate.pdf',
+  },
+  {
+    title: 'Developer and Technology Job Simulation',
+    issuer: 'Accenture UK, on Forage',
+    date: 'Nov 2025',
+    image: '/images/certificates/forage-accenture.webp',
+    url: 'https://www.theforage.com/completion-certificates/ovyvuqqNRQKBjNxbj/3xnZEj9kfpoQKW885_ovyvuqqNRQKBjNxbj_68ca62b10b0b9899832608f7_1762697391698_completion_certificate.pdf',
+  },
+  {
+    title: 'Technology Job Simulation',
+    issuer: 'Deloitte Australia, on Forage',
+    date: 'Nov 2025',
+    image: '/images/certificates/forage-deloitte.webp',
+    url: 'https://www.theforage.com/completion-certificates/9PBTqmSxAf6zZTseP/udmxiyHeqYQLkTPvf_9PBTqmSxAf6zZTseP_68ca62b10b0b9899832608f7_1762006559764_completion_certificate.pdf',
+  },
+  {
+    title: 'Software Engineering Job Simulation',
+    issuer: 'Electronic Arts, on Forage',
+    date: 'Nov 2025',
+    image: '/images/certificates/forage-ea.webp',
+    url: 'https://www.theforage.com/completion-certificates/j43dGscQHtJJ57N54/a77WE3de8qrxWferQ_j43dGscQHtJJ57N54_68ca62b10b0b9899832608f7_1762071171620_completion_certificate.pdf',
+  },
+  {
+    title: 'GenAI Powered Data Analytics Job Simulation',
+    issuer: 'Tata, on Forage',
+    date: 'Oct 2025',
+    image: '/images/certificates/forage-tata.webp',
+    url: 'https://www.theforage.com/completion-certificates/ifobHAoMjQs9s6bKS/gMTdCXwDdLYoXZ3wG_ifobHAoMjQs9s6bKS_68ca62b10b0b9899832608f7_1761798871137_completion_certificate.pdf',
+  },
+  {
+    title: 'Artificial Intelligence Fundamentals',
+    issuer: 'IBM',
+    date: 'Sep 2025',
+    url: 'https://www.credly.com/badges/dacbf06c-d8a6-423a-8f24-959b654598e2/public_url',
+  },
+  { title: 'Generative AI Mastermind', issuer: 'Outskill', date: 'Nov 2025' },
+  { title: 'Cybersecurity Fundamentals', issuer: 'IBM SkillsBuild' },
+  { title: 'Threat Intelligence and Hunting', issuer: 'IBM SkillsBuild' },
+  { title: 'Generative AI and ChatGPT', issuer: 'GeeksforGeeks' },
+  { title: 'Introduction to Generative AI Studio', issuer: 'Google Cloud and Simplilearn' },
+  { title: 'Introduction to Prompt Engineering with GitHub Copilot', issuer: 'Microsoft and Simplilearn' },
+  { title: 'Agentic Automation Developer Associate', issuer: 'UiPath' },
+  { title: "From Relational Model (SQL) to MongoDB's Document Model", issuer: 'MongoDB' },
+  { title: 'Process Mining Fundamentals', issuer: 'Celonis' },
+  { title: 'Problem Solving and Innovation', issuer: 'Wadhwani Foundation' },
+]
+
+// Hackathons where I took part and got a participation certificate.
+export const participation = [
+  'Solution Challenge 2026, Build with AI (Hack2skill)',
+  "Hack-Your-Way at Envisage'26 (IIC TMSL)",
+  'Aether HackConquest, idea round (TCET Mumbai)',
+  'HackDevengers 1.0 (Devengers)',
 ]
 
 export const openSource = {
@@ -338,42 +319,73 @@ export const offers: Offer[] = [
   },
 ]
 
-// "My story" on the home page, newest first. The big year on the left follows the entry in view.
-export const story = [
+// "My story": college and internships, newest first. The big year on the left follows the entry in view.
+// certificate: a picture of the certificate or letter for that internship.
+export type StoryItem = { year: string; range: string; title: string; org: string; points: string[]; certificate?: Photo }
+export const story: StoryItem[] = [
   {
     year: '2026',
-    range: 'Nov 2026',
-    title: 'Best Technical Implementation',
-    org: 'Colossus 3.0, a national 24-hour hackathon',
-    points: ['Won on the cybersecurity track with an AI scam-detection platform.', '70 finalist teams, shortlisted from 2,500+ registrations.'],
+    range: 'Jul to Oct 2026',
+    title: 'Career Oriented Training and Internship Program',
+    org: 'Elythra Edufyi Tech Solutions',
+    points: ['Joined in July 2026 to grow as a full-stack and AI/ML developer.', "Finished the program's AI course in October 2026."],
   },
   {
     year: '2026',
-    range: 'Oct 2025 to Oct 2026',
-    title: 'AI/ML engineering intern',
-    org: 'Edufyi Tech Solutions, CodeAlpha, InternPe · Remote',
+    range: 'Feb to Mar 2026',
+    title: 'Machine learning intern',
+    org: 'CodeAlpha · Remote',
     points: [
-      'Built a speech emotion recognition pipeline and compared SVM, Random Forest and MLP classifiers across 7 emotion classes.',
-      'Built handwritten character recognition with a CNN, plus credit scoring and medical prediction classifiers in Python.',
+      'Credit scoring model with Logistic Regression, Decision Tree and Random Forest classifiers.',
+      'Handwritten digit recognition with a CNN in TensorFlow and Keras: over 98% accuracy on MNIST.',
+      'Emotion recognition from speech: a CNN-LSTM model that tells apart 6 emotions from MFCC features.',
     ],
+    certificate: { src: '/images/certificates/codealpha.webp', alt: 'CodeAlpha certificate of completion for the Machine Learning internship, 20 Feb to 20 Mar 2026' },
   },
   {
     year: '2025',
-    range: 'Oct 2025 to Nov 2025',
-    title: 'Full-stack development intern',
-    org: 'SkillCraft Technology, StaxTech, Future Interns · Remote',
-    points: ['Built a task management system with a structured REST API in Node.js and Express.', 'Delivered an e-commerce storefront with product listings, cart and checkout.'],
+    range: 'Nov 2025',
+    title: 'Full-stack web development intern',
+    org: 'SkillCraft Technology · Remote',
+    points: ['A 15-day internship.', 'Built a task manager with JWT sign-in and a REST API in Node.js and Express.', 'Left with a letter of recommendation.'],
+    certificate: { src: '/images/certificates/skillcraft.webp', alt: 'SkillCraft Technology certificate of completion for a 15-day Full-Stack Web Development internship' },
+  },
+  {
+    year: '2025',
+    range: 'Oct to Nov 2025',
+    title: 'AI/ML intern',
+    org: 'InternPe · Remote',
+    points: ['Built machine learning models for cancer diagnosis, car price prediction and IPL winning team prediction.'],
+    certificate: { src: '/images/certificates/internpe.webp', alt: 'InternPe internship completion certificate, AI/ML, 20 Oct to 16 Nov 2025' },
+  },
+  {
+    year: '2025',
+    range: 'Oct 2025',
+    title: 'Full-stack web development intern',
+    org: 'Future Interns · Remote',
+    points: [
+      'A one-month internship: a portfolio site, TechStore (a small online shop in plain JavaScript) and an AI-made rebrand of the Nike website in Next.js.',
+      'Recognised for outstanding performance, with a letter of recommendation.',
+    ],
+    certificate: { src: '/images/certificates/future-interns.webp', alt: 'Future Interns letter of recommendation for the Full Stack Web Development internship' },
+  },
+  {
+    year: '2025',
+    range: 'Sep 2025',
+    title: 'Internship trainee',
+    org: 'StaxTech',
+    points: [],
   },
   {
     year: '2024',
-    range: 'Jun 2024 to now',
+    range: 'Aug 2024 to now',
     title: 'BCA, Computer Applications',
     org: "K.L.E. Society's S. Nijalingappa College, Bengaluru",
-    points: ['Full-stack, AI/ML and cloud.', 'Tech lead for the college event platform, with registration and face-recognition check-in.'],
+    points: ['Full-stack, AI/ML and cloud.', 'Due to finish in October 2027.'],
   },
   {
     year: '2022',
-    range: 'Jun 2022 to Mar 2024',
+    range: 'Jul 2022 to Mar 2024',
     title: 'Pre-University (CSBA)',
     org: "K.L.E. Society's S. Nijalingappa College, Bengaluru",
     points: ['Where the code started.'],
