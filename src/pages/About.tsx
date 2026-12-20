@@ -26,6 +26,7 @@ const facts = [
 ]
 
 const ext = { target: '_blank', rel: 'noreferrer' } as const
+const postAttrs = { ...ext, 'data-cursor': 'Read post' } as const
 
 function Arrow() {
   return (
@@ -60,7 +61,7 @@ function WinCard({ a, big }: { a: Achievement; big?: boolean }) {
   )
   const cls = `win-card ${big ? 'sm:col-span-2 lg:row-span-2' : ''} ${a.image ? '' : 'win-card-plain'}`
   return a.url ? (
-    <a href={a.url} {...ext} className={cls} aria-label={`${a.title}, ${a.event}, ${a.date}. Opens the LinkedIn post.`}>
+    <a href={a.url} {...postAttrs} className={cls} aria-label={`${a.title}, ${a.event}, ${a.date}. Opens the LinkedIn post.`}>
       {body}
     </a>
   ) : (
@@ -152,7 +153,7 @@ export default function About() {
         <ul className="moments mt-6">
           {moments.map((m) => (
             <li key={m.title}>
-              <a href={m.url} {...ext} className="moment" aria-label={`${m.title}, ${m.date}. Opens the LinkedIn post.`}>
+              <a href={m.url} {...postAttrs} className="moment" aria-label={`${m.title}, ${m.date}. Opens the LinkedIn post.`}>
                 <img src={m.image} alt={m.alt} loading="lazy" decoding="async" width={1155} height={864} />
                 <span className="moment-cap">
                   <span className="text-sm opacity-80">{m.date}</span>
@@ -262,7 +263,7 @@ export default function About() {
                 <h3 className="display mt-1 text-2xl sm:text-3xl">{r.title}</h3>
                 <p className="mt-3 text-muted">{r.detail}</p>
                 {r.url && (
-                  <a href={r.url} {...ext} className="mt-4 inline-flex items-center gap-1.5 font-semibold text-terra">
+                  <a href={r.url} {...postAttrs} className="mt-4 inline-flex items-center gap-1.5 font-semibold text-terra">
                     See the post on LinkedIn <Arrow />
                   </a>
                 )}
@@ -312,7 +313,7 @@ function PostList({ posts }: { posts: typeof linkedinPosts }) {
     <ul className="mt-5 divide-y divide-rule border-y border-rule">
       {posts.map((post) => (
         <li key={post.url}>
-          <a href={post.url} {...ext} className="row-link grid gap-1 py-4 sm:grid-cols-[8rem_1fr] sm:gap-6">
+          <a href={post.url} {...postAttrs} className="row-link grid gap-1 py-4 sm:grid-cols-[8rem_1fr] sm:gap-6">
             <span className="text-sm text-muted tabular-nums sm:text-base">
               {post.date}
               {post.repost && <span className="ml-2 rounded-full border border-rule px-2 py-0.5 text-xs sm:mt-1 sm:ml-0 sm:block sm:w-fit">Repost</span>}
