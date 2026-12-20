@@ -6,6 +6,7 @@ import Bot from './Bot'
 import Fall from './Fall'
 import { placeFor } from './crew-looks'
 import { offers, profile } from '../data/profile'
+import BMark from './BMark'
 
 // Page frame: top bar with links and the local time, the pull cord that switches day and dusk,
 // and the dark closing section with the footer.
@@ -120,13 +121,18 @@ export default function Shell() {
       </a>
       <header className="sticky top-0 z-30 border-b border-rule bg-paper/95">
         <div className="mx-auto flex max-w-[88rem] items-center justify-between gap-4 px-5 sm:px-10">
-          <nav aria-label="Main" className="-mx-2 flex overflow-x-auto">
-            {links.map((l) => (
-              <NavLink key={l.to} to={l.to} end={l.to === '/'} viewTransition className="nav-link flex min-h-14 items-center px-2.5 text-[0.9375rem] whitespace-nowrap text-ink/75 hover:text-ink">
-                {l.label}
-              </NavLink>
-            ))}
-          </nav>
+          <div className="flex min-w-0 items-center gap-3 sm:gap-5">
+            <NavLink to="/" viewTransition aria-label="Bipin A, home" className="flex min-h-14 shrink-0 items-center text-ink">
+              <BMark className="h-7 w-auto" />
+            </NavLink>
+            <nav aria-label="Main" className="-mx-2 flex overflow-x-auto">
+              {links.map((l) => (
+                <NavLink key={l.to} to={l.to} end={l.to === '/'} viewTransition className="nav-link flex min-h-14 items-center px-2.5 text-[0.9375rem] whitespace-nowrap text-ink/75 hover:text-ink">
+                  {l.label}
+                </NavLink>
+              ))}
+            </nav>
+          </div>
           <p className="hidden shrink-0 items-center gap-2 rounded-full border border-rule px-4 py-1.5 text-sm lg:flex sm:mr-[9vw]">
             <span className="text-muted">In Bengaluru it is</span>
             <span className="font-semibold">{time}</span>
