@@ -38,10 +38,10 @@ export const Tags = ({ items }: { items: string[] }) =>
     </ul>
   ) : null
 
-/** Only links that exist are shown. With none, a marked placeholder appears instead of dead buttons. */
+/** Only links that exist are shown. With none, nothing is shown instead of dead buttons. */
 export const ProjectLinks = ({ p }: { p: Project }) => {
   const { live, github, caseStudy } = p.links
-  if (!live && !github && !caseStudy) return <Ph>[add demo / GitHub link]</Ph>
+  if (!live && !github && !caseStudy) return null
   const ext = { target: '_blank', rel: 'noreferrer' }
   return (
     <div className="flex flex-wrap gap-3">
@@ -93,20 +93,22 @@ export function LivePreview({ src, title, interactive = false }: { src: string; 
   )
 }
 
-/** Project screenshot. Without one, the live site plays in its place; without that, a marked placeholder. */
-export const Shot = ({ p }: { p: Project }) =>
-  !p.image && p.links.live && p.embed !== false && matchMedia('(min-width: 768px)').matches ? (
-    <LivePreview src={p.links.live} title={`${p.name} live preview`} />
-  ) : p.image ? (
-    <img src={p.image} alt={`${p.name} screenshot`} loading="lazy" className="aspect-video w-full rounded-lg border border-rule object-cover" />
-  ) : (
-    <div className="relative grid aspect-video w-full place-items-center overflow-hidden rounded-lg border border-rule bg-card">
-      <svg className="absolute inset-0 h-full w-full opacity-25" viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true">
+/** Project picture. On wide screens a live site that allows it plays in place; otherwise a still of it; without one, the project's name on its line colour. */
+export const Shot = ({ p }: { p: Project }) => {
+  const still = p.image ?? p.shot
+  if (!p.image && p.links.live && p.embed !== false && matchMedia('(min-width: 768px)').matches)
+    return <LivePreview src={p.links.live} title={`${p.name} live preview`} />
+  if (still)
+    return <img src={still} alt={`${p.name}, its home screen`} loading="lazy" className="aspect-video w-full rounded-lg border border-rule object-cover object-top" />
+  return (
+    <div className="relative grid aspect-video w-full place-items-center overflow-hidden rounded-lg border border-rule bg-card" aria-hidden="true">
+      <svg className="absolute inset-0 h-full w-full opacity-25" viewBox="0 0 320 180" preserveAspectRatio="none">
         <path d="M0 130H120L180 70H320" fill="none" stroke={lineColor(p.line)} strokeWidth="6" />
       </svg>
-      <Ph>[add screenshot]</Ph>
+      <span className="display relative px-6 text-center text-3xl sm:text-4xl">{p.name}</span>
     </div>
   )
+}
 
 /** One kind of work on offer: how it looks (in a plain browser frame) and what it is for. Not a link, no names. */
 export const OfferCard = ({ o, wide = false }: { o: Offer; wide?: boolean }) => (

@@ -13,7 +13,7 @@ export default function ProjectPage() {
   return (
     <article>
       <L to="/projects" className="font-bold underline underline-offset-4">
-        Back to all work
+        Back to all projects
       </L>
       <div className="mt-6 flex flex-wrap items-center gap-3">
         <LineBadge line={p.line} />
