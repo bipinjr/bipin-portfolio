@@ -2,6 +2,9 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { NPCS, PLACES, lineFor, type Npc, type Place, type Say } from '../data/island'
 import { calm } from './motion'
 import { travel } from './Fall'
+
+// Three wins under the hero buttons, so a visitor sees proof before they scroll.
+const PROOF = ['1st place, Tech Anveshanam 2026', 'Best Technical Implementation, Colossus 3.0', 'Published research paper']
 import { bell, sound, waterfall } from './sfx'
 
 // The home page world. The Flow clip plays once as the entrance (through the clouds, the island appears),
@@ -393,6 +396,16 @@ export default function Island({ phase, fast, onLanded }: Props) {
               Explore the island
             </button>
           </div>
+          <ul className="isle-proof" aria-label="Recent wins">
+            {PROOF.map((w) => (
+              <li key={w}>
+                <a href="/about#achievements" onClick={(e) => (e.preventDefault(), travel('/about#achievements'))} data-cursor="See the wins">
+                  <i aria-hidden="true" />
+                  {w}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <p className={`isle-choose ${choosing ? 'on' : ''}`} aria-hidden={!choosing}>

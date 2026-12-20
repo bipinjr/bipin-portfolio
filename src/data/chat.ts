@@ -45,7 +45,7 @@ const FACTS: Record<Topic, () => Reply> = {
   available: () => ({ text: `Yes. ${profile.availability}.`, link: { to: '/contact', text: 'Start a project' } }),
   contact: () => ({ text: 'WhatsApp is fastest; email works too. Everything is at the Lighthouse.', link: { to: '/contact', text: 'Go to the Lighthouse' } }),
   projects: () => ({ text: `Things he has shipped: ${list(projects.slice(0, 5).map((p) => p.name))}.`, link: { to: '/projects', text: 'Visit the Lab' } }),
-  hackathon: () => ({ text: achievements.map((a) => `${a.title}. ${a.detail}`).join(' '), link: { to: '/about#achievements', text: 'More wins' } }),
+  hackathon: () => ({ text: achievements.map((a) => `${a.title}, ${a.event} (${a.date}). ${a.detail}`).join(' '), link: { to: '/about#achievements', text: 'More wins' } }),
   skills: () => ({ text: `His toolbox: ${list(Object.values(skills).flat().slice(0, 8))}.`, link: { to: '/about', text: 'All skills' } }),
   experience: () => ({ text: `${internships.length} internships so far, at ${list(internships.slice(0, 4).map((i) => i.org))} and more.`, link: { to: '/story', text: 'The full story' } }),
   research: () => ({ text: `His paper: ${research[0].title}. ${research[0].detail}`, link: { to: '/about#research', text: 'Visit the Observatory' } }),

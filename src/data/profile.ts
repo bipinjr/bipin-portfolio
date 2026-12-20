@@ -25,28 +25,94 @@ export const internships: { org: string; role: string | null; dates: string | nu
   { org: 'Future Interns', role: 'Full-stack development intern', dates: 'Oct to Nov 2025' },
 ]
 
-// From the resume and LinkedIn. Shown at the top of the About page.
-export const achievements = [
+// From the resume and LinkedIn. Shown at the top of the About page as photo cards.
+// image: a photo from the LinkedIn post (public/images/linkedin), url: that post.
+export type Achievement = { title: string; event: string; date: string; detail: string; image?: string; alt?: string; url?: string }
+export const achievements: Achievement[] = [
   {
-    title: '1st place and Project Excellence Award, Tech Anveshanam',
-    detail: 'BCA Department, K.L.E. Society\'s S. Nijalingappa College, Bengaluru (Oct 2026), for the cybersecurity project Scam Decoder.',
+    title: '1st place and Project Excellence Award',
+    event: 'Tech Anveshanam',
+    date: 'Oct 2026',
+    detail: "BCA Department, K.L.E. Society's S. Nijalingappa College, Bengaluru, for the cybersecurity project Scam Decoder. It explains every trick in a scam message, call or screenshot, in 9 Indian languages.",
+    image: '/images/linkedin/tech-anveshanam.webp',
+    alt: 'Bipin A and his team holding their Tech Anveshanam certificates on stage at KLE SNC',
+    url: 'https://www.linkedin.com/posts/bipinjr_techanveshanam-klesnc-cybersecurity-activity-7519812556165865472-RW4A',
   },
   {
-    title: 'Best Technical Implementation, Colossus 3.0',
-    detail: 'National-level 24-hour hackathon at Dr. Ambedkar Institute of Technology, Bengaluru (Nov 2026). Cybersecurity track, 70 finalist teams shortlisted from 2,500+ registrations.',
+    title: 'Best Technical Implementation',
+    event: 'Colossus 3.0',
+    date: 'Nov 2026',
+    detail: 'National-level 24-hour hackathon at Dr. Ambedkar Institute of Technology, Bengaluru. Team Zenith built DECODR, an Android app, in the cybersecurity track: 70 finalist teams from 2,500+ registrations.',
+    image: '/images/linkedin/colossus.webp',
+    alt: 'Team Zenith receiving the Best Technical Implementation award on stage at Dr. AIT, Bengaluru',
+    url: 'https://www.linkedin.com/posts/bipinjr_hackathon-colossus3-drait-activity-7537713331906748416-qdtl',
   },
   {
-    title: '1st place, ABBS Bangalore Autonomous Hackathon',
-    detail: 'With RESQ (Feb 2026), a street-animal rescue platform: photo and map reports for citizens, case dashboards for NGOs, clinic maps and adoption tracking. Built with React, Supabase and Leaflet.',
-  },  {
-    title: 'Runner-up, Live Deploy Race',
-    detail: 'Nov 2026, in a team of two.',
+    title: '1st place',
+    event: 'ABBS Bangalore Autonomous Hackathon',
+    date: 'Feb 2026',
+    detail: 'With RESQ, a street-animal rescue platform: photo and map reports for citizens, case dashboards for NGOs, clinic maps and adoption tracking. Built with React, Supabase and Leaflet.',
+    image: '/images/linkedin/resq.webp',
+    alt: 'The Regalia 2026 hackathon winner trophy next to the 1st place certificate',
+    url: 'https://www.linkedin.com/posts/bipinjr_hackathonwin-animalrescue-activity-7433535700387647488-yS4r',
+  },
+  {
+    title: 'Runner-up',
+    event: 'Live Deploy Race',
+    date: 'Nov 2026',
+    detail: 'In a team of two: build and ship a working app live, against the clock.',
+    url: 'https://www.linkedin.com/posts/manasa-v-227075376_livedeployrace-runnerup-teamwork-activity-7524874556617080832-Xu3W',
+  },
+  {
+    title: 'Runner-up',
+    event: 'Imarticus Datathon 2026',
+    date: 'Nov 2026',
+    detail: "Run by KLE SNC's Computer Applications department with Imarticus Learning: aptitude, a data quiz, visualisation and a business pitch.",
+    url: 'https://www.linkedin.com/posts/lohithl_datathon2026-imarticus-datascience-ugcPost-7523797917229375489-C-rL',
   },
 ]
 
-export const research = [
+// Photos from hackathons and events I took part in or ran. Shown on the About page.
+export const moments: { title: string; line: string; date: string; image: string; alt: string; url: string }[] = [
+  {
+    title: 'Tech Lead, HackMarch 2.0',
+    line: "Built and ran klesnc.online for KLE SNC's BCA and MCA hackathon: registrations and live updates.",
+    date: 'Mar 2026',
+    image: '/images/linkedin/hackmarch.webp',
+    alt: 'Students crowding the registration desk at HackMarch 2.0, KLE SNC',
+    url: 'https://www.linkedin.com/posts/bipinjr_hackmarch2-techlead-webdevelopment-activity-7454400489263222784-fmLy',
+  },
+  {
+    title: "Jain University's national hackathon",
+    line: 'KrishiDrishti 3.0 and PestGuard, an AI assistant for crop monitoring and pest detection.',
+    date: 'Apr 2026',
+    image: '/images/linkedin/jain-hackathon.webp',
+    alt: 'Bipin A with his teammates at table 13 at the Jain University hackathon',
+    url: 'https://www.linkedin.com/posts/bipinjr_webdevelopment-klesnc-agritech-activity-7454410583568924672-F_uj',
+  },
+  {
+    title: "HACK MALENADU'26",
+    line: 'A 24-hour national innovation sprint at PESITM, Shivamogga, with 2,356 registered participants.',
+    date: 'Apr 2026',
+    image: '/images/linkedin/hack-malenadu.webp',
+    alt: "Bipin A's team building on laptops through the night at HACK MALENADU'26",
+    url: 'https://www.linkedin.com/posts/bipinjr_hackmalenadu-hackathon-pesitm-activity-7454434933147631616-NA_8',
+  },
+]
+
+// Roles outside internships, newest first.
+export const leadership: { role: string; org: string; dates: string }[] = [
+  { role: 'Campus Ambassador', org: 'Techfest, IIT Bombay', dates: 'Jul 2026 to now' },
+  { role: 'Campus Ambassador (Campus Lead)', org: 'Code-A-Nova, for KLE BCA Rajajinagar', dates: 'Oct 2026 to now' },
+  { role: 'Tech Lead', org: "HackMarch 2.0, KLE SNC's BCA and MCA hackathon", dates: 'Mar 2026' },
+  { role: 'Speaker', org: 'Student Development Program at KLE SNC: sessions for juniors on research papers, Git and GitHub, and hackathons', dates: '' },
+]
+
+export const research: { title: string; detail: string; image?: string; url?: string }[] = [
   {
     title: 'Pattern of an AI Playwright',
+    image: '/images/linkedin/research-paper.webp',
+    url: 'https://www.linkedin.com/posts/bipinjr_research-ai-llms-activity-7537715730922758144-LfC2',
     detail: "Co-authored with Manoj Bharadwaj. Presented at the National Level Students' Conference, St. Francis College, Bengaluru (Oct 2026), and published in its proceedings (ISBN 978-93-47490-03-3). We gave Claude, ChatGPT, Gemini and Perplexity the same prompt across six genres and matched the 24 stories to classic structures: genre decided the structure more than the model did.",
   },
 ]
@@ -54,6 +120,12 @@ export const research = [
 // Posts from my LinkedIn, newest first. Shown on the About page under "From LinkedIn".
 // repost: someone else's post about my work that I reposted.
 export const linkedinPosts: { date: string; title: string; line: string; url: string; repost?: boolean }[] = [
+  {
+    date: 'Dec 2026',
+    title: 'Contributor, Winter of Code Social 2026',
+    line: 'Accepted to contribute to open-source projects over the next few weeks, mostly in TypeScript.',
+    url: 'https://www.linkedin.com/posts/bipinjr_winterofcodesocial-wocs-opensource-activity-7539862141684846592-OYhw',
+  },
   {
     date: 'Dec 2026',
     title: 'Research paper published',
@@ -163,7 +235,7 @@ export const certifications = [
 ]
 
 export const openSource = {
-  text: 'Accepted into ELUSOC 2026, contributing to EduLink.',
+  text: 'Accepted into ELUSOC 2026 (contributing to EduLink) and Winter of Code Social 2026.',
   link: null as string | null,
 }
 

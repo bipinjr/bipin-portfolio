@@ -16,18 +16,15 @@ export const Ph = ({ children }: { children: string }) => (
 export const lineColor = (line: Line) => (line === 'startup' ? 'var(--purple)' : 'var(--green)')
 export const lineName = (line: Line) => (line === 'startup' ? 'Startup line' : 'Local line')
 
-/** Two linked rings: the interchange between the two lines. Also the favicon. */
+/** The b mark with a terracotta sun: also the favicon. */
 export const Mark = ({ size = 34 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
-    <defs>
-      <linearGradient id="mark-g" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#8f5cf0" />
-        <stop offset="1" stopColor="#1fae78" />
-      </linearGradient>
-    </defs>
-    <rect width="40" height="40" rx="11" fill="url(#mark-g)" />
-    <circle cx="16" cy="20" r="7.5" fill="none" stroke="#fff" strokeWidth="3.4" />
-    <circle cx="24" cy="20" r="7.5" fill="none" stroke="#fff" strokeWidth="3.4" strokeOpacity=".72" />
+  <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+    <rect width="64" height="64" rx="16" fill="#fbf7f1" />
+    <g fill="none" stroke="#2a201c" strokeWidth="7.5" strokeLinecap="round">
+      <path d="M22 11V47" />
+      <circle cx="33" cy="36" r="11" />
+    </g>
+    <circle cx="46" cy="14" r="5" fill="#b0532f" />
   </svg>
 )
 
