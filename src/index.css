@@ -623,11 +623,11 @@ body { background: radial-gradient(1100px 520px at 85% -8%, color-mix(in srgb, v
 .story-cert:hover { border-color: var(--terra); transform: translateY(-2px); }
 
 /* lightbox */
-.lightbox { width: min(92vw, 70rem); max-height: 92svh; padding: 0; border: 0; border-radius: 1.25rem; background: #120d0b; color: #fffaf3; overflow: hidden; }
+.lightbox { position: fixed; inset: 0; margin: auto; width: min(92vw, 70rem); height: fit-content; max-height: 92svh; padding: 0; border: 0; border-radius: 1.25rem; background: #120d0b; color: #fffaf3; overflow: hidden; }
 .lightbox::backdrop { background: rgb(18 13 11 / .78); backdrop-filter: blur(4px); }
 .lightbox figure { margin: 0; }
-.lightbox img { display: block; width: 100%; max-height: calc(92svh - 3.5rem); object-fit: contain; background: #120d0b; }
-.lightbox figcaption { display: flex; justify-content: space-between; gap: 1rem; padding: .9rem 7.5rem .9rem 1.1rem; font-size: .9rem; }
+.lightbox img { display: block; width: auto; max-width: 100%; height: auto; max-height: calc(92svh - 3.75rem); margin-inline: auto; object-fit: contain; background: #120d0b; }
+.lightbox figcaption { display: flex; justify-content: space-between; gap: 1rem; padding: .95rem 10rem .95rem 1.1rem; font-size: .9rem; }
 .lightbox-bar { position: absolute; right: .6rem; bottom: .45rem; display: flex; gap: .35rem; }
 .lightbox-bar button { width: 2.5rem; height: 2.5rem; border-radius: 999px; background: rgb(255 250 243 / .12); font-size: 1.15rem; line-height: 1; }
 .lightbox-bar button:hover { background: rgb(255 250 243 / .24); }
