@@ -126,7 +126,7 @@ export default function Shell() {
             <NavLink to="/" viewTransition aria-label="Bipin A, home" className="flex min-h-14 shrink-0 items-center text-ink">
               <BMark className="h-7 w-auto" />
             </NavLink>
-            <nav aria-label="Main" className="-mx-2 flex overflow-x-auto">
+            <nav aria-label="Main" className="nav-scroll -mx-2 flex overflow-x-auto">
               {links.map((l) => (
                 <NavLink key={l.to} to={l.to} end={l.to === '/'} viewTransition className="nav-link flex min-h-14 items-center px-2.5 text-[0.9375rem] whitespace-nowrap text-ink/75 hover:text-ink">
                   {l.label}
