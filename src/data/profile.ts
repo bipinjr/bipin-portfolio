@@ -23,7 +23,7 @@ export const internships: { org: string; role: string | null; dates: string | nu
   { org: 'CodeAlpha', role: 'Machine learning intern', dates: 'Feb to Mar 2026' },
   { org: 'SkillCraft Technology', role: 'Full-stack web development intern', dates: 'Nov 2025' },
   { org: 'InternPe', role: 'AI/ML intern', dates: 'Oct to Nov 2025' },
-  { org: 'Future Interns', role: 'Full-stack web development intern', dates: 'Oct 2025' },
+  { org: 'Future Interns', role: 'Full-stack web development intern', dates: 'Oct to Nov 2025' },
   { org: 'StaxTech', role: 'Internship trainee', dates: 'Sep 2025' },
 ]
 
@@ -360,7 +360,7 @@ export const story: StoryItem[] = [
   },
   {
     year: '2025',
-    range: 'Oct 2025',
+    range: 'Oct to Nov 2025',
     title: 'Full-stack web development intern',
     org: 'Future Interns · Remote',
     points: [
