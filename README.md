@@ -77,7 +77,8 @@ npm run build
 | What | File |
 |---|---|
 | Projects, links, screenshots | `src/data/projects.ts` |
-| Email, WhatsApp, LinkedIn, resume, internships, skills, services, achievements, research papers, certificates, LinkedIn posts | `src/data/profile.ts` |
+| Email, WhatsApp, LinkedIn, resume, internships, leadership roles, skills, services, achievements (photo cards), event photos, research papers, certificates, LinkedIn posts | `src/data/profile.ts` |
+| Photos from LinkedIn posts | `public/images/linkedin/` |
 | Places, host bots, townsbot dialogue | `src/data/island.ts` |
 | Bot chat answers and voices | `src/data/chat.ts` |
 | Bot outfits | `src/components/crew-looks.tsx` |
