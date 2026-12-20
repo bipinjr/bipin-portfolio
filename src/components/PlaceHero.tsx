@@ -29,8 +29,8 @@ export default function PlaceHero({ id, title, lead, children }: { id: string; t
   // the bubble sits just above the place (or below it when the place is near the top), kept inside the frame
   const below = y < 38
   const say = {
-    left: `clamp(10.5rem, ${x}%, calc(100% - 10.5rem))`,
-    top: below ? `min(${y}%, calc(100% - 9.5rem))` : `max(${y}%, 9.25rem)`,
+    left: `clamp(min(11.75rem, 50%), ${x}%, calc(100% - min(11.75rem, 50%)))`,
+    top: below ? `min(${y}%, calc(100% - 11rem))` : `max(${y}%, 11rem)`,
     ['--ty' as string]: below ? '18%' : '-112%',
   }
 

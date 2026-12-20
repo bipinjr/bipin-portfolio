@@ -39,17 +39,17 @@ function WinCard({ a, big }: { a: Achievement; big?: boolean }) {
   const body = (
     <>
       {a.image && (
-        <div className={`win-photo ${big ? 'aspect-[16/10]' : 'aspect-[16/9]'}`}>
+        <div className={`win-photo ${big ? 'win-photo-big aspect-[16/10]' : 'aspect-[16/9]'}`}>
           <img src={a.image} alt={a.alt ?? ''} loading="lazy" decoding="async" width={1200} height={750} />
         </div>
       )}
-      <div className="flex flex-1 flex-col p-5 sm:p-6">
+      <div className={`flex flex-col p-5 sm:p-6 ${big ? '' : 'flex-1'}`}>
         <p className="flex items-center gap-2 text-sm text-muted">
           <span className="win-dot" aria-hidden="true" />
           {a.event} · {a.date}
         </p>
         <h3 className={`display mt-2 ${big ? 'text-3xl sm:text-4xl' : 'text-2xl'}`}>{a.title}</h3>
-        <p className="mt-2 text-muted">{a.detail}</p>
+        <p className={`mt-2 text-muted ${big ? '' : 'line-clamp-4'}`}>{a.detail}</p>
         {a.url && (
           <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-terra">
             See the post on LinkedIn <Arrow />
@@ -129,6 +129,18 @@ export default function About() {
           {rest.map((a) => (
             <WinCard key={`${a.event}-${a.title}`} a={a} />
           ))}
+          {profile.linkedin && (
+            <a href={profile.linkedin} {...ext} className="win-card win-card-cta">
+              <div className="flex flex-1 flex-col p-5 sm:p-6">
+                <p className="text-sm opacity-75">On LinkedIn</p>
+                <p className="display mt-2 text-2xl">{profile.linkedinFollowers}+ people follow my work there.</p>
+                <p className="mt-2 opacity-80">New wins, builds and talks go up there first.</p>
+                <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold">
+                  Follow me on LinkedIn <Arrow />
+                </span>
+              </div>
+            </a>
+          )}
         </div>
       </section>
 

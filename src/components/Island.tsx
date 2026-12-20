@@ -4,7 +4,11 @@ import { calm } from './motion'
 import { travel } from './Fall'
 
 // Three wins under the hero buttons, so a visitor sees proof before they scroll.
-const PROOF = ['1st place, Tech Anveshanam 2026', 'Best Technical Implementation, Colossus 3.0', 'Published research paper']
+const PROOF = [
+  { text: 'Won Tech Anveshanam 2026', to: '/about#achievements' },
+  { text: 'Award at Colossus 3.0', to: '/about#achievements' },
+  { text: 'Published paper', to: '/about#research' },
+]
 import { bell, sound, waterfall } from './sfx'
 
 // The home page world. The Flow clip plays once as the entrance (through the clouds, the island appears),
@@ -398,10 +402,10 @@ export default function Island({ phase, fast, onLanded }: Props) {
           </div>
           <ul className="isle-proof" aria-label="Recent wins">
             {PROOF.map((w) => (
-              <li key={w}>
-                <a href="/about#achievements" onClick={(e) => (e.preventDefault(), travel('/about#achievements'))} data-cursor="See the wins">
+              <li key={w.text}>
+                <a href={w.to} onClick={(e) => (e.preventDefault(), travel(w.to))} data-cursor="Take a look">
                   <i aria-hidden="true" />
-                  {w}
+                  {w.text}
                 </a>
               </li>
             ))}

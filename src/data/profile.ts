@@ -11,6 +11,7 @@ export const profile = {
   email: 'anthonybipin23@gmail.com' as string | null,
   whatsapp: '919108316234' as string | null, // digits only, with country code
   linkedin: 'https://www.linkedin.com/in/bipinjr' as string | null,
+  linkedinFollowers: 790, // rounded down from the profile (791 on 20 Dec 2026)
   resume: '/resume.pdf' as string | null, // the file is public/resume.pdf
   photo: '/images/bipin-a.jpg' as string | null,
   otherNames: 'Bipin Anthony, bipinjr',
