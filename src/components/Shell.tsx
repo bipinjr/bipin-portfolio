@@ -86,7 +86,7 @@ function Cord() {
     setDark(!dark)
   }
   return (
-    <button onClick={pull} aria-pressed={dark} aria-label={dark ? 'Pull the cord for the day look' : 'Pull the cord for the dusk look'} className="cord fixed top-0 right-[5vw] z-40 hidden w-11 flex-col items-center sm:flex" data-pulled={pulled}>
+    <button onClick={pull} aria-pressed={dark} aria-label={dark ? 'Pull the cord for the day look' : 'Pull the cord for the dusk look'} data-cursor={dark ? 'Day look' : 'Dusk look'} className="cord fixed top-0 right-[5vw] z-40 hidden w-11 flex-col items-center sm:flex" data-pulled={pulled}>
       <span className="h-36 w-[3px] rounded-b bg-[#7a5a3c]" />
       <span className="-mt-0.5 h-7 w-4 rounded-[50%_50%_50%_50%/38%_38%_62%_62%] bg-[#8a4f2a] shadow-[inset_-3px_-3px_0_rgb(0_0_0/.25),0_6px_10px_rgb(0_0_0/.25)]" />
     </button>
