@@ -396,6 +396,9 @@ export default function Island({ phase, fast, onLanded }: Props) {
             <a href="/contact" onClick={(e) => (e.preventDefault(), travel('/contact'))} className="pill pill-dark" data-cursor="Let's talk">
               Start a project
             </a>
+            <a href="/projects" onClick={(e) => (e.preventDefault(), travel('/projects'))} className="pill isle-ghost" data-cursor="Open the lab">
+              See my projects
+            </a>
             <button onClick={() => scrollTo({ top: (track.current?.offsetTop ?? 0) + innerHeight * 1.1, behavior: 'smooth' })} className="pill isle-ghost">
               Explore the island
             </button>

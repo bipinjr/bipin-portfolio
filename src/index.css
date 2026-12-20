@@ -595,3 +595,43 @@ body { background: radial-gradient(1100px 520px at 85% -8%, color-mix(in srgb, v
 .more summary:hover { background: var(--card); }
 
 @media (prefers-reduced-motion: reduce) { .win-card, .win-photo img, .moment img { transition: none; } }
+
+/* galleries: a cover photo that opens large, with thumbnails under it */
+.gal { position: relative; }
+.gal-main { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--rule); cursor: zoom-in; }
+.gal-big .gal-main { aspect-ratio: 16 / 10; }
+.gal-tall .gal-main { aspect-ratio: 4 / 3; }
+.gal-main img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale .6s cubic-bezier(.22,1,.36,1); animation: gal-in .35s ease both; }
+.gal-main:hover img, .gal-main:focus-visible img { scale: 1.04; }
+@keyframes gal-in { from { opacity: 0; } }
+.gal-thumbs { position: absolute; left: .75rem; bottom: .75rem; display: flex; gap: .4rem; }
+.gal-thumbs button { width: 3rem; height: 2.25rem; overflow: hidden; border-radius: .55rem; border: 2px solid rgb(255 250 243 / .7); box-shadow: 0 6px 16px -6px rgb(0 0 0 / .5); opacity: .8; transition: opacity .2s ease, transform .2s ease, border-color .2s ease; }
+.gal-thumbs button img { width: 100%; height: 100%; object-fit: cover; }
+.gal-thumbs button:hover { opacity: 1; transform: translateY(-2px); }
+.gal-thumbs button[aria-pressed='true'] { opacity: 1; border-color: var(--sun); }
+@media (min-width: 1024px) { .win-card .gal-big { flex: 1 1 auto; display: flex; } .win-card .gal-big .gal-main { aspect-ratio: auto; min-height: 18rem; } }
+.moment-card { display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: 1.5rem; border: 1px solid var(--rule); background: var(--card); box-shadow: 0 18px 40px -30px rgb(110 50 20 / .5); }
+
+/* certificates */
+.cert-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+.cert-card { display: flex; flex-direction: column; overflow: hidden; border-radius: 1.25rem; border: 1px solid var(--rule); background: var(--card); transition: transform .3s cubic-bezier(.22,1,.36,1), box-shadow .3s ease; }
+.cert-card:hover { transform: translateY(-3px); box-shadow: 0 24px 48px -30px rgb(110 50 20 / .55); }
+.cert-img { display: block; aspect-ratio: 4 / 3; padding: .75rem; background: color-mix(in srgb, var(--ink) 6%, var(--card)); cursor: zoom-in; }
+.cert-img img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 12px rgb(0 0 0 / .15)); }
+.story-cert { display: inline-flex; align-items: center; gap: .75rem; margin-top: 1rem; padding: .4rem .9rem .4rem .4rem; border-radius: .9rem; border: 1px solid var(--rule); background: var(--card); font-size: .9rem; font-weight: 600; transition: border-color .2s ease, transform .2s ease; }
+.story-cert img { width: 4.5rem; height: 3.25rem; object-fit: cover; object-position: top; border-radius: .55rem; }
+.story-cert:hover { border-color: var(--terra); transform: translateY(-2px); }
+
+/* lightbox */
+.lightbox { width: min(92vw, 70rem); max-height: 92svh; padding: 0; border: 0; border-radius: 1.25rem; background: #120d0b; color: #fffaf3; overflow: hidden; }
+.lightbox::backdrop { background: rgb(18 13 11 / .78); backdrop-filter: blur(4px); }
+.lightbox figure { margin: 0; }
+.lightbox img { display: block; width: 100%; max-height: calc(92svh - 3.5rem); object-fit: contain; background: #120d0b; }
+.lightbox figcaption { display: flex; justify-content: space-between; gap: 1rem; padding: .9rem 7.5rem .9rem 1.1rem; font-size: .9rem; }
+.lightbox-bar { position: absolute; right: .6rem; bottom: .45rem; display: flex; gap: .35rem; }
+.lightbox-bar button { width: 2.5rem; height: 2.5rem; border-radius: 999px; background: rgb(255 250 243 / .12); font-size: 1.15rem; line-height: 1; }
+.lightbox-bar button:hover { background: rgb(255 250 243 / .24); }
+.about-fact { display: block; border-radius: .75rem; transition: color .2s ease; }
+.about-fact:hover .about-fact-l { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) { .gal-main img, .cert-card, .story-cert { transition: none; animation: none; } }

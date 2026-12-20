@@ -1,3 +1,4 @@
+import BMark from './BMark'
 import { useEffect, useRef, useState } from 'react'
 import { Link, type LinkProps } from 'react-router'
 import type { Line, Project } from '../data/projects'
@@ -16,17 +17,8 @@ export const Ph = ({ children }: { children: string }) => (
 export const lineColor = (line: Line) => (line === 'startup' ? 'var(--purple)' : 'var(--green)')
 export const lineName = (line: Line) => (line === 'startup' ? 'Startup line' : 'Local line')
 
-/** The b mark with a terracotta sun: also the favicon. */
-export const Mark = ({ size = 34 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-    <rect width="64" height="64" rx="16" fill="#fbf7f1" />
-    <g fill="none" stroke="#2a201c" strokeWidth="7.5" strokeLinecap="round">
-      <path d="M22 11V47" />
-      <circle cx="33" cy="36" r="11" />
-    </g>
-    <circle cx="46" cy="14" r="5" fill="#b0532f" />
-  </svg>
-)
+/** The b. monogram, the same one as the header and the favicon. */
+export const Mark = ({ size = 34 }: { size?: number }) => <BMark className="w-auto" style={{ height: size }} />
 
 export const LineBadge = ({ line }: { line: Line }) => (
   <span className="inline-flex items-center gap-2 font-mono text-[0.8125rem]">

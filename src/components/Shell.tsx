@@ -46,6 +46,7 @@ function setMeta(selector: string, attr: string, value: string) {
 const links = [
   { to: '/', label: 'Home' },
   { to: '/work', label: 'Work' },
+  { to: '/projects', label: 'Projects' },
   { to: '/story', label: 'My story' },
   { to: '/services', label: 'Services' },
   { to: '/about', label: 'About' },

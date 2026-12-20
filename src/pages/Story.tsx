@@ -16,7 +16,7 @@ export default function Story() {
   return (
     <section className="min-h-[calc(100dvh-3.5rem)] py-12 sm:py-16" aria-labelledby="story-h">
       <div className="mx-auto max-w-5xl px-5 sm:px-10">
-        <PlaceHero id="clock" title={<>My <span className="serif">story</span></>} lead="College, six internships, hackathons, and the work since. Scroll and the clock turns back." />
+        <PlaceHero id="clock" title={<>My <span className="serif">story</span></>} lead="College and six internships, newest first. Scroll and the clock turns back." />
       </div>
       <div className="mx-auto grid max-w-[88rem] gap-12 px-5 sm:px-10 lg:grid-cols-2">
         <div className="lg:sticky lg:top-28 lg:h-fit">
@@ -39,19 +39,27 @@ export default function Story() {
 
         <ol className="border-l border-ink/25">
           {story.map((s, i) => (
-            <li key={s.title} ref={(n) => void (items.current[i] = n)} data-i={i} className={`relative pb-16 pl-8 transition-opacity duration-500 last:pb-0 ${i === at ? '' : 'opacity-85'}`}>
+            <li key={s.title + s.org} ref={(n) => void (items.current[i] = n)} data-i={i} className={`relative pb-16 pl-8 transition-opacity duration-500 last:pb-0 ${i === at ? '' : 'opacity-85'}`}>
               <span className={`absolute top-6 -left-[7px] h-3.5 w-3.5 rounded-full border-2 border-paper ${i === at ? 'bg-terra' : 'bg-ink/40'}`} />
               <p className="text-sm text-muted">{s.range}</p>
               <h3 className="display mt-2 text-3xl sm:text-4xl">{s.title}</h3>
               <p className="mt-1 text-lg font-medium">{s.org}</p>
-              <ul className="mt-4 grid gap-2 text-muted">
-                {s.points.map((p) => (
-                  <li key={p} className="grid grid-cols-[1rem_1fr]">
-                    <span aria-hidden="true">–</span>
-                    {p}
-                  </li>
-                ))}
-              </ul>
+              {s.points.length > 0 && (
+                <ul className="mt-4 grid gap-2 text-muted">
+                  {s.points.map((p) => (
+                    <li key={p} className="grid grid-cols-[1rem_1fr]">
+                      <span aria-hidden="true">–</span>
+                      {p}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {s.certificate && (
+                <a href={s.certificate.src} target="_blank" rel="noreferrer" className="story-cert" data-cursor="View">
+                  <img src={s.certificate.src} alt={s.certificate.alt} loading="lazy" decoding="async" />
+                  <span>View the certificate</span>
+                </a>
+              )}
             </li>
           ))}
         </ol>

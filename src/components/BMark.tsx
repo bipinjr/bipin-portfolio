@@ -1,10 +1,10 @@
-import { useId } from 'react'
+import { useId, type CSSProperties } from 'react'
 
 /** The b. monogram: a heavy b (Onest) with a chamfered top and a square terracotta full stop. Also the favicon. */
-export default function BMark({ className = '' }: { className?: string }) {
+export default function BMark({ className = '', style }: { className?: string; style?: CSSProperties }) {
   const cut = useId()
   return (
-    <svg viewBox="-0.9 3.2 87.4 83.6" className={className} aria-hidden="true" focusable="false">
+    <svg viewBox="-0.9 3.2 87.4 83.6" className={className} style={style} aria-hidden="true" focusable="false">
       <defs>
         <clipPath id={cut}>
           <path d="M-50 -50H600V600H-50V21.6L4.6 21.6L17 8.7V-50Z" />
