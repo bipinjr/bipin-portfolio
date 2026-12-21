@@ -3,7 +3,8 @@
 
 export const profile = {
   name: 'Bipin A',
-  role: 'Full-stack developer building web apps, AI features and automations',
+  role: 'BCA student and full-stack developer building web apps, AI tools and automations',
+  focus: 'Focus and skills: full-stack development with React, TypeScript, Tailwind CSS and Supabase, plus Python, FastAPI, machine learning and cloud.',
   city: 'Bengaluru',
   education: "BCA, K.L.E. Society's S. Nijalingappa College, Bengaluru (August 2024 to present)",
   availability: 'Open to freelance projects and part-time roles, remote, for clients in India and abroad',

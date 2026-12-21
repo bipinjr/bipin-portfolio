@@ -13,11 +13,11 @@ import BMark from './BMark'
 
 const SITE = 'https://bipinjr.vercel.app'
 const DEFAULT_DESCRIPTION =
-  'Bipin A (Bipin Anthony, bipinjr) is a freelance full-stack developer in Bengaluru, Karnataka building websites, web apps, AI tools and automations. BCA student at KLE S. Nijalingappa College. GitHub: github.com/bipinjr, LinkedIn: linkedin.com/in/bipinjr.'
+  "Bipin A (Bipin Anthony, bipinjr) is a BCA student at K.L.E. Society's S. Nijalingappa College in Bengaluru, Karnataka, India (2024 to 2027) and a full-stack and AI/ML developer who builds web apps, AI tools and automations. GitHub: github.com/bipinjr, LinkedIn: linkedin.com/in/bipinjr."
 
 /** Search titles and descriptions for the pages people find through Google. Other pages keep their island names. */
 function seoFor(path: string): { title: string; description: string } | null {
-  if (path === '/') return { title: 'Bipin A (Bipin Anthony, bipinjr) | Freelance developer in Bengaluru, Karnataka', description: DEFAULT_DESCRIPTION }
+  if (path === '/') return { title: 'Bipin A (Bipin Anthony, bipinjr) | BCA student and full-stack developer, Bengaluru', description: DEFAULT_DESCRIPTION }
   if (path === '/services' || path === '/work')
     return {
       title: 'Freelance web developer in Bengaluru, Karnataka | Bipin A',
@@ -30,7 +30,7 @@ function seoFor(path: string): { title: string; description: string } | null {
       title: `${offer.title} | Freelance developer in Bengaluru, Karnataka | Bipin A`,
       description: `${offer.usedFor} Built by Bipin A, a freelance developer in Bengaluru, Karnataka, for ${offer.who}.`,
     }
-  if (path === '/about') return { title: 'About Bipin A (Bipin Anthony) | Developer in Bengaluru, Karnataka', description: DEFAULT_DESCRIPTION }
+  if (path === '/about') return { title: 'About Bipin A (Bipin Anthony) | BCA student and full-stack developer, Bengaluru', description: DEFAULT_DESCRIPTION }
   if (path === '/contact')
     return {
       title: 'Hire a freelance developer in Bengaluru, Karnataka | Contact Bipin A',

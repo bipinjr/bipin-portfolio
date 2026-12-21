@@ -169,6 +169,7 @@ export default function About() {
           </p>
           <p className="mt-1 text-2xl font-medium text-balance sm:text-3xl">{profile.role}.</p>
           <p className="mt-3 text-muted">{profile.education}</p>
+          <p className="mt-1 text-muted">{profile.focus}</p>
           <p className="mt-1 text-muted">{profile.availability}.</p>
           <div className="mt-5 flex flex-wrap gap-3">
             <L to="/contact" className="pill pill-dark">
