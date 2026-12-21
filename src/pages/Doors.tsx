@@ -18,10 +18,13 @@ function walkThrough(door: HTMLElement, colour: string, label: string, go: () =>
   veil.className = 'door-veil'
   veil.style.background = colour
   veil.innerHTML = `<span>${label}</span>`
-  Object.assign(veil.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` })
+  // The veil covers the whole screen from the start and is clipped to the door, so the grow is a
+  // clip-path change only: no layout work on each frame, which keeps it smooth.
+  const from = `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round 1.4rem)`
+  Object.assign(veil.style, { left: '0px', top: '0px', width: '100vw', height: '100vh', borderRadius: '0px', clipPath: from })
   document.body.appendChild(veil)
   veil
-    .animate([{}, { left: '0px', top: '0px', width: `${innerWidth}px`, height: `${innerHeight}px`, borderRadius: '0px' }], { duration: 750, delay: 520, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'forwards' })
+    .animate([{ clipPath: from }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: 750, delay: 520, easing: 'cubic-bezier(.76,0,.24,1)', fill: 'forwards' })
     .finished.then(() => {
       go()
       return veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 650, delay: 120, easing: 'ease-out', fill: 'forwards' }).finished

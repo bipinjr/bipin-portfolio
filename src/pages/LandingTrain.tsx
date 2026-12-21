@@ -135,7 +135,7 @@ function Portrait() {
 
   return (
     <div className="relative flex h-full items-end justify-center">
-      <div className="absolute bottom-3 h-7 w-1/2 rounded-[50%] bg-black/25 blur-xl" aria-hidden="true" />
+      <div className="absolute bottom-3 h-7 w-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgb(0_0_0/.25),transparent)]" aria-hidden="true" />
       <div ref={fig} className="relative h-full will-change-transform">
         <button onClick={sayHi} data-cursor="Say hi" className="relative block h-full" aria-label="Say hi to Bipin">
           <img src="/images/me-3d.webp" alt="A 3D animated-style figure of Bipin in a light blue oxford shirt and navy chinos, arms crossed" className={`h-full w-auto object-contain object-bottom select-none ${playing ? 'invisible' : ''}`} draggable={false} fetchPriority="high" />

@@ -52,8 +52,8 @@ body { background: radial-gradient(1100px 520px at 85% -8%, color-mix(in srgb, v
 .btn-solid:hover { background: var(--terra); border-color: var(--terra); }
 .btn-line:hover { background: var(--ink); color: var(--paper); }
 /* Glass sits only on controls floating over the live city; it needs that moving scene behind it to read as glass */
-.glass { background: color-mix(in srgb, var(--card) 58%, transparent); backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6); border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); box-shadow: 0 18px 50px rgb(0 0 0 / .22), inset 0 1px 0 rgb(255 255 255 / .4); }
-@media (prefers-reduced-transparency: reduce) { .glass { background: var(--card); backdrop-filter: none; } }
+.glass { background: color-mix(in srgb, var(--card) 94%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); box-shadow: 0 18px 50px rgb(0 0 0 / .22), inset 0 1px 0 rgb(255 255 255 / .4); }
+@media (prefers-reduced-transparency: reduce) { .glass { background: var(--card); } }
 /* Featured work: a browser window on a card that lifts and glows in its line colour */
 .work-card { position: relative; display: block; overflow: hidden; border-radius: 1.25rem; border: 1px solid var(--rule); background: linear-gradient(180deg, color-mix(in srgb, var(--glow) 9%, var(--card)), var(--card) 55%); transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
 .work-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 1px; background: linear-gradient(90deg, transparent, var(--glow), transparent); }
@@ -395,7 +395,7 @@ body { background: radial-gradient(1100px 520px at 85% -8%, color-mix(in srgb, v
 /* ---- cloud intro + living island (home) ---- */
 .intro { position: fixed; inset: 0; z-index: 60; transition: opacity 1.2s cubic-bezier(.4,0,.2,1); }
 .intro.leaving { opacity: 0; pointer-events: none; }
-.intro.leaving .intro-gate { transform: scale(1.06); filter: blur(6px); transition: transform 1.2s cubic-bezier(.4,0,.2,1), filter 1.2s ease; }
+.intro.leaving .intro-gate { transform: scale(1.04); transition: transform 1.2s cubic-bezier(.4,0,.2,1); }
 .intro-gate { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .9rem; padding: 1.5rem; text-align: center; color: var(--ink); animation: intro-rise 1.2s .2s cubic-bezier(.22,1,.36,1) both; }
 .intro-name { font-family: var(--font-display); font-weight: 600; font-size: clamp(4.2rem, 15vw, 11.5rem); line-height: .88; letter-spacing: -.045em; }
 .intro-name .serif { color: #b0532f; }
@@ -624,7 +624,7 @@ body { background: radial-gradient(1100px 520px at 85% -8%, color-mix(in srgb, v
 
 /* lightbox */
 .lightbox { position: fixed; inset: 0; margin: auto; width: min(92vw, 70rem); height: fit-content; max-height: 92svh; padding: 0; border: 0; border-radius: 1.25rem; background: #120d0b; color: #fffaf3; overflow: hidden; }
-.lightbox::backdrop { background: rgb(18 13 11 / .78); backdrop-filter: blur(4px); }
+.lightbox::backdrop { background: rgb(18 13 11 / .88); }
 .lightbox figure { margin: 0; }
 .lightbox img { display: block; width: auto; max-width: 100%; height: auto; max-height: calc(92svh - 3.75rem); margin-inline: auto; object-fit: contain; background: #120d0b; }
 .lightbox figcaption { display: flex; justify-content: space-between; gap: 1rem; padding: .95rem 10rem .95rem 1.1rem; font-size: .9rem; }
