@@ -5,7 +5,7 @@ import { offers } from '../data/profile'
 export default function Services() {
   return (
     <>
-      <PlaceHero id="harbour" title={<>Working <span className="serif">together</span></>} lead="Freelance websites, web apps, AI tools and automations, built from Bengaluru, Karnataka for clients across India and abroad. Here is what each looks like and who it suits." />
+      <PlaceHero id="harbour" title={<>Working <span className="serif">together</span></>} lead="Freelance websites, web apps, AI tools and automations, built from Bengaluru, Karnataka for clients across India and abroad." />
 
       <div className="mt-10 grid gap-6 md:grid-cols-2">
         {offers.map((o, i) => (

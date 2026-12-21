@@ -51,7 +51,7 @@ export const achievements: Achievement[] = [
     title: 'Best Technical Implementation',
     event: 'Colossus 3.0',
     date: 'Nov 2026',
-    detail: 'National-level 24-hour hackathon at Dr. Ambedkar Institute of Technology, Bengaluru. Team Zenith built DECODR in the cybersecurity track: 70 finalist teams from 2,500+ registrations.',
+    detail: 'National-level 24-hour hackathon at Dr. Ambedkar Institute of Technology, Bengaluru. Team Zenith built DECODR in the cybersecurity track. 70 teams reached the final, out of 2,500+ registrations.',
     photos: [
       { src: '/images/linkedin/colossus.webp', alt: 'Team Zenith receiving the Best Technical Implementation award on stage at Dr. AIT, Bengaluru' },
       { src: '/images/linkedin/colossus-stage.webp', alt: 'The Colossus 3.0 banner on stage at Dr. Ambedkar Institute of Technology' },
