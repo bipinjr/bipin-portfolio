@@ -188,7 +188,7 @@ export const projects: Project[] = [
     featured: false,
     event: 'Hackathon',
     problem: 'After a disaster, people do not know which relief schemes they qualify for, often with no network.',
-    built: 'An offline-first post-disaster entitlement navigator with an AI scheme-eligibility engine.',
+    built: 'An app that works offline after a disaster and uses AI to check which relief schemes a person qualifies for.',
     stack: ['React Native', 'FastAPI', 'Supabase', 'Groq API'],
     links: {},
   },

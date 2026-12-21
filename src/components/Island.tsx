@@ -6,8 +6,8 @@ import { profile } from '../data/profile'
 
 // Three wins under the hero buttons, so a visitor sees proof before they scroll.
 const PROOF = [
-  { text: 'Won Tech Anveshanam 2026', to: '/about#achievements' },
-  { text: 'Award at Colossus 3.0', to: '/about#achievements' },
+  { text: '1st place, Tech Anveshanam 2026', to: '/about#achievements' },
+  { text: 'Best Technical Implementation, Colossus 3.0', to: '/about#achievements' },
   { text: 'Published paper', to: '/about#research' },
 ]
 import { bell, sound, waterfall } from './sfx'
