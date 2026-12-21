@@ -16,6 +16,8 @@ export const profile = {
   resume: '/resume.pdf' as string | null, // the file is public/resume.pdf
   photo: '/images/bipin-a.jpg' as string | null,
   otherNames: 'Bipin Anthony, bipinjr',
+  // The one description used across the site and its search data. Keep it in step with LinkedIn About.
+  bio: "Bipin A (Bipin Anthony, bipinjr) is a BCA student (2024–2027) at K.L.E. Society's S. Nijalingappa College in Bengaluru, Karnataka, and a freelance full-stack and AI developer. He builds web apps and AI tools with React, TypeScript, Supabase, Python and FastAPI. He won 1st place and the Project Excellence Award at Tech Anveshanam 2026 for Scam Decoder, and is Campus Ambassador for KLE SNC at Code-A-Nova.",
 }
 
 // Internships, newest first. Details and photos of each are on the My story page.

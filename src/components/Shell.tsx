@@ -13,7 +13,7 @@ import BMark from './BMark'
 
 const SITE = 'https://bipinjr.vercel.app'
 const DEFAULT_DESCRIPTION =
-  "Bipin A (Bipin Anthony, bipinjr) is a BCA student at K.L.E. Society's S. Nijalingappa College in Bengaluru, Karnataka, India (2024 to 2027) and a full-stack and AI/ML developer who builds web apps, AI tools and automations. GitHub: github.com/bipinjr, LinkedIn: linkedin.com/in/bipinjr."
+  "Bipin A (Bipin Anthony, bipinjr) is a BCA student (2024–2027) at KLE S. Nijalingappa College, Bengaluru, and a freelance full-stack and AI developer."
 
 /** Search titles and descriptions for the pages people find through Google. Other pages keep their island names. */
 function seoFor(path: string): { title: string; description: string } | null {
