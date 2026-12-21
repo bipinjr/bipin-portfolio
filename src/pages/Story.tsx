@@ -32,7 +32,7 @@ export default function Story() {
               <span className="font-semibold">{String(at + 1).padStart(2, '0')}</span> <span className="text-muted">/ {String(story.length).padStart(2, '0')}</span>
             </p>
             <div className="h-px w-40 bg-rule">
-              <div className="h-full bg-ink transition-[width] duration-500" style={{ width: `${((at + 1) / story.length) * 100}%` }} />
+              <div className="h-full origin-left bg-ink transition-transform duration-500 ease-out" style={{ transform: `scaleX(${(at + 1) / story.length})` }} />
             </div>
           </div>
         </div>
