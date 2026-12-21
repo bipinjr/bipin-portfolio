@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { NPCS, PLACES, lineFor, type Npc, type Place, type Say } from '../data/island'
 import { calm } from './motion'
 import { travel } from './Fall'
+import { profile } from '../data/profile'
 
 // Three wins under the hero buttons, so a visitor sees proof before they scroll.
 const PROOF = [
@@ -392,6 +393,7 @@ export default function Island({ phase, fast, onLanded }: Props) {
             Websites, AI tools and automations
             <span className="serif"> that feel like this.</span>
           </h2>
+          <p className="isle-bio mt-4 max-w-xl text-sm leading-relaxed">{profile.bio.split('. He builds')[0]}.</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <a href="/contact" onClick={(e) => (e.preventDefault(), travel('/contact'))} className="pill pill-dark" data-cursor="Let's talk">
               Start a project

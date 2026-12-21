@@ -168,6 +168,7 @@ export default function About() {
             I'm <strong className="text-ink">{profile.name}</strong>, also known as {profile.otherNames}.
           </p>
           <p className="mt-1 text-2xl font-medium text-balance sm:text-3xl">{profile.role}.</p>
+          <p className="mt-3 max-w-prose">{profile.bio}</p>
           <p className="mt-3 text-muted">{profile.education}</p>
           <p className="mt-1 text-muted">{profile.focus}</p>
           <p className="mt-1 text-muted">{profile.availability}.</p>
