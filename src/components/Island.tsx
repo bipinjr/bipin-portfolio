@@ -387,7 +387,7 @@ export default function Island({ phase, fast, onLanded }: Props) {
         <div className="isle-mist" aria-hidden="true" />
 
         <div className={`isle-copy ${phase === 'done' && atTop ? 'on' : ''}`}>
-          <p className="text-sm font-medium tracking-wide">Bipin A · Full-stack developer · Bengaluru, working worldwide</p>
+          <p className="text-sm font-medium tracking-wide">Bipin A · BCA student and full-stack developer · Bengaluru, working worldwide</p>
           <h2 className="isle-h1">
             Websites, AI tools and automations
             <span className="serif"> that feel like this.</span>
