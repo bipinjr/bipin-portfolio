@@ -121,7 +121,7 @@ export const moments: { title: string; line: string; date: string; photos: Photo
 // Roles outside internships and hackathons, newest first.
 export const leadership: { role: string; org: string; dates: string }[] = [
   { role: 'Campus Ambassador (Campus Lead)', org: 'Code-A-Nova, for KLE BCA Rajajinagar', dates: 'Oct 2026 to now' },
-  { role: 'Campus Ambassador', org: 'Techfest, IIT Bombay', dates: 'Jul 2026 to now' },
+  { role: 'College Ambassador', org: 'Techfest, IIT Bombay', dates: 'Jul 2026 to now' },
   { role: 'Speaker', org: 'Student Development Program at KLE SNC: sessions for juniors on research papers, Git and GitHub, and hackathons', dates: '' },
 ]
 
@@ -283,7 +283,7 @@ export const participation = [
 export const openSource: {
   badge: { src: string; alt: string }
   merged: { project: string; about: string; repo: string; prs: { n: number; title: string }[] }[]
-  programs: { name: string; note: string }[]
+  programs: { name: string; note: string; url?: string }[]
   achievements: string[]
   achievementsUrl: string
 } = {
@@ -313,7 +313,7 @@ export const openSource: {
   programs: [
     { name: 'Social Winter of Code, Season 7', note: 'Contributor' },
     { name: 'Winter of Code Social 2026', note: 'Contributor' },
-    { name: 'ELUSOC 2026', note: 'Contributing to EduLink' },
+    { name: 'ELUSOC 2026, EduLinkUp Summer of Code', note: 'Accepted contributor', url: 'https://www.linkedin.com/posts/bipinjr_elusoc-elusoc2026-summerofcode-share-7459611274549682177--5mp/' },
   ],
   achievements: ['Pull Shark x2', 'Quickdraw', 'YOLO'],
   achievementsUrl: 'https://github.com/bipinjr?tab=achievements',
