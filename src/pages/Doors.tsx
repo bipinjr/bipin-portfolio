@@ -50,7 +50,7 @@ export default function Doors() {
         <PlaceHero id="foundry" title={<>The work is behind <span className="serif">the doors</span></>} lead="Each arch is one kind of work I take on. Step through one to see it running." />
       </div>
 
-      <ul className="mx-auto mt-14 flex max-w-[100rem] snap-x gap-6 overflow-x-auto px-5 pt-4 pb-8 sm:px-10 xl:justify-center">
+      <ul className="mx-auto mt-14 flex max-w-[100rem] snap-x gap-6 overflow-x-auto px-5 pt-4 pb-8 sm:px-10 xl:justify-center-safe">
         {offers.map((o, i) => (
           <li key={o.id} className="flex-none snap-center">
             <button className="door" data-open={open === o.id} data-cursor="Enter" onClick={(e) => enter(o.id, o.label, e)} style={{ ['--c' as string]: DOOR_COLOURS[i % DOOR_COLOURS.length] }} aria-label={`${o.title}: open this door`}>
@@ -66,7 +66,7 @@ export default function Doors() {
               <span className="plate">{o.label}</span>
               <span className="door-light" />
             </button>
-            <p className="mt-4 text-center text-sm text-muted">{o.who.split(',')[0]}</p>
+            <p className="mx-auto mt-4 max-w-[15rem] text-center text-sm text-muted">{o.who.split(',')[0]}</p>
           </li>
         ))}
       </ul>
