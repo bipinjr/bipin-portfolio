@@ -690,6 +690,7 @@ body { background: radial-gradient(1100px 520px at 85% -8%, color-mix(in srgb, v
 .certdemo { display: grid; gap: 1.25rem; padding: 1.25rem; border-radius: 1.25rem; background: var(--card); box-shadow: 0 0 0 1px var(--rule), 0 24px 50px -36px rgb(110 50 20 / .6); }
 .certdemo > * { min-width: 0; }
 @media (min-width: 640px) { .certdemo { grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); align-items: center; padding: 1.5rem; } }
+@media (min-width: 1024px) { .certdemo-stage .certdemo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 3.5rem; padding: 2.5rem; } }
 .certdemo-status { flex: none; font-size: .85rem; color: var(--muted); transition: color .3s ease; }
 .certdemo-status[data-s='Made'] { color: var(--terra); }
 .certdemo-status[data-s='Emailed'] { color: var(--green); font-weight: 600; }

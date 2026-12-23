@@ -116,7 +116,9 @@ export default function Bot() {
   })
 
   const speak = (text: string, ms = 3400, thought = false, called = false) => {
-    if (narrow() && !called) return
+    // on home, the sections under the island are for reading: he waves there, but his speech would cover them
+    const reading = onHome.current && scrollY > innerHeight * 2
+    if ((narrow() || reading) && !called) return
     setSay({ text, thought })
     s.current.sayUntil = performance.now() + ms
   }
