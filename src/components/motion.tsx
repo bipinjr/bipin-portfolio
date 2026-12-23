@@ -365,7 +365,8 @@ export function Cursor() {
 
       void arrow // the arrow itself is now the system cursor (see .has-cursor in index.css), so it never lags behind
       void press
-      p.style.transform = `translate(${x}px, ${y}px) translate(-50%, -135%) scale(${0.6 + gather * 0.4})`
+      // Near the top edge (the main menu) the pill goes under the cursor, so its words are never cut off.
+      p.style.transform = `translate(${x}px, ${y}px) translate(-50%, ${y < 64 ? 75 : -135}%) scale(${0.6 + gather * 0.4})`
       p.style.opacity = String(gather)
     }
     addEventListener('pointermove', move, { passive: true })
