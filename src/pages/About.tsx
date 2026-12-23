@@ -322,7 +322,13 @@ export default function About() {
               <ul className="mt-1">
                 {openSource.programs.map((p) => (
                   <li key={p.name}>
-                    {p.name}
+                    {p.url ? (
+                      <a href={p.url} {...ext} className="hover:text-terra hover:underline">
+                        {p.name}
+                      </a>
+                    ) : (
+                      p.name
+                    )}
                     <span className="text-muted">, {p.note}</span>
                   </li>
                 ))}
