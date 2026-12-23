@@ -63,7 +63,7 @@ const isNight = () => hour() >= 22 || hour() < 5
 const ground = () => innerHeight - H - 2
 // phones and tablets have no spare margin: he keeps to the bottom right corner and only speaks when the map calls him
 const narrow = () => innerWidth < 1024
-const corner = () => (narrow() ? innerWidth - W - 6 : 24)
+const corner = () => (narrow() ? document.documentElement.clientWidth - W - 6 : 24)
 const rand = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)]
 
 export default function Bot() {
