@@ -53,19 +53,6 @@ export const projects: Project[] = [
     embed: false,
   },
   {
-    slug: 'medbuddy',
-    shot: '/images/projects/medbuddy.webp',
-    name: 'MedBuddy',
-    short: 'MedBuddy',
-    line: 'startup',
-    featured: true,
-    problem: 'Patients forget doses, and their families only find out later.',
-    built:
-      'A medicine companion for older patients and their families: upload a photo of a prescription and Gemini reads every medicine, dose and time, then sends reminders in 8 Indian languages and alerts a family member when a dose is missed. Tracks how well doses are kept over time.',
-    stack: ['React', 'Supabase', 'Gemini', 'Vercel'],
-    links: { live: 'https://med-buddy-chi.vercel.app', github: 'https://github.com/bipinjr/MedBuddy' },
-  },
-  {
     slug: 'krishivision',
     name: 'KrishiVision',
     short: 'KrishiVision',
