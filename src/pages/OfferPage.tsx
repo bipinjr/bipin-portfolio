@@ -1,7 +1,9 @@
 import { useParams } from 'react-router'
 import { L, LivePreview } from '../components/bits'
 import { Words } from '../components/motion'
-import { offers } from '../data/profile'
+import CertDemo from '../components/CertDemo'
+import FirstVersion from '../components/FirstVersion'
+import { offers, whatsappLink } from '../data/profile'
 import { doorColour } from './Doors'
 import NotFound from './NotFound'
 
@@ -20,6 +22,7 @@ export default function OfferPage() {
   const o = offers[i]
   const next = offers[(i + 1) % offers.length]
   const colour = doorColour(o.id)
+  const wa = whatsappLink(`Hi Bipin, I saw "${o.title}" on your site and I'd like to talk about it.`)
 
   return (
     <article>
@@ -40,7 +43,12 @@ export default function OfferPage() {
       </header>
 
       <div className="mx-auto -mt-16 max-w-[88rem] px-5 sm:px-10">
-        {o.preview ? (
+        {o.id === 'automation' ? (
+          <>
+            <CertDemo />
+            <p className="mt-4 max-w-2xl text-muted">A small copy of a workflow I built for a faculty programme: it reads names from a sheet, puts each one on a certificate and emails it.</p>
+          </>
+        ) : o.preview ? (
           <div className="browser !m-0 shadow-[0_40px_80px_-30px_rgb(0_0_0/.45)]">
             <div className="browser-bar">
               <i />
@@ -48,12 +56,10 @@ export default function OfferPage() {
               <i />
               <span className="ml-2">Live example. Scroll inside it.</span>
             </div>
-            <LivePreview src={o.preview} title={`Example of ${o.title.toLowerCase()}`} interactive />
+            <LivePreview src={o.preview} title={`Example of ${o.title.toLowerCase()}`} interactive still={o.still} />
           </div>
         ) : (
-          <div className="grid aspect-[21/9] place-items-center rounded-2xl bg-card text-center">
-            <p className="max-w-sm px-6 text-muted">This one is built to fit your business, so there is no one-size example. Tell me what you need and I'll sketch it.</p>
-          </div>
+          <FirstVersion />
         )}
       </div>
 
@@ -65,9 +71,14 @@ export default function OfferPage() {
         <div className="grid content-start gap-6">
           <p className="text-lg text-muted">We start with a short call about what you need. You get a working first version to click through early, and we shape it from there.</p>
           <div className="flex flex-wrap gap-3">
-            <L to="/contact" className="pill pill-dark">
+            <L to={`/contact?for=${o.id}`} className="pill pill-dark">
               Ask for one like this
             </L>
+            {wa && (
+              <a href={wa} target="_blank" rel="noreferrer" className="pill pill-ghost">
+                Ask on WhatsApp
+              </a>
+            )}
           </div>
         </div>
       </div>

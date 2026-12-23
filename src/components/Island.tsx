@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useNavigate } from 'react-router'
 import { NPCS, PLACES, lineFor, type Npc, type Place, type Say } from '../data/island'
 import { calm } from './motion'
 import { newTab, travel } from './Fall'
@@ -79,10 +80,11 @@ function ComicBubble({ b }: { b: Bubble }) {
   )
 }
 
-type Props = { phase: 'intro' | 'reveal' | 'done'; fast: boolean; onLanded: () => void }
+type Props = { phase: 'intro' | 'reveal' | 'done'; fast: boolean; skip: boolean; onLanded: () => void }
 
-export default function Island({ phase, fast, onLanded }: Props) {
+export default function Island({ phase, fast, skip, onLanded }: Props) {
   const still = calm()
+  const nav = useNavigate()
   const track = useRef<HTMLElement>(null)
   const frame = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLDivElement>(null)
@@ -109,6 +111,7 @@ export default function Island({ phase, fast, onLanded }: Props) {
   // the entrance: play the clip once, then hand over to the loop on the very same frame
   useEffect(() => {
     if (phase !== 'reveal' || still) return
+    if (skip) return land()
     const v = intro.current!
     v.currentTime = fast ? 2.6 : 0
     v.play().catch(() => land())
@@ -282,7 +285,8 @@ export default function Island({ phase, fast, onLanded }: Props) {
     if (phase !== 'done') return
     const t = setTimeout(() => {
       const r = placeEls.current.plaza?.getBoundingClientRect()
-      if (r) dispatchEvent(new CustomEvent('jr:visit', { detail: { x: r.left, y: r.top, w: r.width, h: r.height, act: 'wave', line: lineFor(PLAZA.host) } }))
+      // on wide screens he lands on the island side, clear of the headline and buttons
+      if (r && scrollY < innerHeight / 2) dispatchEvent(new CustomEvent('jr:visit', { detail: { right: innerWidth >= 1024, x: r.left, y: r.top, w: r.width, h: r.height, act: 'wave', line: lineFor(PLAZA.host) } }))
     }, 2400)
     const back = setTimeout(() => dispatchEvent(new CustomEvent('jr:visit', { detail: null })), 9500)
     return () => {
@@ -424,12 +428,12 @@ export default function Island({ phase, fast, onLanded }: Props) {
           </h2>
           <p className="isle-bio mt-4 max-w-xl text-sm leading-relaxed">{profile.bio.split('. He builds')[0]}.</p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <a href="/contact" onClick={follow('/contact')} className="pill pill-dark" data-cursor="Let's talk">
-              Start a project
-            </a>
-            <a href="/projects" onClick={follow('/projects')} className="pill isle-ghost" data-cursor="Open the lab">
-              See my projects
-            </a>
+            <button onClick={() => nav('/#build')} className="pill pill-dark" data-cursor="This way">
+              I need something built
+            </button>
+            <button onClick={() => nav('/#hiring')} className="pill isle-ghost" data-cursor="This way">
+              I'm hiring
+            </button>
             <button onClick={() => scrollTo({ top: (track.current?.offsetTop ?? 0) + innerHeight * 1.1, behavior: 'smooth' })} className="pill isle-ghost">
               Explore the island
             </button>

@@ -23,9 +23,24 @@ export default function ProjectPage() {
       <h1 className="display mt-3 text-5xl sm:text-7xl" style={{ viewTransitionName: `p-${p.slug}` }}>
         {p.name}
       </h1>
+      <div className="mt-5">
+        <ProjectLinks p={p} />
+      </div>
 
       <div className="mt-8 grid gap-8 md:grid-cols-[3fr_2fr]">
-        <Shot p={p} />
+        <div className="min-w-0">
+          <Shot p={p} />
+          {p.proof && (
+            <ul className="mt-5 grid gap-5 sm:grid-cols-2">
+              {p.proof.map((x) => (
+                <li key={x.src}>
+                  <img src={x.src} alt={x.alt} loading="lazy" className="aspect-[3/2] w-full rounded-lg object-cover" />
+                  <p className="mt-2 text-sm">{x.line}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
         <div className="border-l-[6px] pl-5" style={{ borderColor: lineColor(p.line) }}>
           <h2 className="font-bold">The problem</h2>
           <p className="mt-1 text-lg">{p.problem}</p>
@@ -37,9 +52,6 @@ export default function ProjectPage() {
               <Tags items={p.stack} />
             </>
           )}
-          <div className="mt-6">
-            <ProjectLinks p={p} />
-          </div>
         </div>
       </div>
 

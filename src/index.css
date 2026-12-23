@@ -646,3 +646,66 @@ body { background: radial-gradient(1100px 520px at 85% -8%, color-mix(in srgb, v
 .nav-scroll::-webkit-scrollbar { display: none; }
 @media (min-width: 720px) { .nav-scroll { -webkit-mask-image: none; mask-image: none; } }
 @media (max-width: 719.98px) { .nav-scroll { padding-right: 2.5rem; } }
+
+/* ---- home, after the island: the signpost and its two panels ---- */
+.visit { max-width: 88rem; margin-inline: auto; padding: clamp(4rem, 9vw, 7rem) 1.25rem clamp(4rem, 9vw, 7rem); scroll-margin-top: 0; }
+@media (min-width: 640px) { .visit { padding-inline: 2.5rem; } }
+.visit-top { display: grid; gap: 2rem; align-items: end; }
+@media (min-width: 900px) { .visit-top { grid-template-columns: 1fr auto; } }
+.visit-panel { margin-top: clamp(2.5rem, 5vw, 4rem); animation: visit-in .55s cubic-bezier(.22,1,.36,1); }
+.visit-panel[hidden] { display: none; }
+@keyframes visit-in { from { opacity: 0; transform: translateY(14px); } }
+/* painted wooden boards on a post; the chosen one is freshly painted, the other is bare wood */
+.signpost { position: relative; display: grid; gap: .7rem; width: min(100%, 23rem); padding: .9rem 0 2.6rem; }
+.signpost::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 1.1rem; margin-left: -.55rem; border-radius: .5rem .5rem 0 0; background: linear-gradient(90deg, #5f3d25, #8b5e3b 45%, #6a452b); }
+.board { position: relative; z-index: 1; min-height: 4rem; padding: 0 2.6rem 0 1.6rem; font-family: var(--font-sign); font-size: 1.9rem; line-height: 1; text-align: left; color: #3b2415; transition: transform .45s cubic-bezier(.22,1,.36,1); }
+.board::before, .board::after { content: ''; position: absolute; inset: 0; z-index: -1; clip-path: polygon(0 0, calc(100% - 1.8rem) 0, 100% 50%, calc(100% - 1.8rem) 100%, 0 100%); background: repeating-linear-gradient(178deg, rgb(70 38 14 / .12) 0 1px, transparent 1px 7px), #cda274; }
+.board::after { background: repeating-linear-gradient(178deg, rgb(0 0 0 / .1) 0 1px, transparent 1px 7px), #a4492a; opacity: 0; transition: opacity .35s ease; }
+.board { rotate: -1.2deg; }
+.board.hiring { rotate: 1.4deg; padding: 0 1.6rem 0 2.8rem; text-align: right; }
+.board.hiring::before, .board.hiring::after { clip-path: polygon(1.8rem 0, 100% 0, 100% 100%, 1.8rem 100%, 0 50%); }
+.board[aria-selected='true'] { color: #fff6ea; }
+.board[aria-selected='true']::after { opacity: 1; }
+.board.build:hover { transform: translateX(6px); }
+.board.hiring:hover { transform: translateX(-6px); }
+
+.offer-row { display: flex; align-items: center; gap: 1rem; padding: .8rem 0; }
+.offer-row-door { flex: none; width: 1.75rem; height: 2.6rem; border-radius: .9rem .9rem .15rem .15rem; box-shadow: inset 0 0 0 3px rgb(255 240 220 / .35); transition: scale .35s cubic-bezier(.22,1,.36,1); }
+.offer-row:hover .offer-row-door { scale: 1.12; }
+.offer-row:hover .font-semibold { color: var(--terra); text-decoration: underline; text-underline-offset: 3px; }
+
+.steps { display: grid; gap: 1.75rem 2rem; margin-top: 1.5rem; counter-reset: step; }
+@media (min-width: 640px) { .steps { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1024px) { .steps { grid-template-columns: repeat(4, 1fr); } }
+.steps > li { counter-increment: step; }
+.steps > li::before { content: counter(step); display: block; margin-bottom: .25rem; font-family: var(--font-sign); font-size: 2.75rem; line-height: 1; color: var(--terra); }
+
+.hire-card { display: flex; flex-direction: column; gap: 1.5rem; }
+.hire-card > img { width: 8rem; height: 8rem; border-radius: 1.5rem; object-fit: cover; rotate: -2deg; }
+@media (min-width: 768px) { .hire-card { flex-direction: row; align-items: center; gap: 2.5rem; } .hire-card > img { width: 14rem; height: 14rem; } }
+
+/* the certificate workflow you can run */
+.field { width: 100%; min-height: 48px; padding: 0 .85rem; border-radius: .6rem; border: 2px solid var(--rule); background: var(--card); color: var(--ink); font-size: 1rem; }
+.field:focus { border-color: var(--ink); }
+.certdemo { display: grid; gap: 1.25rem; padding: 1.25rem; border-radius: 1.25rem; background: var(--card); box-shadow: 0 0 0 1px var(--rule), 0 24px 50px -36px rgb(110 50 20 / .6); }
+.certdemo > * { min-width: 0; }
+@media (min-width: 640px) { .certdemo { grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); align-items: center; padding: 1.5rem; } }
+.certdemo-status { flex: none; font-size: .85rem; color: var(--muted); transition: color .3s ease; }
+.certdemo-status[data-s='Made'] { color: var(--terra); }
+.certdemo-status[data-s='Emailed'] { color: var(--green); font-weight: 600; }
+.certdemo-paper-box { container-type: inline-size; }
+.certdemo-paper { position: relative; display: grid; align-content: center; justify-items: center; aspect-ratio: 1.42; padding: 6cqw; border-radius: 2px; background: #fffdf7; color: #2a201c; text-align: center; box-shadow: inset 0 0 0 1.6cqw #fffdf7, inset 0 0 0 1.9cqw #b0532f, 0 18px 34px -20px rgb(60 30 10 / .6); }
+.certdemo-title { font-family: var(--font-serif); font-size: 6.6cqw; line-height: 1.1; }
+.certdemo-small { margin-top: 1.6cqw; font-size: max(3.2cqw, .72rem); color: #6f5d55; }
+.certdemo-name { max-width: 100%; margin-top: 1cqw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-sign); font-size: 11cqw; line-height: 1.15; color: #8c3f22; animation: cert-ink .5s cubic-bezier(.22,1,.36,1); }
+@keyframes cert-ink { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.certdemo-seal { position: absolute; right: 6cqw; bottom: 6cqw; display: grid; place-items: center; width: 12cqw; height: 12cqw; border-radius: 50%; background: #b0532f; color: #fffaf3; font-size: 2.8cqw; font-weight: 600; rotate: -10deg; }
+
+/* contact: what it is about */
+.about-chip input { position: absolute; opacity: 0; }
+.about-chip span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border-radius: 999px; border: 1.5px solid var(--rule); cursor: pointer; font-weight: 500; transition: background-color .2s ease, border-color .2s ease, color .2s ease; }
+.about-chip:hover span { border-color: var(--ink); }
+.about-chip input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.about-chip input:focus-visible + span { outline: 3px solid var(--yellow); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) { .visit-panel, .certdemo-name { animation: none; } .board, .board::after, .offer-row-door { transition: none; } }

@@ -358,7 +358,7 @@ export const whatsappLink = (message: string) =>
 // and (optionally) a preview that plays in a small window to show the look.
 // A preview starting with /demos/ is one of our own sample templates: visitors can scroll and click inside it.
 // A preview that is an outside address is look-only and still shows that site's own name.
-export type Offer = { id: string; label: string; line: 'startup' | 'local'; title: string; usedFor: string; who: string; preview: string | null }
+export type Offer = { id: string; label: string; line: 'startup' | 'local'; title: string; usedFor: string; who: string; preview: string | null; still?: string }
 
 export const offers: Offer[] = [
   {
@@ -377,6 +377,7 @@ export const offers: Offer[] = [
     title: 'Run sign-ups and check-in for your event',
     usedFor: 'People register online, you mark who turned up at the door, and an admin screen shows the numbers as they come in.',
     who: 'college fests, hackathons, workshops',
+    still: '/images/projects/hackmarch.webp', // shown while the live site loads, and on phones
     preview: 'https://klesnc.vercel.app', // the real site. Sample copy also exists at /demos/event-registration/index.html
   },
   {
@@ -404,6 +405,7 @@ export const offers: Offer[] = [
     title: 'Screen and rank applications with AI',
     usedFor: 'Upload a pile of documents and get them scored and ranked against what you are looking for, with the reasons.',
     who: 'hiring teams and anyone sorting applications',
+    still: '/images/projects/skillmatch-ai.webp',
     preview: 'https://skillmatch-ai-assistantt.vercel.app', // the real site. Sample copy also exists at /demos/ai-screening/index.html
   },
   {
