@@ -64,6 +64,9 @@ const links = [
   { to: '/contact', label: 'Contact' },
 ]
 
+/** Pages opened by address all share the key "default", which made one open at another's scroll position. Name those by address. */
+const scrollKey = (l: { key: string; pathname: string; hash: string }) => (l.key === 'default' ? l.pathname + l.hash : l.key)
+
 /** Bengaluru time, refreshed twice a minute. */
 function useLocalTime() {
   const read = () => {
@@ -220,7 +223,7 @@ export default function Shell() {
           </div>
         </div>
       </footer>
-      <ScrollRestoration />
+      <ScrollRestoration getKey={scrollKey} />
     </div>
   )
 }
