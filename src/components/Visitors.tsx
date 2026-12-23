@@ -209,7 +209,8 @@ export default function Visitors() {
               aria-controls={`panel-${b.id}`}
               aria-selected={who === b.id}
               tabIndex={who === b.id ? 0 : -1}
-              className={`board ${b.id}`}
+              className={`signboard ${b.id}`}
+              data-cursor="none"
               onClick={() => setWho(b.id)}
             >
               <span>{b.text}</span>

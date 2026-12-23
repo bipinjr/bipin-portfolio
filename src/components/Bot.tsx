@@ -96,9 +96,9 @@ export default function Bot() {
   const facingRef = useRef(1)
   facingRef.current = facing
   const s = useRef({
-    x: 80,
+    x: 24,
     y: -1,
-    gx: 80,
+    gx: 24,
     gy: -1,
     speed: 60,
     sayUntil: 0,
@@ -273,7 +273,7 @@ export default function Bot() {
       if (!d) {
         // visit over (or the visitor left the page): back to his own corner, off the buttons and text
         if (st.visitUntil === Infinity) {
-          st.gx = 80
+          st.gx = 24
           st.gy = ground()
           st.speed = 200
           st.pending = ''

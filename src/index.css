@@ -648,26 +648,26 @@ body { background: radial-gradient(1100px 520px at 85% -8%, color-mix(in srgb, v
 @media (max-width: 719.98px) { .nav-scroll { padding-right: 2.5rem; } }
 
 /* ---- home, after the island: the signpost and its two panels ---- */
-.visit { max-width: 88rem; margin-inline: auto; padding: clamp(4rem, 9vw, 7rem) 1.25rem clamp(4rem, 9vw, 7rem); scroll-margin-top: 0; }
+.visit { max-width: 78rem; margin-inline: auto; padding: clamp(4rem, 9vw, 7rem) 1.25rem clamp(4rem, 9vw, 7rem); scroll-margin-top: 0; }
 @media (min-width: 640px) { .visit { padding-inline: 2.5rem; } }
 .visit-top { display: grid; gap: 2rem; align-items: end; }
-@media (min-width: 900px) { .visit-top { grid-template-columns: 1fr auto; } }
+@media (min-width: 900px) { .visit-top { grid-template-columns: 1fr auto; } .signpost { margin-right: max(0rem, 8vw - (100vw - 78rem) / 2); } }
 .visit-panel { margin-top: clamp(2.5rem, 5vw, 4rem); animation: visit-in .55s cubic-bezier(.22,1,.36,1); }
 .visit-panel[hidden] { display: none; }
 @keyframes visit-in { from { opacity: 0; transform: translateY(14px); } }
 /* painted wooden boards on a post; the chosen one is freshly painted, the other is bare wood */
 .signpost { position: relative; display: grid; gap: .7rem; width: min(100%, 23rem); padding: .9rem 0 2.6rem; }
 .signpost::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 1.1rem; margin-left: -.55rem; border-radius: .5rem .5rem 0 0; background: linear-gradient(90deg, #5f3d25, #8b5e3b 45%, #6a452b); }
-.board { position: relative; z-index: 1; min-height: 4rem; padding: 0 2.6rem 0 1.6rem; font-family: var(--font-sign); font-size: 1.9rem; line-height: 1; text-align: left; color: #3b2415; transition: transform .45s cubic-bezier(.22,1,.36,1); }
-.board::before, .board::after { content: ''; position: absolute; inset: 0; z-index: -1; clip-path: polygon(0 0, calc(100% - 1.8rem) 0, 100% 50%, calc(100% - 1.8rem) 100%, 0 100%); background: repeating-linear-gradient(178deg, rgb(70 38 14 / .12) 0 1px, transparent 1px 7px), #cda274; }
-.board::after { background: repeating-linear-gradient(178deg, rgb(0 0 0 / .1) 0 1px, transparent 1px 7px), #a4492a; opacity: 0; transition: opacity .35s ease; }
-.board { rotate: -1.2deg; }
-.board.hiring { rotate: 1.4deg; padding: 0 1.6rem 0 2.8rem; text-align: right; }
-.board.hiring::before, .board.hiring::after { clip-path: polygon(1.8rem 0, 100% 0, 100% 100%, 1.8rem 100%, 0 50%); }
-.board[aria-selected='true'] { color: #fff6ea; }
-.board[aria-selected='true']::after { opacity: 1; }
-.board.build:hover { transform: translateX(6px); }
-.board.hiring:hover { transform: translateX(-6px); }
+.signboard { position: relative; z-index: 1; min-height: 4rem; padding: 0 2.6rem 0 1.6rem; font-family: var(--font-sign); font-size: 1.9rem; line-height: 1; text-align: left; color: #3b2415; transition: transform .45s cubic-bezier(.22,1,.36,1); }
+.signboard::before, .signboard::after { content: ''; position: absolute; inset: 0; z-index: -1; clip-path: polygon(0 0, calc(100% - 1.8rem) 0, 100% 50%, calc(100% - 1.8rem) 100%, 0 100%); background: repeating-linear-gradient(178deg, rgb(70 38 14 / .12) 0 1px, transparent 1px 7px), #cda274; }
+.signboard::after { background: repeating-linear-gradient(178deg, rgb(0 0 0 / .1) 0 1px, transparent 1px 7px), #a4492a; opacity: 0; transition: opacity .35s ease; }
+.signboard { rotate: -1.2deg; }
+.signboard.hiring { rotate: 1.4deg; padding: 0 1.6rem 0 2.8rem; text-align: right; }
+.signboard.hiring::before, .signboard.hiring::after { clip-path: polygon(1.8rem 0, 100% 0, 100% 100%, 1.8rem 100%, 0 50%); }
+.signboard[aria-selected='true'] { color: #fff6ea; }
+.signboard[aria-selected='true']::after { opacity: 1; }
+.signboard.build:hover { transform: translateX(6px); }
+.signboard.hiring:hover { transform: translateX(-6px); }
 
 .offer-row { display: flex; align-items: center; gap: 1rem; padding: .8rem 0; }
 .offer-row-door { flex: none; width: 1.75rem; height: 2.6rem; border-radius: .9rem .9rem .15rem .15rem; box-shadow: inset 0 0 0 3px rgb(255 240 220 / .35); transition: scale .35s cubic-bezier(.22,1,.36,1); }
@@ -708,4 +708,4 @@ body { background: radial-gradient(1100px 520px at 85% -8%, color-mix(in srgb, v
 .about-chip input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .about-chip input:focus-visible + span { outline: 3px solid var(--yellow); outline-offset: 3px; }
 
-@media (prefers-reduced-motion: reduce) { .visit-panel, .certdemo-name { animation: none; } .board, .board::after, .offer-row-door { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .visit-panel, .certdemo-name { animation: none; } .signboard, .signboard::after, .offer-row-door { transition: none; } }
