@@ -16,7 +16,9 @@ try {
 
   const shell = readFileSync(join(dist, 'index.html'), 'utf8')
   // addresses the app doesn't know get the untouched app, which shows its own not-found page
-  writeFileSync(join(dist, 'app.html'), shell)
+  // every real page has its own file, so only unknown addresses reach this one: keep them out of search,
+  // also for crawlers that don't run the app's not-found page
+  writeFileSync(join(dist, 'app.html'), shell.replace('</title>', '</title>\n    <meta name="robots" content="noindex" />'))
 
   const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
   const swap = (html, re, value, label) => {
