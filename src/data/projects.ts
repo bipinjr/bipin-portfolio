@@ -20,6 +20,7 @@ export type Project = {
   shot?: string // a still of the live site, used where the live preview can't run (phones, sites that refuse frames)
   embed?: boolean // false when the live site refuses to be shown inside another page
   event?: string // set for hackathon / buildathon projects
+  proof?: { src: string; alt: string; line: string }[] // photos of the project out in the world
   placeholder?: string // marks a slot that is not a real project yet
 }
 
@@ -36,6 +37,10 @@ export const projects: Project[] = [
       'Checks a suspicious message, voice note, screenshot, QR code or link, says whether it is a scam, marks each trick it uses and what to do next, in 15 Indian languages. A rule engine and an AI check work side by side, behind a web app, an Android app and a browser extension, with a Scam Radar of anonymised reports. It started as Scam Decoder, which won 1st place at Tech Anveshanam, and won Best Technical Implementation at Colossus 3.0.',
     stack: ['TypeScript', 'Android', 'Browser extension', 'Vercel'],
     links: { live: 'https://decodrjr.vercel.app', github: 'https://github.com/bipinjr/decodr-' },
+    proof: [
+      { src: '/images/linkedin/colossus.webp', alt: 'Team Zenith receiving the award on stage at Colossus 3.0', line: 'Best Technical Implementation, Colossus 3.0, November 2026' },
+      { src: '/images/linkedin/tech-anveshanam.webp', alt: 'Bipin A and his team on stage with their Tech Anveshanam certificates', line: '1st place as Scam Decoder, Tech Anveshanam, October 2026' },
+    ],
   },
   {
     slug: 'yojana-saathi',
@@ -75,6 +80,10 @@ export const projects: Project[] = [
     built: 'A registration and live attendance marking platform, with check-in and an admin dashboard for the organisers.',
     stack: ['React', 'TypeScript'],
     links: { live: 'https://klesnc.vercel.app', github: 'https://github.com/bipinjr/klesnc' },
+    proof: [
+      { src: '/images/linkedin/hackmarch.webp', alt: 'Students at the registration desk at HackMarch 2.0', line: 'The registration desk on the day, March 2026' },
+      { src: '/images/linkedin/hackmarch-stage.webp', alt: 'Organisers and winners on stage under the HackMarch 2.0 screen', line: 'Organisers and winners at the close' },
+    ],
   },
   {
     slug: 'gravity-dance-academy',

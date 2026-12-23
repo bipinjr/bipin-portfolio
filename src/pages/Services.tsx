@@ -1,5 +1,7 @@
 import PlaceHero from '../components/PlaceHero'
 import { L, OfferCard } from '../components/bits'
+import CertDemo from '../components/CertDemo'
+import { Steps } from '../components/Visitors'
 import { offers } from '../data/profile'
 
 export default function Services() {
@@ -9,10 +11,14 @@ export default function Services() {
 
       <div className="mt-10 grid gap-6 md:grid-cols-2">
         {offers.map((o, i) => (
-          <OfferCard key={o.id} o={o} wide={i === 0} />
+          <OfferCard key={o.id} o={o} wide={i === 0 || o.id === 'automation' || i === offers.length - 1}>
+            {o.id === 'automation' && <CertDemo />}
+          </OfferCard>
         ))}
       </div>
 
+      <h2 className="display mt-16 text-3xl sm:text-4xl">What happens after you message me</h2>
+      <Steps />
 
       <div className="isle-card mt-14 p-6 sm:p-10">
         <h2 className="display text-3xl sm:text-4xl">Not sure which one fits?</h2>
