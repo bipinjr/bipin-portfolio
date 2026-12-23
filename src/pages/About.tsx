@@ -20,6 +20,7 @@ import {
 // Quick facts under the intro. Each one is counted from the data below, so it never drifts.
 const awards = achievements.filter((a) => !a.title.startsWith('Runner-up')).length
 const runnerUps = achievements.length - awards
+const mergedCount = openSource.merged.reduce((n, m) => n + m.prs.length, 0)
 const facts = [
   { n: internships.length, label: 'internships in full-stack and AI/ML', to: '/story' },
   { n: awards, label: `hackathon awards, plus ${runnerUps} runner-up finishes`, to: '#achievements' },
@@ -277,16 +278,71 @@ export default function About() {
               <span className="block text-muted">{r.org}</span>
             </li>
           ))}
-          <li className="lead-card lead-card-accent">
-            <span className="font-semibold">Open source</span>
-            <span className="block text-muted">{openSource.text}</span>
-            {openSource.link && (
-              <a className="mt-1 inline-flex items-center gap-1.5 font-semibold text-terra" href={openSource.link} {...ext}>
-                See my contribution <Arrow />
-              </a>
-            )}
-          </li>
         </ul>
+      </section>
+
+      <section id="open-source" className="mt-16 scroll-mt-24" aria-labelledby="oss-h">
+        <h2 id="oss-h" className="display text-4xl sm:text-5xl">
+          Open source
+        </h2>
+        <p className="mt-2 max-w-xl text-muted">{mergedCount} fixes merged into other people's projects, and the programs I contribute through.</p>
+        <div className="oss-grid mt-6">
+          <button
+            type="button"
+            className="cert-card cert-img oss-badge"
+            onClick={() => open([openSource.badge], 0, 'Social Winter of Code, Season 7')}
+            aria-label="View the Social Winter of Code badge larger"
+            data-cursor="View"
+          >
+            <img src={openSource.badge.src} alt={openSource.badge.alt} loading="lazy" decoding="async" width={700} height={972} />
+          </button>
+          <div className="grid min-w-0 content-start gap-3 sm:grid-cols-2">
+            {openSource.merged.map((m) => (
+              <article key={m.project} className="lead-card">
+                <h3 className="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <a href={m.repo} {...ext} className="font-semibold hover:text-terra hover:underline">
+                    {m.project}
+                  </a>
+                  <span className="text-sm text-muted tabular-nums">{m.prs.length} merged</span>
+                </h3>
+                <p className="text-muted">{m.about}</p>
+                <ul className="mt-3 grid gap-2">
+                  {m.prs.map((pr) => (
+                    <li key={pr.n}>
+                      <a href={`${m.repo}/pull/${pr.n}`} {...ext} className="hover:text-terra hover:underline">
+                        {pr.title} <span className="text-sm text-muted tabular-nums">#{pr.n}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+            <div className="lead-card lead-card-accent sm:col-span-2">
+              <h3 className="font-semibold">Programs</h3>
+              <ul className="mt-1">
+                {openSource.programs.map((p) => (
+                  <li key={p.name}>
+                    {p.name}
+                    <span className="text-muted">, {p.note}</span>
+                  </li>
+                ))}
+              </ul>
+              <h3 className="mt-4 font-semibold">GitHub badges</h3>
+              <ul className="mt-2 flex flex-wrap items-center gap-1.5">
+                {openSource.achievements.map((a) => (
+                  <li key={a} className="chip">
+                    {a}
+                  </li>
+                ))}
+                <li>
+                  <a href={openSource.achievementsUrl} {...ext} className="ml-1 inline-flex min-h-[30px] items-center gap-1.5 text-sm font-semibold text-terra hover:underline">
+                    See them on GitHub <Arrow />
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section className="mt-16" aria-labelledby="skills-h">

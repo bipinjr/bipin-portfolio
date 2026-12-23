@@ -279,9 +279,44 @@ export const participation = [
   'HackDevengers 1.0 (Devengers)',
 ]
 
-export const openSource = {
-  text: 'Accepted into ELUSOC 2026 (contributing to EduLink) and Winter of Code Social 2026.',
-  link: null as string | null,
+// Open source. merged: my pull requests to other people's projects that were merged. Add a line when one lands; the count follows.
+export const openSource: {
+  badge: { src: string; alt: string }
+  merged: { project: string; about: string; repo: string; prs: { n: number; title: string }[] }[]
+  programs: { name: string; note: string }[]
+  achievements: string[]
+  achievementsUrl: string
+} = {
+  badge: { src: '/images/certificates/swoc-season-7.webp', alt: 'Social Winter of Code Season 7 contributor badge for Bipin A' },
+  merged: [
+    {
+      project: 'mininterface',
+      about: 'CZ.NIC. A Python toolkit for command-line, terminal and desktop dialogs.',
+      repo: 'https://github.com/CZ-NIC/mininterface',
+      prs: [
+        { n: 62, title: 'Enter selects a radio option before it submits' },
+        { n: 63, title: 'Tests use a temporary file, not the system log' },
+      ],
+    },
+    {
+      project: 'Kenri',
+      about: 'A public benefits directory with private eligibility checks.',
+      repo: 'https://github.com/SynthReaper/Kenri',
+      prs: [
+        { n: 337, title: 'Empty rulepacks are skipped' },
+        { n: 338, title: 'Private keys are refused where a public key belongs' },
+        { n: 339, title: 'Caller inputs cannot change the evaluation date' },
+        { n: 340, title: 'The mock claim provider refuses a bad scope or expiry' },
+      ],
+    },
+  ],
+  programs: [
+    { name: 'Social Winter of Code, Season 7', note: 'Contributor' },
+    { name: 'Winter of Code Social 2026', note: 'Contributor' },
+    { name: 'ELUSOC 2026', note: 'Contributing to EduLink' },
+  ],
+  achievements: ['Pull Shark x2', 'Quickdraw', 'YOLO'],
+  achievementsUrl: 'https://github.com/bipinjr?tab=achievements',
 }
 
 export const skills: Record<string, string[]> = {

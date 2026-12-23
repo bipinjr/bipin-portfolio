@@ -622,6 +622,11 @@ body { background: radial-gradient(1100px 520px at 85% -8%, color-mix(in srgb, v
 .story-cert img { width: 4.5rem; height: 3.25rem; object-fit: cover; object-position: top; border-radius: .55rem; }
 .story-cert:hover { border-color: var(--terra); transform: translateY(-2px); }
 
+/* open source: the program badge beside the merged work */
+.oss-grid { display: grid; gap: 1rem; align-items: start; }
+@media (min-width: 768px) { .oss-grid { grid-template-columns: 15rem minmax(0, 1fr); } }
+.oss-badge { width: 100%; max-width: 15rem; aspect-ratio: 700 / 972; align-items: stretch; }
+
 /* lightbox */
 .lightbox { position: fixed; inset: 0; margin: auto; width: min(92vw, 70rem); height: fit-content; max-height: 92svh; padding: 0; border: 0; border-radius: 1.25rem; background: #120d0b; color: #fffaf3; overflow: hidden; }
 .lightbox::backdrop { background: rgb(18 13 11 / .88); }
