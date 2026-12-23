@@ -111,24 +111,27 @@ export const Shot = ({ p }: { p: Project }) => {
 }
 
 /** One kind of work on offer: how it looks (in a plain browser frame) and what it is for. Not a link, no names. */
-export const OfferCard = ({ o, wide = false }: { o: Offer; wide?: boolean }) => (
-  <article className={`offer ${wide ? 'md:col-span-2' : ''}`}>
-    {o.preview && matchMedia('(min-width: 768px)').matches && (
-      <div className="browser">
-        <div className="browser-bar">
-          <i />
-          <i />
-          <i />
-          <span className="ml-2">live</span>
+export const OfferCard = ({ o, wide = false }: { o: Offer; wide?: boolean }) => {
+  const live = Boolean(o.preview) && matchMedia('(min-width: 768px)').matches
+  return (
+    <article className={`offer ${wide ? 'md:col-span-2' : ''}`}>
+      {o.preview && live && (
+        <div className="browser">
+          <div className="browser-bar">
+            <i />
+            <i />
+            <i />
+            <span className="ml-2">live</span>
+          </div>
+          <LivePreview src={o.preview} title={`Sample ${o.title.toLowerCase()}`} interactive />
         </div>
-        <LivePreview src={o.preview} title={`Sample ${o.title.toLowerCase()}`} interactive />
+      )}
+      <div className="p-5 sm:p-6">
+        {live && <p className="mb-3 font-mono text-[0.8125rem] text-muted">Scroll inside the window to explore.</p>}
+        <h3 className="display text-3xl sm:text-4xl">{o.title}</h3>
+        <p className="mt-3 max-w-2xl text-lg">{o.usedFor}</p>
+        <p className="mt-2 text-muted">Good for: {o.who}</p>
       </div>
-    )}
-    <div className="p-5 sm:p-6">
-      {o.preview && <p className="mb-3 font-mono text-[0.8125rem] text-muted">Scroll inside the window to explore.</p>}
-      <h3 className="display text-3xl sm:text-4xl">{o.title}</h3>
-      <p className="mt-3 max-w-2xl text-lg">{o.usedFor}</p>
-      <p className="mt-2 text-muted">Good for: {o.who}</p>
-    </div>
-  </article>
-)
+    </article>
+  )
+}
