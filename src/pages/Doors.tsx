@@ -70,7 +70,7 @@ export default function Doors() {
           </li>
         ))}
       </ul>
-      <p className="text-center text-sm text-muted xl:hidden">Swipe to see all {offers.length}.</p>
+      <p className="text-center text-sm text-muted min-[100rem]:hidden">Swipe to see all {offers.length}.</p>
     </section>
   )
 }
