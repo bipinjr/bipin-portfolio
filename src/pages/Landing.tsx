@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 import Clouds, { type CloudCtl } from '../components/Clouds'
 import Island from '../components/Island'
+import Visitors, { VISIT } from '../components/Visitors'
 import { calm } from '../components/motion'
 import { sound, whoosh } from '../components/sfx'
 
@@ -28,7 +30,7 @@ function setIntro(on: boolean) {
 }
 
 /** The gate: drifting clouds, the name, two ways in. Fades away as the clip takes over. */
-function Gate({ leaving, onEnter }: { leaving: boolean; onEnter: (withSound: boolean) => void }) {
+function Gate({ leaving, onEnter, onSkip }: { leaving: boolean; onEnter: (withSound: boolean) => void; onSkip: () => void }) {
   const night = document.documentElement.dataset.theme === 'dark' ? 1 : 0
   const ctl = useRef<CloudCtl>({ speed: 0.08, open: 0, night })
   const first = useRef<HTMLButtonElement>(null)
@@ -53,13 +55,21 @@ function Gate({ leaving, onEnter }: { leaving: boolean; onEnter: (withSound: boo
             Enter quietly
           </button>
         </div>
+        <button onClick={onSkip} className="mt-5 min-h-11 px-3 font-semibold underline underline-offset-4" disabled={leaving}>
+          Short on time? Skip to the work
+        </button>
       </div>
     </div>
   )
 }
 
 export default function Landing() {
-  const [fast] = useState(seen)
+  const nav = useNavigate()
+  const { hash } = useLocation()
+  // a link to one of the signpost boards (/#hiring) skips the gate and the flight
+  const [direct] = useState(() => VISIT.includes(hash))
+  const [skip, setSkip] = useState(direct)
+  const [fast] = useState(() => seen() || direct)
   const [phase, setPhase] = useState<Phase>(() => (calm() ? 'done' : fast ? 'reveal' : 'intro'))
   const [gate, setGate] = useState(!calm() && !fast)
 
@@ -77,13 +87,23 @@ export default function Landing() {
     return () => setIntro(false)
   }, [phase])
 
-  const enter = (withSound: boolean) => {
-    sound.set(withSound)
+  const remember = () => {
     try {
       sessionStorage.setItem('dove', '1')
     } catch {
       /* the gate will just show again next time */
     }
+  }
+  const skipAhead = () => {
+    remember()
+    setSkip(true)
+    setPhase('reveal')
+    nav('/#start')
+    setTimeout(() => setGate(false), 1300)
+  }
+  const enter = (withSound: boolean) => {
+    sound.set(withSound)
+    remember()
     whoosh(3.6, 180, 1400)
     setPhase('reveal')
     setTimeout(() => setGate(false), 1300) // after the fade
@@ -91,8 +111,9 @@ export default function Landing() {
 
   return (
     <>
-      {gate && <Gate leaving={phase !== 'intro'} onEnter={enter} />}
-      <Island phase={phase} fast={fast} onLanded={() => setPhase('done')} />
+      {gate && <Gate leaving={phase !== 'intro'} onEnter={enter} onSkip={skipAhead} />}
+      <Island phase={phase} fast={fast} skip={skip} onLanded={() => setPhase('done')} />
+      <Visitors />
     </>
   )
 }

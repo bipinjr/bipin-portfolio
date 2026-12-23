@@ -1,11 +1,17 @@
 import PlaceHero from '../components/PlaceHero'
 import { useState, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router'
 import { Ph } from '../components/bits'
-import { profile, whatsappLink } from '../data/profile'
+import { offers, profile, whatsappLink } from '../data/profile'
 
 const hello = "Hi Bipin, I saw your portfolio and I'd like to talk about a project."
 
+// What the message is about. A link like /contact?for=automation arrives with that one chosen.
+const TOPICS = [...offers.map((o) => ({ id: o.id, label: o.label })), { id: 'hiring', label: "I'm hiring" }, { id: 'other', label: 'Something else' }]
+
 export default function Contact() {
+  const [params] = useSearchParams()
+  const [topic, setTopic] = useState(() => TOPICS.find((t) => t.id === params.get('for'))?.id ?? '')
   const [name, setName] = useState('')
   const [need, setNeed] = useState('')
   const canSend = Boolean(profile.whatsapp || profile.email)
@@ -13,7 +19,8 @@ export default function Contact() {
   // No backend: the form just opens WhatsApp (or the email app) with the message filled in.
   const send = (e: FormEvent) => {
     e.preventDefault()
-    const msg = `Hi Bipin, I'm ${name}. ${need}`
+    const about = topic && topic !== 'other' ? (topic === 'hiring' ? " I'm hiring." : ` It's about: ${TOPICS.find((t) => t.id === topic)?.label}.`) : ''
+    const msg = `Hi Bipin, I'm ${name}.${about} ${need}`
     const url = whatsappLink(msg) ?? `mailto:${profile.email}?subject=${encodeURIComponent('Project enquiry')}&body=${encodeURIComponent(msg)}`
     window.open(url, '_blank', 'noopener')
   }
@@ -81,12 +88,23 @@ export default function Contact() {
 
         <form onSubmit={send} className="rounded-xl border border-rule bg-card p-5 sm:p-7">
           <h2 className="display text-3xl">Tell me about it</h2>
+          <fieldset className="mt-4">
+            <legend className="font-bold">What is it about?</legend>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {TOPICS.map((t) => (
+                <label key={t.id} className="about-chip relative">
+                  <input type="radio" name="topic" value={t.id} checked={topic === t.id} onChange={() => setTopic(t.id)} />
+                  <span>{t.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <label className="mt-4 block font-bold">
             Your name
             <input className={field} value={name} onChange={(e) => setName(e.target.value)} required autoComplete="name" />
           </label>
           <label className="mt-4 block font-bold">
-            What do you need built?
+            {topic === 'hiring' ? 'What is the role?' : 'What do you need built?'}
             <textarea className={field} rows={4} value={need} onChange={(e) => setNeed(e.target.value)} required />
           </label>
           {canSend ? (

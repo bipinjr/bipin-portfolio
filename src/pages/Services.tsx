@@ -1,6 +1,12 @@
 import PlaceHero from '../components/PlaceHero'
 import { L, OfferCard } from '../components/bits'
+import CertDemo from '../components/CertDemo'
+import { Steps } from '../components/Visitors'
 import { offers } from '../data/profile'
+
+// wide, two halves, wide, two halves: every row is full
+const ORDER = ['business-website', 'event-registration', 'ai-tool', 'automation', 'ai-screening', 'mvp']
+const cards = ORDER.map((id) => offers.find((o) => o.id === id)!)
 
 export default function Services() {
   return (
@@ -8,11 +14,15 @@ export default function Services() {
       <PlaceHero id="harbour" title={<>Working <span className="serif">together</span></>} lead="Freelance websites, web apps, AI tools and automations, built from Bengaluru, Karnataka for clients across India and abroad." />
 
       <div className="mt-10 grid gap-6 md:grid-cols-2">
-        {offers.map((o, i) => (
-          <OfferCard key={o.id} o={o} wide={i === 0} />
+        {cards.map((o) => (
+          <OfferCard key={o.id} o={o} wide={o.id === 'business-website' || o.id === 'automation'}>
+            {o.id === 'automation' && <CertDemo />}
+          </OfferCard>
         ))}
       </div>
 
+      <h2 className="display mt-16 text-3xl sm:text-4xl">What happens after you message me</h2>
+      <Steps />
 
       <div className="isle-card mt-14 p-6 sm:p-10">
         <h2 className="display text-3xl sm:text-4xl">Not sure which one fits?</h2>

@@ -61,6 +61,9 @@ const hour = () => new Date().getHours()
 const greeting = () => GREET.find(([a, b]) => hour() >= a && hour() < b)?.[2] ?? NIGHT_GREET
 const isNight = () => hour() >= 22 || hour() < 5
 const ground = () => innerHeight - H - 2
+// phones and tablets have no spare margin: he keeps to the bottom right corner and only speaks when the map calls him
+const narrow = () => innerWidth < 1024
+const corner = () => (narrow() ? document.documentElement.clientWidth - W - 6 : 24)
 const rand = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)]
 
 export default function Bot() {
@@ -96,9 +99,9 @@ export default function Bot() {
   const facingRef = useRef(1)
   facingRef.current = facing
   const s = useRef({
-    x: 80,
+    x: 24,
     y: -1,
-    gx: 80,
+    gx: 24,
     gy: -1,
     speed: 60,
     sayUntil: 0,
@@ -112,7 +115,10 @@ export default function Bot() {
     faceTo: 1,
   })
 
-  const speak = (text: string, ms = 3400, thought = false) => {
+  const speak = (text: string, ms = 3400, thought = false, called = false) => {
+    // on home, the sections under the island are for reading: he waves there, but his speech would cover them
+    const reading = onHome.current && scrollY > innerHeight * 2
+    if ((narrow() || reading) && !called) return
     setSay({ text, thought })
     s.current.sayUntil = performance.now() + ms
   }
@@ -126,9 +132,14 @@ export default function Bot() {
   /** Pick a new place to go: usually somewhere on the floor, sometimes up in the air. */
   const roam = (air = Math.random() < 0.4) => {
     const st = s.current
+    if (narrow()) {
+      st.gx = corner()
+      st.gy = ground()
+      return
+    }
     // inner pages: stay in the side margins so the bot never sits on the text; the island is free to roam
     const side = () => (Math.random() < 0.5 ? 12 + Math.random() * Math.max(4, innerWidth * 0.1 - W) : innerWidth * 0.9 - 12 + Math.random() * Math.max(4, innerWidth * 0.1 - W))
-    st.gx = onHome.current ? 16 + Math.random() * Math.max(40, innerWidth - W - 32) : side()
+    st.gx = onHome.current && scrollY < innerHeight * 2 ? 16 + Math.random() * Math.max(40, innerWidth - W - 32) : side()
     if (air) {
       const edge = Math.random() < 0.7
       st.gx = edge ? side() : st.gx
@@ -188,7 +199,10 @@ export default function Bot() {
   useEffect(() => {
     if (gone) return
     const st = s.current
-    if (st.y < 0) st.y = st.gy = ground()
+    if (st.y < 0) {
+      st.y = st.gy = ground()
+      st.x = st.gx = corner()
+    }
     const fine = matchMedia('(pointer: fine)').matches
     const still = calm()
     let raf = 0
@@ -259,7 +273,7 @@ export default function Bot() {
         setAct('sleep')
         setFace('sleep')
         setFx('zz')
-        setSay({ text: 'Zzz… five more minutes, boss…' })
+        if (!narrow()) setSay({ text: 'Zzz… five more minutes, boss…' })
         st.sayUntil = Infinity
         st.actUntil = Infinity
       } else if (performance.now() > st.sayUntil) {
@@ -269,11 +283,11 @@ export default function Bot() {
     }, 6000)
     // the map calls him over: stand beside the landmark (left of it if there is room), face it, introduce it
     const onVisit = (e: Event) => {
-      const d = (e as CustomEvent).detail as { x: number; y: number; w: number; h: number; line: string; act: Act } | null
+      const d = (e as CustomEvent).detail as { x: number; y: number; w: number; h: number; line: string; act: Act; right?: boolean } | null
       if (!d) {
         // visit over (or the visitor left the page): back to his own corner, off the buttons and text
         if (st.visitUntil === Infinity) {
-          st.gx = 80
+          st.gx = corner()
           st.gy = ground()
           st.speed = 200
           st.pending = ''
@@ -283,17 +297,18 @@ export default function Bot() {
       }
       st.visitUntil = Infinity
       const left = d.x - W - 6
-      const toLeft = left > 12
+      const toLeft = left > 12 && !d.right
       st.gx = toLeft ? left : Math.min(innerWidth - W - 12, d.x + d.w + 6)
       st.gy = Math.max(70, Math.min(ground(), d.y + d.h / 2 - H / 2))
       st.speed = 420
       st.faceTo = toLeft ? 1 : -1
       st.pending = d.act
       st.lastMove = performance.now()
-      speak(d.line, 5200)
+      speak(d.line, 5200, false, true)
     }
     const onResize = () => {
       if (st.gy > ground() || !flying) st.gy = ground()
+      if (narrow() && st.visitUntil !== Infinity) st.gx = corner()
     }
 
     const tick = (now: number) => {
