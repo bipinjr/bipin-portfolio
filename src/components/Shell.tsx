@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { L } from './bits'
-import { Cursor, useReveal } from './motion'
+import { Cursor, calm, useReveal } from './motion'
 import Bot from './Bot'
 import Fall from './Fall'
 import { placeFor } from './crew-looks'
@@ -129,6 +129,15 @@ export default function Shell() {
     setMeta('link[rel="canonical"]', 'href', url)
     setMeta('meta[property="og:url"]', 'content', url)
   }, [pathname])
+  // on phones the menu scrolls sideways: keep the current page's link in view
+  const menu = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const here = menu.current?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (!menu.current || !here) return
+    const m = menu.current.getBoundingClientRect()
+    const l = here.getBoundingClientRect()
+    menu.current.scrollBy({ left: l.left + l.width / 2 - (m.left + m.width / 2), behavior: calm() ? 'auto' : 'smooth' })
+  }, [pathname])
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">
@@ -140,7 +149,7 @@ export default function Shell() {
             <NavLink to="/" viewTransition aria-label="Bipin A, home" className="flex min-h-14 shrink-0 items-center text-ink">
               <BMark className="h-7 w-auto" />
             </NavLink>
-            <nav aria-label="Main" className="nav-scroll -mx-2 flex overflow-x-auto">
+            <nav ref={menu} aria-label="Main" className="nav-scroll -mx-2 flex overflow-x-auto">
               {links.map((l) => (
                 <NavLink key={l.to} to={l.to} end={l.to === '/'} viewTransition className="nav-link flex min-h-14 items-center px-2.5 text-[0.9375rem] whitespace-nowrap text-ink/75 hover:text-ink">
                   {l.label}
