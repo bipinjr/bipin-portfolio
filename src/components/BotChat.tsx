@@ -34,8 +34,10 @@ export default function BotChat({ bot, intro, onClose, onAnswer }: { bot: string
     setTyping(true)
     const r = reply(bot, clean)
     window.setTimeout(() => {
+      // kept in the log first, so an answer still counts if the chat was closed before it came
+      logs[bot] = [...logs[bot], { me: false, text: r.text, link: r.link }]
       setTyping(false)
-      setMsgs((m) => [...m, { me: false, text: r.text, link: r.link }])
+      setMsgs(logs[bot])
       onAnswer()
     }, 500 + Math.min(900, r.text.length * 8))
   }
