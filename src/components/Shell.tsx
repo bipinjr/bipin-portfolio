@@ -6,6 +6,7 @@ import Bot from './Bot'
 import Fall from './Fall'
 import { placeFor } from './crew-looks'
 import { offers, profile } from '../data/profile'
+import { bySlug } from '../data/projects'
 import BMark from './BMark'
 
 // Page frame: top bar with links and the local time, the pull cord that switches day and dusk,
@@ -30,6 +31,16 @@ function seoFor(path: string): { title: string; description: string } | null {
       title: `${offer.title} | Freelance developer in Bengaluru, Karnataka | Bipin A`,
       description: `${offer.usedFor} Built by Bipin A, a freelance developer in Bengaluru, Karnataka, for ${offer.who}.`,
     }
+  // each project page gets its own title and description, so Google doesn't see 14 pages with the home page's text
+  const project = path.startsWith('/projects/') ? bySlug(path.slice('/projects/'.length).replace(/\/$/, '')) : undefined
+  if (project) {
+    const firstLine = project.built.split('. ')[0].replace(/\.$/, '')
+    const description = `${project.problem} ${firstLine}.`
+    return {
+      title: `${project.name} | Project by Bipin A (bipinjr)`,
+      description: description.length > 160 ? `${description.slice(0, 157).replace(/\s+\S*$/, '')}…` : description,
+    }
+  }
   if (path === '/about') return { title: 'About Bipin A (Bipin Anthony) | BCA student and full-stack developer, Bengaluru', description: DEFAULT_DESCRIPTION }
   if (path === '/contact')
     return {
