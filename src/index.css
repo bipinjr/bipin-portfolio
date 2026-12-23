@@ -109,7 +109,7 @@ body { background: radial-gradient(1100px 520px at 85% -8%, color-mix(in srgb, v
 .pill:active { transform: scale(.97); }
 .pill-dark { background: #2a201c; color: #fbf3ea; }
 .pill-dark:hover { background: var(--terra); color: #fffaf3; }
-.pill-light { background: #e8e4e0; color: #1a1818; padding-right: .4rem; }
+.pill-light { background: #e8e4e0; color: #1a1818; }
 .pill-arrow { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; transition: transform .25s ease; }
 .pill-dark .pill-arrow { background: #e8e4e0; color: #1a1818; }
 .pill-light .pill-arrow { background: #1a1818; color: #e8e4e0; }

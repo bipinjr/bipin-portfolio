@@ -272,6 +272,7 @@ export default function Island({ phase, fast, onLanded }: Props) {
     return () => {
       clearTimeout(t)
       clearTimeout(back)
+      dispatchEvent(new CustomEvent('jr:visit', { detail: null })) // left early: he doesn't stay parked on the next page
     }
   }, [phase])
 

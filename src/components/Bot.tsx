@@ -217,6 +217,7 @@ export default function Bot() {
 
     const onMove = (e: PointerEvent) => {
       st.lastMove = performance.now()
+      if (st.sayUntil === Infinity) st.sayUntil = 0 // awake again: drop the "Zzz" bubble
       setAct((a) => (a === 'sleep' ? 'idle' : a))
       setFace((f) => (f === 'sleep' ? 'surprised' : f))
       setFx((f) => (f === 'zz' ? '' : f))
@@ -269,6 +270,13 @@ export default function Bot() {
     const onVisit = (e: Event) => {
       const d = (e as CustomEvent).detail as { x: number; y: number; w: number; h: number; line: string; act: Act } | null
       if (!d) {
+        // visit over (or the visitor left the page): back to his own corner, off the buttons and text
+        if (st.visitUntil === Infinity) {
+          st.gx = 80
+          st.gy = ground()
+          st.speed = 200
+          st.pending = ''
+        }
         st.visitUntil = performance.now() + 2500
         return
       }
@@ -294,7 +302,7 @@ export default function Bot() {
       const dx = st.gx - st.x
       const dy = st.gy - st.y
       const dist = Math.hypot(dx, dy)
-      const moving = dist > 2
+      const moving = dist > 2 && !st.busy // he waits while his chat is open
       if (moving) {
         const step = Math.min(dist, st.speed * dt)
         st.x += (dx / dist) * step

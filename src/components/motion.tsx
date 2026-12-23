@@ -208,6 +208,11 @@ export function Cursor() {
       raf = requestAnimationFrame(tick)
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
+      // the thing being hovered can disappear without the pointer moving (a page change, the entrance gate)
+      if (target && !target.isConnected) {
+        target = null
+        label = ''
+      }
       const vx = x - lx
       const vy = y - ly
       lx = x
