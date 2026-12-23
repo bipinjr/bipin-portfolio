@@ -61,6 +61,9 @@ const hour = () => new Date().getHours()
 const greeting = () => GREET.find(([a, b]) => hour() >= a && hour() < b)?.[2] ?? NIGHT_GREET
 const isNight = () => hour() >= 22 || hour() < 5
 const ground = () => innerHeight - H - 2
+// phones and tablets have no spare margin: he keeps to the bottom right corner and only speaks when the map calls him
+const narrow = () => innerWidth < 1024
+const corner = () => (narrow() ? innerWidth - W - 6 : 24)
 const rand = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)]
 
 export default function Bot() {
@@ -112,7 +115,8 @@ export default function Bot() {
     faceTo: 1,
   })
 
-  const speak = (text: string, ms = 3400, thought = false) => {
+  const speak = (text: string, ms = 3400, thought = false, called = false) => {
+    if (narrow() && !called) return
     setSay({ text, thought })
     s.current.sayUntil = performance.now() + ms
   }
@@ -126,6 +130,11 @@ export default function Bot() {
   /** Pick a new place to go: usually somewhere on the floor, sometimes up in the air. */
   const roam = (air = Math.random() < 0.4) => {
     const st = s.current
+    if (narrow()) {
+      st.gx = corner()
+      st.gy = ground()
+      return
+    }
     // inner pages: stay in the side margins so the bot never sits on the text; the island is free to roam
     const side = () => (Math.random() < 0.5 ? 12 + Math.random() * Math.max(4, innerWidth * 0.1 - W) : innerWidth * 0.9 - 12 + Math.random() * Math.max(4, innerWidth * 0.1 - W))
     st.gx = onHome.current && scrollY < innerHeight * 2 ? 16 + Math.random() * Math.max(40, innerWidth - W - 32) : side()
@@ -188,7 +197,10 @@ export default function Bot() {
   useEffect(() => {
     if (gone) return
     const st = s.current
-    if (st.y < 0) st.y = st.gy = ground()
+    if (st.y < 0) {
+      st.y = st.gy = ground()
+      st.x = st.gx = corner()
+    }
     const fine = matchMedia('(pointer: fine)').matches
     const still = calm()
     let raf = 0
@@ -259,7 +271,7 @@ export default function Bot() {
         setAct('sleep')
         setFace('sleep')
         setFx('zz')
-        setSay({ text: 'Zzz… five more minutes, boss…' })
+        if (!narrow()) setSay({ text: 'Zzz… five more minutes, boss…' })
         st.sayUntil = Infinity
         st.actUntil = Infinity
       } else if (performance.now() > st.sayUntil) {
@@ -273,7 +285,7 @@ export default function Bot() {
       if (!d) {
         // visit over (or the visitor left the page): back to his own corner, off the buttons and text
         if (st.visitUntil === Infinity) {
-          st.gx = 24
+          st.gx = corner()
           st.gy = ground()
           st.speed = 200
           st.pending = ''
@@ -290,10 +302,11 @@ export default function Bot() {
       st.faceTo = toLeft ? 1 : -1
       st.pending = d.act
       st.lastMove = performance.now()
-      speak(d.line, 5200)
+      speak(d.line, 5200, false, true)
     }
     const onResize = () => {
       if (st.gy > ground() || !flying) st.gy = ground()
+      if (narrow() && st.visitUntil !== Infinity) st.gx = corner()
     }
 
     const tick = (now: number) => {
