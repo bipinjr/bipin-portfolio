@@ -7,18 +7,19 @@ import { isNight } from './island'
 // Unknown questions get a funny shrug plus a nudge toward the topics the bot does know.
 
 export type Reply = { text: string; link?: { to: string; text: string } }
-type Topic = 'hello' | 'who' | 'services' | 'price' | 'time' | 'available' | 'contact' | 'projects' | 'hackathon' | 'skills' | 'where' | 'schedule' | 'crew' | 'privacy' | 'research' | 'experience' | 'joke' | 'thanks' | 'bye'
+type Topic = 'hello' | 'who' | 'services' | 'price' | 'time' | 'available' | 'contact' | 'projects' | 'hackathon' | 'skills' | 'where' | 'schedule' | 'crew' | 'privacy' | 'research' | 'experience' | 'college' | 'joke' | 'thanks' | 'bye'
 
 const TOPICS: [Topic, RegExp][] = [
   ['price', /\b(prices?|costs?|charges?|budget|rates?|quotes?|how much|fees?|expensive|cheap|pay)\b/i],
   ['time', /\b(how long|timeline|deadline|days|weeks|fast|quick|turnaround|deliver)\b/i],
   ['available', /\b(available|free|hire|hiring|freelance|part.?time|open to|take (on|my)|work with|what is he like|personality|like to work)\b/i],
   ['contact', /\b(contact|reach|whats ?app|email|mail|call|phone|message|talk to|linkedin)\b/i],
-  ['services', /\b(services?|build|make|offers?|websites?|sites?|apps?|automations?|ai tools?|mvps?|do you do|what can)\b/i],
+  ['services', /\b(services?|build|make(?! me (?:laugh|smile))|offers?|websites?|sites?|apps?|automations?|ai tools?|mvps?|do you do|what can)\b/i],
   ['projects', /\b(projects?|portfolio|built|work samples|examples|showcase|github)\b/i],
   ['hackathon', /\b(hackathons?|won|wins?|awards?|colossus|achievements?|prizes?|trophy|trophies|flags?)\b/i],
   ['skills', /\b(skills?|stack|tech|react|python|languages?|frameworks?|tools?|know)\b/i],
-  ['experience', /\b(experience|interns?|internships?|jobs?|career|college|degree|study|studied)\b/i],
+  ['college', /\b(college|degree|studying|study at|studies|education|bca)\b/i],
+  ['experience', /\b(experience|interns?|internships?|jobs?|career|study|studied)\b/i],
   ['research', /\b(research|paper|papers|publication|observatory|study on)\b/i],
   ['schedule', /\b(awake|sleep|asleep|online|time is it|hours|schedule|timezone|time zone|now)\b/i],
   ['where', /\b(where|location|city|country|based|bengaluru|bangalore|india|remote)\b/i],
@@ -48,6 +49,7 @@ const FACTS: Record<Topic, () => Reply> = {
   hackathon: () => ({ text: achievements.map((a) => `${a.title}, ${a.event} (${a.date}). ${a.detail}`).join(' '), link: { to: '/about#achievements', text: 'More wins' } }),
   skills: () => ({ text: `His toolbox: ${list(Object.values(skills).flat().slice(0, 8))}.`, link: { to: '/about', text: 'All skills' } }),
   experience: () => ({ text: `${internships.length} internships so far, at ${list(internships.slice(0, 4).map((i) => i.org))} and more.`, link: { to: '/story', text: 'The full story' } }),
+  college: () => ({ text: `${profile.education}.`, link: { to: '/story', text: 'The full story' } }),
   research: () => ({ text: `His paper: ${research[0].title}. ${research[0].detail}`, link: { to: '/about#research', text: 'Visit the Observatory' } }),
   schedule: () => ({ text: `It is ${bengaluruTime()} in Bengaluru. ${isNight() ? 'The boss is probably asleep, but messages wait for him.' : 'The boss is around and working.'} He works with clients across time zones.` }),
   where: () => ({ text: `${profile.city}, India. He works remotely with clients in India and abroad.` }),

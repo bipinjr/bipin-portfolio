@@ -74,6 +74,7 @@ export default function Bot() {
   onHome.current = pathname === '/'
   const root = useRef<HTMLDivElement>(null)
   const art = useRef<HTMLDivElement>(null)
+  const body = useRef<HTMLButtonElement>(null)
   const eyes = useRef<SVGGElement>(null)
   const [gone, setGone] = useState(() => {
     try {
@@ -356,11 +357,17 @@ export default function Bot() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gone])
 
+  /** Close the chat and put keyboard focus back on the bot that opened it. */
+  const closeChat = () => {
+    setMenu(false)
+    body.current?.focus({ preventScroll: true })
+  }
+
   // the question card pauses his wandering; Esc closes it
   useEffect(() => {
     s.current.busy = menu
     if (!menu) return
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setMenu(false)
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && closeChat()
     addEventListener('keydown', esc)
     return () => removeEventListener('keydown', esc)
   }, [menu])
@@ -382,12 +389,12 @@ export default function Bot() {
           key={host.name}
           bot={host.name}
           intro={isJr ? "Hi! I'm Jr. Ask me anything about the boss." : `Hi, I'm ${host.name} from ${place.name}. Ask me anything about the boss.`}
-          onClose={() => setMenu(false)}
+          onClose={closeChat}
           onAnswer={() => perform(rand(['cheer', 'wave', 'hop', 'think'] as Act[]), 2000, 'happy')}
         />
       ) : (
         say && (
-          <p className={`bot-say ${say.thought ? 'thought' : ''}`} role="status">
+          <p className={`bot-say ${say.thought ? 'thought' : ''}`} role={say.thought ? undefined : 'status'}>
             {say.text}
           </p>
         )
@@ -400,6 +407,7 @@ export default function Bot() {
       </div>
 
       <button
+        ref={body}
         className="bot-body"
         data-cursor={`Ask ${host.name}`}
         aria-label={`${host.name}, ${host.role.toLowerCase()}. Click to ask about Bipin.`}
