@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { useNavigate } from 'react-router'
 import Clouds, { type CloudCtl } from './Clouds'
 import { fall } from './sfx'
@@ -9,6 +9,9 @@ import { calm } from './motion'
 // Anything can start a trip with: dispatchEvent(new CustomEvent('island:fall', { detail: '/path' }))
 
 export const travel = (to: string) => dispatchEvent(new CustomEvent('island:fall', { detail: to }))
+
+/** Ctrl, Cmd or Shift click opens a new tab or window, so leave those clicks to the browser. */
+export const newTab = (e: MouseEvent) => e.metaKey || e.ctrlKey || e.shiftKey || e.altKey
 
 export default function Fall() {
   const nav = useNavigate()

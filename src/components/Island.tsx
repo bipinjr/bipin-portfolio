@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { NPCS, PLACES, lineFor, type Npc, type Place, type Say } from '../data/island'
 import { calm } from './motion'
-import { travel } from './Fall'
+import { newTab, travel } from './Fall'
 import { profile } from '../data/profile'
 
 // Three wins under the hero buttons, so a visitor sees proof before they scroll.
@@ -31,7 +31,7 @@ const onMap = PLACES.filter((p) => p.at)
 const npcsOnMap = NPCS.filter((n) => n.at)
 
 type Pt = [number, number]
-type Bubble = { key: number; x: number; y: number; who: string; pal?: string; say: Say; host?: string; sign?: string; down?: boolean }
+type Bubble = { key: number; x: number; y: number; who: string; pal?: string; say: Say; host?: string; sign?: string; down?: boolean; asked?: boolean }
 let keys = 0
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v))
@@ -57,7 +57,7 @@ function ComicBubble({ b }: { b: Bubble }) {
   const below = b.down ?? b.y < 24
   const edge = b.x > 78 ? 'right' : b.x < 18 ? 'left' : ''
   return (
-    <div className={`comic ${below ? 'below' : ''} ${edge}`} style={{ left: `${b.x}%`, top: `${b.y}%` }} role="status">
+    <div className={`comic ${below ? 'below' : ''} ${edge}`} style={{ left: `${b.x}%`, top: `${b.y}%` }} aria-hidden="true">
       <div className={`comic-box ${b.host ? 'host' : talk ? 'talk' : 'think'}`}>
         <p className="comic-who">{b.host ? b.host : b.who}</p>
         <p className="comic-line">{a.slice(0, n)}</p>
@@ -113,7 +113,23 @@ export default function Island({ phase, fast, onLanded }: Props) {
     v.currentTime = fast ? 2.6 : 0
     v.play().catch(() => land())
     const ring = fast ? 0 : window.setTimeout(bell, 3300) // a distant bell as the island appears
-    return () => clearTimeout(ring)
+    // on a slow connection the clip can stall and leave the page locked: after 8 seconds without a new frame, move on
+    let at = v.currentTime
+    let since = performance.now()
+    const watch = window.setInterval(() => {
+      if (v.currentTime !== at || document.hidden) {
+        at = v.currentTime
+        since = performance.now()
+      } else if (performance.now() - since > 8000) {
+        clearInterval(watch)
+        clearTimeout(ring)
+        land()
+      }
+    }, 500)
+    return () => {
+      clearTimeout(ring)
+      clearInterval(watch)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase])
 
@@ -282,7 +298,7 @@ export default function Island({ phase, fast, onLanded }: Props) {
     const [x, y] = posOf(p)
     // open downward when the spot is near the top of the screen (under the header there is no room)
     const down = (placeEls.current[p.id]?.getBoundingClientRect().top ?? 999) < 260
-    show({ x, y: down ? y + (p.h ?? 16) / 2 - 3 : y - (p.h ?? 16) / 2 + 3, down, who: p.host.name, host: `${p.name} · ${p.to || p.id === 'plaza' ? p.page : p.page + ' (soon)'}`, sign: `${p.host.name}, ${p.host.role.toLowerCase()}`, say: lineFor(p.host) }, 0)
+    show({ x, y: down ? y + (p.h ?? 16) / 2 - 3 : y - (p.h ?? 16) / 2 + 3, down, who: p.host.name, host: `${p.name} · ${p.to || p.id === 'plaza' ? p.page : p.page + ' (soon)'}`, sign: `${p.host.name}, ${p.host.role.toLowerCase()}`, say: lineFor(p.host), asked: true }, 0)
   }
   const leavePlace = (p: Place) => {
     hovering.current = false
@@ -293,7 +309,7 @@ export default function Island({ phase, fast, onLanded }: Props) {
     hovering.current = true
     const [x, y] = posOf(n)
     const down = (npcEls.current[n.id]?.getBoundingClientRect().top ?? 999) < 240
-    show({ x, y, down, who: n.name, pal: n.pal, say: lineFor(n) }, 0)
+    show({ x, y, down, who: n.name, pal: n.pal, say: lineFor(n), asked: true }, 0)
   }
   const leaveNpc = (n: Npc) => {
     hovering.current = false
@@ -305,9 +321,17 @@ export default function Island({ phase, fast, onLanded }: Props) {
     travel(p.to)
   }
   const go = (p: Place) => (e: MouseEvent) => {
+    if (p.to && newTab(e)) return
     e.preventDefault()
     goTo(p)
   }
+  const follow = (to: string) => (e: MouseEvent) => {
+    if (newTab(e)) return
+    e.preventDefault()
+    travel(to)
+  }
+  // bubbles are typed letter by letter, so screen readers get the whole line once, and only for a bot the visitor chose
+  const heard = bubbles.find((b) => b.asked)
 
   return (
     <section ref={track} className={`isle-track ${still ? 'still' : ''}`} aria-label="The island: every place is a page">
@@ -318,7 +342,7 @@ export default function Island({ phase, fast, onLanded }: Props) {
               <img src={VIDEO.still} alt="" className="isle-media" />
             ) : (
               <>
-                <video ref={loop} src={VIDEO.loop} muted loop playsInline preload="auto" aria-hidden="true" className="isle-media" />
+                <video ref={loop} src={VIDEO.loop} poster={VIDEO.still} muted loop playsInline preload="auto" aria-hidden="true" className="isle-media" />
                 <video
                   ref={intro}
                   src={VIDEO.intro}
@@ -386,6 +410,10 @@ export default function Island({ phase, fast, onLanded }: Props) {
           </div>
         </div>
 
+        <p className="sr-only" role="status">
+          {heard && (Array.isArray(heard.say) ? `${heard.who}: ${heard.say[0]} ${heard.pal}: ${heard.say[1]}` : `${heard.who}: ${heard.say}`)}
+        </p>
+
         <div className="isle-mist" aria-hidden="true" />
 
         <div className={`isle-copy ${phase === 'done' && atTop ? 'on' : ''}`}>
@@ -396,10 +424,10 @@ export default function Island({ phase, fast, onLanded }: Props) {
           </h2>
           <p className="isle-bio mt-4 max-w-xl text-sm leading-relaxed">{profile.bio.split('. He builds')[0]}.</p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <a href="/contact" onClick={(e) => (e.preventDefault(), travel('/contact'))} className="pill pill-dark" data-cursor="Let's talk">
+            <a href="/contact" onClick={follow('/contact')} className="pill pill-dark" data-cursor="Let's talk">
               Start a project
             </a>
-            <a href="/projects" onClick={(e) => (e.preventDefault(), travel('/projects'))} className="pill isle-ghost" data-cursor="Open the lab">
+            <a href="/projects" onClick={follow('/projects')} className="pill isle-ghost" data-cursor="Open the lab">
               See my projects
             </a>
             <button onClick={() => scrollTo({ top: (track.current?.offsetTop ?? 0) + innerHeight * 1.1, behavior: 'smooth' })} className="pill isle-ghost">
@@ -409,7 +437,7 @@ export default function Island({ phase, fast, onLanded }: Props) {
           <ul className="isle-proof" aria-label="Recent wins">
             {PROOF.map((w) => (
               <li key={w.text}>
-                <a href={w.to} onClick={(e) => (e.preventDefault(), travel(w.to))} data-cursor="Take a look">
+                <a href={w.to} onClick={follow(w.to)} data-cursor="Take a look">
                   <i aria-hidden="true" />
                   {w.text}
                 </a>
