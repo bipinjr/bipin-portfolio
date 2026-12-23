@@ -709,3 +709,6 @@ body { background: radial-gradient(1100px 520px at 85% -8%, color-mix(in srgb, v
 .about-chip input:focus-visible + span { outline: 3px solid var(--yellow); outline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) { .visit-panel, .certdemo-name { animation: none; } .signboard, .signboard::after, .offer-row-door { transition: none; } }
+
+/* the bot is smaller where it shares the bottom edge with buttons */
+@media (max-width: 1023px) { .bot-body { scale: .72; transform-origin: 100% 100%; } }
