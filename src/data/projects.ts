@@ -37,6 +37,7 @@ export const projects: Project[] = [
       'Checks a suspicious message, voice note, screenshot, QR code or link, says whether it is a scam, marks each trick it uses and what to do next, in 15 Indian languages. A rule engine and an AI check work side by side, behind a web app, an Android app and a browser extension, with a Scam Radar of anonymised reports. It started as Scam Decoder, which won 1st place at Tech Anveshanam, and won Best Technical Implementation at Colossus 3.0.',
     stack: ['TypeScript', 'Android', 'Browser extension', 'Vercel'],
     links: { live: 'https://decodrjr.vercel.app', github: 'https://github.com/bipinjr/decodr-' },
+    embed: false, // it opens on a guided tour that scrolls by itself, so a still shows it better
     proof: [
       { src: '/images/linkedin/colossus.webp', alt: 'Team Zenith receiving the award on stage at Colossus 3.0', line: 'Best Technical Implementation, Colossus 3.0, November 2026' },
       { src: '/images/linkedin/tech-anveshanam.webp', alt: 'Bipin A and his team on stage with their Tech Anveshanam certificates', line: '1st place as Scam Decoder, Tech Anveshanam, October 2026' },

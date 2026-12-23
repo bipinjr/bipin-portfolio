@@ -42,7 +42,7 @@ export default function OfferPage() {
         </div>
       </header>
 
-      <div className="mx-auto -mt-16 max-w-[88rem] px-5 sm:px-10">
+      <div className="relative mx-auto -mt-16 max-w-[88rem] px-5 sm:px-10">
         {o.id === 'automation' ? (
           <>
             <CertDemo />
