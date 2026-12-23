@@ -415,6 +415,7 @@ export const offers: Offer[] = [
     title: 'Launch the first version of your product',
     usedFor: 'A first working version of your product: the screens, the API and the database, live on the internet.',
     who: 'founders with an idea to test',
+    still: '/images/projects/scamdecoder.webp',
     preview: null,
   },
 ]
