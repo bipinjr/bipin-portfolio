@@ -45,7 +45,9 @@ export default function OfferPage() {
       <div className="relative mx-auto -mt-16 max-w-[88rem] px-5 sm:px-10">
         {o.id === 'automation' ? (
           <>
-            <CertDemo />
+            <div className="certdemo-stage">
+              <CertDemo />
+            </div>
             <p className="mt-4 max-w-2xl text-muted">A small copy of a workflow I built for a faculty programme: it reads names from a sheet, puts each one on a certificate and emails it.</p>
           </>
         ) : o.preview ? (
