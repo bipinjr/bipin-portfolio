@@ -31,7 +31,7 @@ create table portal.client_logins (
   code_hash   text not null check (code_hash like 'scrypt$%'),  -- a plain code cannot be stored by mistake
   code_set_at timestamptz not null default now(),
   disabled_at timestamptz,
-  language    text not null default 'en' check (language in ('en', 'kn', 'hi')),
+  language    text not null default 'en' check (language in ('en', 'kn', 'hi', 'te', 'ta')),
   unique (id, client_id)
 );
 
@@ -84,7 +84,7 @@ create table portal.sites (
   branch        text not null default 'main',
   content_path  text not null default 'src/content/site.json',
   photos_path   text not null default 'public/client-photos',
-  -- site down alert (Bipin only)
+  -- site down alert. The client sees whether the site works, but not the technical reason.
   checked_at    timestamptz,
   down_since    timestamptz,
   down_reason   text,
@@ -731,7 +731,7 @@ grant update (password_hash, totp_secret, totp_last) on portal.admins to portal_
 
 -- Named columns only: no notes, repository names, error text, phone numbers or hashes.
 grant select (id, name, free_changes) on portal.clients to portal_client;
-grant select (id, client_id, name, live_url, preview_url) on portal.sites to portal_client;
+grant select (id, client_id, name, live_url, preview_url, checked_at, down_since) on portal.sites to portal_client;
 grant select (id, site_id, client_id, number, status, created_at, live_at, restored_from) on portal.site_versions to portal_client;
 grant select (id, site_id, client_id, title, status, preview_url, reply, created_at, sent_at, decided_at) on portal.site_edits to portal_client;
 grant select (id, site_id, client_id, edit_id, prompt, reply, status, created_at) on portal.ai_turns to portal_client;

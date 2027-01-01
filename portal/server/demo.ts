@@ -19,7 +19,7 @@ export async function seed(q: Query) {
   const add = async (name: string, person: string, who: { phone: string; code: string }, url: string, free: number | null) => {
     const [{ id: c }] = await q('insert into portal.clients (name, free_changes) values ($1, $2) returning id', [name, free])
     await q('insert into portal.client_logins (client_id, person_name, phone, code_hash) values ($1, $2, $3, $4)', [c, person, who.phone, await hash(who.code)])
-    const [{ id: s }] = await q("insert into portal.sites (client_id, name, live_url, delivery, repo) values ($1, $2, $3, 'github', 'example/demo') returning id", [c, name, url])
+    const [{ id: s }] = await q("insert into portal.sites (client_id, name, live_url, delivery, repo, checked_at) values ($1, $2, $3, 'github', 'example/demo', now()) returning id", [c, name, url])
     return [s as string, c as string]
   }
   const stages = (s: string, c: string, at: number) =>

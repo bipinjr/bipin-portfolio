@@ -12,7 +12,14 @@ async function call(query: string, init?: RequestInit) {
   return body
 }
 export const get = (query: string) => call(`do=${query}`)
-export const post = (name: string, body: unknown = {}) => call(`do=${name}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+/** Writes go one at a time, in the order they were made, so "send" never overtakes the "save" before it. */
+let line: Promise<unknown> = Promise.resolve()
+export const post = (name: string, body: unknown = {}): Promise<any> => {
+  const go = () => call(`do=${name}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+  const mine = line.then(go, go)
+  line = mine
+  return mine
+}
 export const send = (query: string, file: Blob) => call(`do=${query}`, { method: 'POST', headers: { 'content-type': file.type || 'application/octet-stream' }, body: file })
 
 /** Redraws a photo smaller before it is sent. This also drops the location a phone stores inside it. */
@@ -51,4 +58,4 @@ export const asDataUrl = async (src: string) => {
 
 export const rupees = (paise: number) => `₹${(paise / 100).toLocaleString('en-IN')}`
 export const when = (iso: string, lang = 'en') =>
-  new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString({ en: 'en-IN', kn: 'kn-IN', hi: 'hi-IN' }[lang] ?? 'en-IN', { day: 'numeric', month: 'short', ...(new Date(iso).getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) })
+  new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString(`${lang}-IN`, { day: 'numeric', month: 'short', ...(new Date(iso).getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) })

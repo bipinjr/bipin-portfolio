@@ -1,8 +1,14 @@
-// The island picture at the top of each area. To change one: put a wide 16:9 picture in public/images/places/
-// and change its `src` here. `focus` is the part that stays in view when the picture is cropped to a band.
-// Both use the home page's island until their own pictures are ready.
+// The moving picture of the island for each area. To change one: put the files in public/video/places/
+// and change the two lines here. Nothing else needs to change.
+//   still  a wide 16:9 picture, shown first and wherever motion is turned off
+//   video  a silent loop of the same view, about 2 MB or less
+// `at` is the part that stays in view when the picture is cropped. All three use the home page's island for now.
 
-export const PICTURES = {
-  client: { src: '/video/island-end.jpg', focus: '66% 50%' },
-  admin: { src: '/video/island-end.jpg', focus: '34% 36%' },
-}
+export type Scene = { still: string; video?: string; at: string }
+const island: Scene = { still: '/images/places/island.webp', video: '/video/island-loop-light.mp4', at: '60% 50%' }
+
+export const SCENES = {
+  'client-login': island,
+  'client-dashboard': island,
+  admin: { ...island, at: '76% 40%' },
+} satisfies Record<string, Scene>

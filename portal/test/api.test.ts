@@ -135,7 +135,7 @@ export default async function run() {
   // ---- one client only
   const homeA = good(await A.get('do=client.home'), 'home'), text = JSON.stringify(homeA)
   assert.ok(text.includes('Test Bakery') && !text.includes('Garage') && !text.includes(siteB) && !text.includes(b.client)); ok('A\'s dashboard holds nothing of B\'s')
-  assert.ok(!/scrypt|repo|notes|0000000011/.test(text)); ok('no hashes, numbers, notes or repository names are sent to a client')
+  assert.ok(!/scrypt|repo|notes|down_reason|0000000011/.test(text)); ok('no hashes, numbers, notes or repository names are sent to a client')
   refused(await A.post('client.save', { field: fieldsB[0].id, value: 'mine now' }), 404, 'not_found', 'A cannot edit B\'s item')
   refused(await A.post('client.send', { site: 'nonsense' }), 404, 'not_found', 'ids that are not ids are refused')
   const photoB = good(await B.post(`client.upload&site=${siteB}`, png), 'B photo').id, photoA = good(await A.post(`client.upload&site=${siteA}`, png), 'A photo').id
@@ -212,6 +212,11 @@ export default async function run() {
   // ---- visits
   const visitor = browser('10.9.9.9'); for (let i = 0; i < 3; i++) await visitor.post('hit', { site: siteA, kind: 'visit' }, { origin: 'https://bakery.example' }); await visitor.post('hit', { site: siteA, kind: 'enquiry' }); await visitor.post('hit', { site: siteA, kind: 'visit' }, { 'user-agent': 'Googlebot' })
   h = good(await A.get('do=client.home'), 'home'); assert.deepEqual(h.stats.map((s: any) => [s.visits, s.enquiries]), [[1, 1]]); ok('one person is one visit a day, and robots are not counted')
+
+  assert.match(String(h.stats[0].day), /^\d{4}-\d\d-\d\d/); ok('visits come with their day')
+  for (const language of ['kn', 'hi', 'te', 'ta', 'en']) { good(await A.post('client.language', { language }), language); assert.equal(good(await A.get('do=client.home'), 'home').me.language, language) }
+  ok('all five languages are kept for the person')
+  refused(await A.post('client.language', { language: 'xx' }), 400, 'not_found', 'a language that is not offered is refused')
 
   // ---- site down, renewals, emails
   let up = true; const mail: any[] = []; let mailWorks = false

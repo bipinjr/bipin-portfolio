@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { KINDS, limitOf } from '../shared/fields'
 import { speak, loginMessage } from '../client/words'
 import { get, post, rupees, when } from '../ui/api'
-import { Act, Edit, Picture, Problem, Sheet, Toast, Value } from '../ui/parts'
+import { Act, Edit, Hold, Picture, Problem, Sheet, Toast, Value } from '../ui/parts'
 import { smooth } from '../ui/smooth'
 
 const t = speak('en')
@@ -58,9 +58,9 @@ export default function App() {
   }
   const quick: Run = (name, body, told) => run(name, body, told).catch((e) => { setToast(say(e)); return null })
 
-  if (state === 'loading') return <main className="centre"><p className="faint">Opening admin</p></main>
-  if (state === 'off') return <main className="door"><Picture of="admin" /><section className="door-card"><h1>Admin is not open yet</h1><p>No database is connected to this site.</p></section></main>
-  if (state === 'error') return <main className="centre"><Problem>{say(fault)}</Problem><Act kind="main" run={() => load()}>Try again</Act></main>
+  if (state === 'loading') return <main className="shut"><Picture of="admin" /></main>
+  if (state === 'off') return <main className="shut"><Picture of="admin" /><section className="door-card"><h1>Admin is not open yet</h1><p>No database is connected to this site.</p></section></main>
+  if (state === 'error') return <main className="shut"><Picture of="admin" /><section className="door-card"><Problem>{say(fault)}</Problem><Act run={() => load()}>Try again</Act></section></main>
   if (state === 'out') return <Door demo={demo} onIn={() => load(id, true)} />
   const count = home.waiting.length + home.answered.length + home.requests.length + home.down.length + home.sending.filter((v: any) => v.status === 'failed' || v.delivery === 'manual').length
   return (
@@ -85,7 +85,7 @@ export default function App() {
 function Door({ demo, onIn }: { demo: any; onIn: () => void }) {
   const [password, setPassword] = useState(''), [code, setCode] = useState(''), [busy, setBusy] = useState(false), [fault, setFault] = useState<unknown>(null)
   return (
-    <main className="door">
+    <main className="shut">
       <Picture of="admin" />
       <section className="door-card">
         <h1>Admin</h1>
@@ -95,7 +95,7 @@ function Door({ demo, onIn }: { demo: any; onIn: () => void }) {
           <Problem>{fault ? say(fault) : null}</Problem>
           <button className="b b-main" disabled={busy} aria-busy={busy}>{busy ? 'Checking' : 'Sign in'}</button>
         </form>
-        {demo && <p className="demo">Preview with made-up clients. Password {demo.password}, code {demo.code}. <button type="button" className="b b-quiet" onClick={async () => { const d = (await get('status')).demo.admin; setPassword(d.password); setCode(d.code) }}>Fill it in</button></p>}
+        {demo && <p className="demo">Preview with made-up clients. Password {demo.password}, code {demo.code}. <button type="button" onClick={async () => { const d = (await get('status')).demo.admin; setPassword(d.password); setCode(d.code) }}>Fill it in</button></p>}
       </section>
     </main>
   )
@@ -105,15 +105,16 @@ function Door({ demo, onIn }: { demo: any; onIn: () => void }) {
 
 type Ask = { name: string; label: string; type?: 'text' | 'tel' | 'date' | 'url' | 'area' | 'number' | 'pick'; value?: any; options?: [string, string][]; optional?: boolean; help?: string }
 /** A form in a sheet. Everything Bipin adds or changes uses this, so it all behaves the same. */
-function Form({ open, title, asks, go, save, children, kind = 'plain' }: { open: ReactNode; title: string; asks: Ask[]; go: string; save: (v: any) => Promise<any>; children?: ReactNode; kind?: 'plain' | 'quiet' | 'main' | 'bad' }) {
+function Form({ open, title, asks, go, save, children, kind = 'plain', danger }: { danger?: boolean; open: ReactNode; title: string; asks: Ask[]; go: string; save: (v: any) => Promise<any>; children?: ReactNode; kind?: 'plain' | 'quiet' | 'main' | 'bad' }) {
   const start = () => Object.fromEntries(asks.map((a) => [a.name, a.value ?? (a.type === 'pick' ? a.options![0][0] : '')]))
   const [shown, setShown] = useState(false), [v, setV] = useState<any>({}), [busy, setBusy] = useState(false), [fault, setFault] = useState<unknown>(null)
+  const form = useRef<HTMLFormElement>(null)
   return (
     <>
       <button type="button" className={`b b-${kind}`} onClick={() => { setV(start()); setFault(null); setShown(true) }}>{open}</button>
       {shown && (
         <Sheet title={title} onClose={() => setShown(false)}>
-          <form className="stack" onSubmit={async (e) => { e.preventDefault(); setBusy(true); setFault(null); try { await save(v); setShown(false) } catch (x) { setFault(x) } finally { setBusy(false) } }}>
+          <form ref={form} className="stack" onSubmit={async (e) => { e.preventDefault(); if (busy) return; setBusy(true); setFault(null); try { await save(v); setShown(false) } catch (x) { setFault(x) } finally { setBusy(false) } }}>
             {children}
             {asks.map((a) => {
               const p = { value: v[a.name] ?? '', required: !a.optional, onChange: (e: any) => setV({ ...v, [a.name]: e.target.value }) }
@@ -125,14 +126,14 @@ function Form({ open, title, asks, go, save, children, kind = 'plain' }: { open:
               )
             })}
             <Problem>{fault ? say(fault) : null}</Problem>
-            <div className="row"><button className={`b b-${kind === 'bad' ? 'bad' : 'main'}`} disabled={busy} aria-busy={busy}>{busy ? 'Saving' : go}</button></div>
+            <div className="row">{kind === 'bad' || danger ? <Hold run={() => form.current?.requestSubmit()}>{busy ? 'Working' : `Hold to ${go.toLowerCase()}`}</Hold> : <button className="b b-main" disabled={busy} aria-busy={busy}>{busy ? 'Saving' : go}</button>}</div>
           </form>
         </Sheet>
       )}
     </>
   )
 }
-const LANG: [string, string][] = [['en', 'English'], ['kn', 'Kannada'], ['hi', 'Hindi']]
+const LANG: [string, string][] = [['en', 'English'], ['kn', 'Kannada'], ['hi', 'Hindi'], ['te', 'Telugu'], ['ta', 'Tamil']]
 const AddClient = ({ run }: { run: Run }) => (
   <Form kind="main" open="Add a client" title="Add a client" go="Add client" save={async (v) => { const o = await run('client.add', v); if (o?.client) location.hash = `client/${o.client}` }} asks={[
     { name: 'name', label: 'Business name' }, { name: 'person', label: 'Who signs in' }, { name: 'phone', label: 'Their phone number', type: 'tel' }, { name: 'language', label: 'Their language', type: 'pick', options: LANG }, { name: 'live_url', label: 'Website address', type: 'url', optional: true, help: 'Starts with https://' },
@@ -163,6 +164,12 @@ function Todo({ h, quick, run }: { h: any; quick: Run; run: Run }) {
   return (
     <>
       <h2 className="title">To do</h2>
+      <ul className="tiles">
+        <li data-on={h.waiting.length > 0 || undefined}><b>{h.waiting.length}</b><span>{h.waiting.length === 1 ? 'change' : 'changes'} to approve</span></li>
+        <li data-on={h.requests.length > 0 || undefined}><b>{h.requests.length}</b><span>asked for new work</span></li>
+        <li><b>{rupees(h.unpaid.reduce((n: number, r: any) => n + r.amount_paise, 0))}</b><span>not paid yet</span></li>
+        <li data-bad={h.down.length > 0 || undefined}><b>{h.down.length}</b><span>{h.down.length === 1 ? 'site' : 'sites'} down</span></li>
+      </ul>
       {h.down.length > 0 && <section className="alarm"><h3>Site is down</h3><ul className="notes">{h.down.map((s: any) => <li key={s.id}><p><Link x={s} tab="site" />: <a href={s.live_url} target="_blank" rel="noopener">{s.live_url}</a></p><small>Since {new Date(s.down_since).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}. {s.down_reason}</small></li>)}</ul></section>}
       {none && <p className="lead">Nothing is waiting for you.</p>}
       {sites.map((s) => { const list = h.waiting.filter((c: any) => c.site_id === s); return <section key={s}><h3><Link x={list[0]} /></h3><Waiting list={list} {...{ run, quick }} /></section> })}
@@ -333,7 +340,7 @@ function Progress({ d, run, quick, site, here }: P) {
           <li key={n.id}><p><b>{n.title}</b></p>{n.detail && <p>{n.detail}</p>}{n.answer && <p className="reply">{n.answer}</p>}
             {d.files.filter((f: any) => f.need_id === n.id).map((f: any) => <p key={f.id}><a href={`/api/portal?file=${f.id}&admin=1`} target="_blank" rel="noopener">{f.name}</a></p>)}
             <small>{{ open: 'Waiting for them', answered: 'They answered', done: 'Done' }[n.status as string]}</small>
-            <div className="row">{n.status !== 'done' && <Act run={() => quick('need.set', { id: n.id, status: 'done' })}>Mark done</Act>}{n.status === 'answered' && <Act kind="quiet" run={() => quick('need.set', { id: n.id, status: 'open' })}>Ask again</Act>}<Form kind="quiet" open="Remove" title="Remove this?" go="Remove" asks={[]} save={() => run('need.drop', { id: n.id })}><p>Anything they sent for it is deleted too.</p></Form></div></li>
+            <div className="row">{n.status !== 'done' && <Act run={() => quick('need.set', { id: n.id, status: 'done' })}>Mark done</Act>}{n.status === 'answered' && <Act kind="quiet" run={() => quick('need.set', { id: n.id, status: 'open' })}>Ask again</Act>}<Form danger kind="quiet" open="Remove" title="Remove this?" go="Remove" asks={[]} save={() => run('need.drop', { id: n.id })}><p>Anything they sent for it is deleted too.</p></Form></div></li>
         ))}</ul>
         <Form open="Ask for something" title="Ask for something" go="Ask" save={(v) => run('need.add', { site: site.id, ...v }, 'Added to their list')} asks={[{ name: 'title', label: 'What you need' }, { name: 'detail', label: 'More about it', type: 'area', optional: true }]} />
       </section>

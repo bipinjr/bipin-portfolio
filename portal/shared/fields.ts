@@ -1,5 +1,8 @@
 // What a client may type into each kind of item. The same check runs in the browser and on the server.
 
+export type Lang = 'en' | 'kn' | 'hi' | 'te' | 'ta'
+export const isLang = (v: unknown): v is Lang => ['en', 'kn', 'hi', 'te', 'ta'].includes(v as string)
+
 export type Kind = 'text' | 'long_text' | 'phone' | 'email' | 'link' | 'rows' | 'photo' | 'photo_list'
 export type Rules = { max?: number; columns?: string[] }
 export type Photo = { photo?: string; src?: string; alt?: string }

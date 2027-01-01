@@ -108,7 +108,7 @@ All twelve are wanted and built.
 | **Needed from you** | Bipin lists what is missing, such as "Your logo". The client answers or uploads a photo or PDF, and Bipin marks it done. | Only that client and Bipin can open the files |
 | **WhatsApp login message** | Making a code shows a button that opens WhatsApp with the message written | It has to be at that moment, because a code cannot be read again later. Bipin still presses send. |
 | **Before and after, with undo** | Both are shown side by side before approving. Any older version can be published again with one tap. | Undo makes a new version, so nothing is lost. Items added to the site since then stay as they are. It covers words and photos; a layout change is undone in GitHub. |
-| **Kannada and Hindi** | A language choice for each person, kept between visits | Bipin or someone fluent should read the translations before launch. What clients type is not translated. |
+| **Five languages** | Kannada, English, Hindi, Telugu and Tamil. The first visit asks in all five, and the choice is kept for each person. | Written by machine, so someone fluent should read each before launch: see [translations-to-check.md](translations-to-check.md). What clients and Bipin type is not translated. |
 | **Payments and renewals** | What is quoted, agreed, due and paid, and when each domain and hosting plan renews | A record only. It takes no money, so UPI or bank transfer carries on as now. |
 | **Email when a client sends something** | One email to Bipin covering everything waiting from that client, not one for each item | Needs a free Resend account. Alerts are queued, so if email is down they go out later. |
 | **Free change limit** | A monthly number for each client. Approved changes count; declined ones do not, and Bipin can excuse any. Both see "3 of 5 used". | Past the limit, admin asks Bipin for a price. Once a change has a price, it cannot go out until the client agrees to it. |
@@ -161,13 +161,37 @@ These are estimates at Claude Opus 5.6 prices ($4 per million tokens in, $20 out
 
 ## Look
 
-Every section of the site gets its own view of the same floating island as the home page. Bipin is making the pictures. The client area and admin each have a place for theirs, and use the home page's island until then.
+The dashboard is the same floating island as the home page. **Each part of it is a place on the island,** with its own picture and its own deep colour, so a shop owner can find their way by picture and colour as well as by words.
 
-- **Changing a picture:** put a wide 16:9 picture in `public/images/places/`, then set its name and the part to keep in view in `portal/ui/pictures.ts`.
-- **Colour:** taken from the island. Slate blue from the workshop roofs for clients, brick from the clock tower for admin. Amber only for "waiting".
-- **Type:** Anek Latin, by the Indian foundry Ek Type, with its matching Kannada and Devanagari families.
-- **Layout:** phone first, one column, big touch targets. Rows with lines between them, not a grid of cards or a wall of numbers.
-- **Motion:** 160 to 220 ms fades and slides. No blur anywhere. Visitors who ask for reduced motion get none.
+| Part | Place | Colour |
+|---|---|---|
+| Home | The whole island | Deep blue |
+| My website | Workshops | Slate |
+| Progress | Summit with the flags | Olive |
+| Needed from you | Clock tower | Brick |
+| Visitors | Lighthouse | Amber brown |
+| Payments | Harbour | Teal |
+| Ask for more | Glasshouse | Green |
+
+- **Home opens with what the client has to do next,** then one card for each part. Each card leads into its page.
+- **Opening a card:** its picture grows into the top of the new page, and Back returns to the same card at the same place.
+- **Phone and computer feel different on purpose.** Phone: a bar at the bottom within thumb reach, and editing in a sheet that slides up. Computer: a menu at the side, with the list and the editor next to each other.
+- **Signing in:** the view flies across the moving island as the page is scrolled, and stops at four places that say what the client can do.
+- **Small motions that say something:** a button turns into "Sent", a number rolls in, bars grow, removing something takes a one-second hold. No blur anywhere. People who ask their phone for less motion get none of it.
+- **Type:** the Anek family by the Indian foundry Ek Type, which covers all five scripts in one style. Text always sits on a solid colour, never on a picture.
+
+### Where the videos go
+
+There are six places for a view of the island. Until a video arrives, the three that exist show the home page's island.
+
+| Slot | Shown on | State |
+|---|---|---|
+| `client-login` | `/client` sign-in | Ready, using the home page's island |
+| `client-dashboard` | Top of the client's home | Ready, using the home page's island |
+| `admin` | `/client/admin` | Ready, using the home page's island |
+| `services`, `products`, `other-pages` | Portfolio pages | Not built. They change the portfolio, so they wait for the videos and a yes. |
+
+To add one: put a silent, looping 16:9 mp4 of about 2 MB and a still of its first moment in `public/video/places/`, named after the slot, then change that slot's line in `portal/ui/pictures.ts`. Bigger files can be sent as they are, and Claude shrinks them.
 - **Wording:** plain and specific: "Send to Bipin", "Waiting for Bipin", "On your site".
 
 ## How it fits this repository
@@ -193,7 +217,7 @@ Every section of the site gets its own view of the same floating island as the h
 1. Local database and the server function, so building can start before the hosting choice
 2. Sign-in for clients and for admin, with the limits tested
 3. Admin: add a client, logins with the WhatsApp message, progress, editable content
-4. Client dashboard: progress, editing, photos, sending, in three languages
+4. Client dashboard: progress, editing, photos, sending. Later redesigned as the island, in five languages.
 5. Approving and publishing with before, after and undo, proven end to end on a made-up demo site
 6. Needed from you, something new, payments and renewals, free changes, email alerts, visits
 7. Click to edit

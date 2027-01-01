@@ -1,4 +1,4 @@
-import { check, isId, type Kind, type Rules } from '../shared/fields.js'
+import { check, isId, isLang, type Kind, type Rules } from '../shared/fields.js'
 import { asClient, mode, rows, type Query } from './db.js'
 import { Fail, need } from './fail.js'
 import { checkFile } from './photos.js'
@@ -17,7 +17,7 @@ export async function home(s: string) {
     const all = (sql: string) => rows(q, sql)
     return {
       client, me,
-      sites: (await all('select id, name, live_url, preview_url from portal.sites order by name, id')).map(withAddress),
+      sites: (await all('select id, name, live_url, preview_url, checked_at, down_since from portal.sites order by name, id')).map(withAddress),
       stages: await all('select id, site_id, title, state, done_on from portal.site_stages order by position'),
       updates: await all('select id, site_id, body, created_at from portal.site_updates order by created_at desc limit 20'),
       fields: await all('select id, site_id, key, label, help, section, kind, rules, value from portal.site_fields order by position, label'),
@@ -29,8 +29,8 @@ export async function home(s: string) {
       requests: await all('select id, site_id, body, status, reply, created_at from portal.work_requests order by created_at desc limit 30'),
       charges: await all(`select id, label, detail, amount_paise, status, due_on, paid_on, change_id, work_request_id from portal.charges where status <> 'cancelled' order by created_at desc`),
       renewals: await all('select id, site_id, kind, label, renews_on, amount_paise from portal.renewals order by renews_on'),
-      stats: await all(`select site_id, sum(visits) as visits, sum(enquiries) as enquiries from portal.site_stats
-        where day > (now() at time zone 'Asia/Kolkata')::date - 30 group by site_id`),
+      stats: await all(`select site_id, day, visits, enquiries from portal.site_stats
+        where day > (now() at time zone 'Asia/Kolkata')::date - 30 order by day`),
     }
   })
 }
@@ -70,7 +70,7 @@ const actions: Record<string, (q: Query, b: any) => Promise<unknown>> = {
   },
   price: async (q, b) => need((await q(`select portal.${b.agree === true ? 'agree' : 'refuse'}_charge($1) as ok`, [id(b.charge)]))[0].ok || null),
   language: async (q, b) => {
-    if (!['en', 'kn', 'hi'].includes(b.language)) throw new Fail(400, 'not_found')
+    if (!isLang(b.language)) throw new Fail(400, 'not_found')
     await q('select portal.set_language($1)', [b.language])
   },
 }

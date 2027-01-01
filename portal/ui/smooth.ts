@@ -1,7 +1,11 @@
 import { flushSync } from 'react-dom'
 
-/** Fades from one screen to the next where the browser can. Everywhere else, and with reduced motion, it just changes. */
-export function smooth(change: () => void, on = true) {
-  if (!on || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return change()
-  document.startViewTransition(() => flushSync(change))
+export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** Changes the screen with the browser's own transition. Where there is none, and with reduced motion, it just changes.
+ *  `after` runs once the new screen is in place and before it is shown, for example to set the scroll position. */
+export function smooth(change: () => void, on = true, after?: () => void) {
+  const now = () => { flushSync(change); after?.() }
+  if (!on || !document.startViewTransition || still()) return now()
+  document.startViewTransition(now)
 }

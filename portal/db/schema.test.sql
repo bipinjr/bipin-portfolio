@@ -194,6 +194,8 @@ select pg_temp.ok((select status = 'agreed' from portal.work_requests where body
 select pg_temp.ok(not portal.refuse_charge('b0000000-0000-0000-0000-000000000009'), 'A cannot refuse B''s price');
 select portal.set_language('kn') \g /dev/null
 select pg_temp.ok((select language = 'kn' from portal.my_login()), 'a person can change their own language');
+select pg_temp.refused($$select portal.set_language('xx')$$, 'a language that is not offered is refused');
+select pg_temp.refused($$select down_reason from portal.sites$$, 'a client can see that their site is down, but not the technical reason');
 set role portal_admin;
 select pg_temp.ok((select count(*) = 1 from portal.client_logins where language = 'kn'), 'and nobody else''s');
 select pg_temp.refused($$update portal.charges set amount_paise = 1 where id = 'a0000000-0000-0000-0000-00000000000b'$$, 'an agreed price cannot be changed');

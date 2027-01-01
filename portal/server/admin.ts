@@ -1,4 +1,4 @@
-import { check, isId, KINDS, limitOf, normalPhone, type Kind } from '../shared/fields.js'
+import { check, isId, isLang, KINDS, limitOf, normalPhone, type Kind } from '../shared/fields.js'
 import { asAdmin, mode, rows, type Query } from './db.js'
 import { withAddress } from './client.js'
 import { Fail, need } from './fail.js'
@@ -110,7 +110,7 @@ async function addLogin(q: Query, clientId: string, b: any) {
   const code = newCode(), number = phone(b.phone)
   if ((await q('select 1 from portal.client_logins where phone = $1', [number])).length) throw new Fail(409, 'phone_taken')
   const [{ id: login }] = await q('insert into portal.client_logins (client_id, person_name, phone, code_hash, language) values ($1, $2, $3, $4, $5) returning id',
-    [clientId, words(b.person, 80), number, await hash(code), ['kn', 'hi'].includes(b.language) ? b.language : 'en'])
+    [clientId, words(b.person, 80), number, await hash(code), isLang(b.language) ? b.language : 'en'])
   return { login, code: showCode(code), phone: number, person: words(b.person, 80), language: b.language ?? 'en' }
 }
 /** The next place in a list, and a name for the content file made from the label. */

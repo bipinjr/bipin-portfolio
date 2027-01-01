@@ -2,17 +2,22 @@ import { useEffect, useRef, useState } from 'react'
 import { check } from '../shared/fields'
 import { asDataUrl, photoUrl, post } from '../ui/api'
 import { Act, Edit, Problem, type Field } from '../ui/parts'
-import { standing } from './App'
+import { standing } from './pages'
 import { wrong, type T } from './words'
 
+const NEW = 'new'
+
 /** Editing one item. Used from the list and from the tap editor, so both follow the same rules. */
-export function FieldPanel({ field, data, t, load, onDone, onShow }: { field: Field; data: any; t: T; load: () => Promise<any>; onDone: () => void; onShow?: (v: any, local?: Blob) => void }) {
+export function FieldPanel({ field, data, t, load, put, say, onDone, onShow }: { field: Field; data: any; t: T; load: () => Promise<any>; put: (change: (d: any) => void) => void; say: (s: string) => void; onDone: () => void; onShow?: (v: any, local?: Blob) => void }) {
   const s = standing(field, data, t)
   const [value, setValue] = useState<any>(s.value), [busy, setBusy] = useState(false), [fault, setFault] = useState<unknown>(null)
-  const save = async () => {
+  const save = () => {
     const c = check(field.kind, field.rules, value)
     if (c.error) return setFault({ code: c.error })
-    try { await post('client.save', { field: field.id, value: c.value }); await load(); onDone() } catch (e) { setFault(e) }
+    // Shown as saved at once. If the server refuses it, the old value comes back with the reason.
+    put((d) => { d.changes = [{ id: NEW, site_id: field.site_id, field_id: field.id, new_value: c.value, status: 'draft' }, ...d.changes.filter((x: any) => !(x.field_id === field.id && x.status === 'draft'))] })
+    onDone()
+    post('client.save', { field: field.id, value: c.value }).catch((e) => say(wrong(t, e))).then(load).catch(() => {})
   }
   return (
     <form className="stack" onSubmit={(e) => { e.preventDefault(); if (!busy) save() }}>
@@ -21,7 +26,7 @@ export function FieldPanel({ field, data, t, load, onDone, onShow }: { field: Fi
       <Problem>{fault ? wrong(t, fault) : null}</Problem>
       <div className="row">
         <Act kind="main" busy={t('saving')} disabled={busy} run={save}>{t('save')}</Act>
-        {s.change && <Act kind="quiet" run={async () => { try { await post('client.discard', { change: s.change.id }); onShow?.(field.value); await load(); onDone() } catch (e) { setFault(e) } }}>{t(s.change.status === 'draft' ? 'undo_draft' : 'take_back')}</Act>}
+        {s.change && s.change.id !== NEW && <Act kind="quiet" run={async () => { try { await post('client.discard', { change: s.change.id }); onShow?.(field.value); await load(); onDone() } catch (e) { setFault(e) } }}>{t(s.change.status === 'draft' ? 'undo_draft' : 'take_back')}</Act>}
       </div>
       <p className="help">{t('save_note')}</p>
     </form>
@@ -29,7 +34,7 @@ export function FieldPanel({ field, data, t, load, onDone, onShow }: { field: Fi
 }
 
 /** The client's own site, open inside the dashboard. Tapping an item there opens it here, and what is typed shows there at once. */
-export function TapEditor({ site, fields, data, t, load, onClose }: { site: any; fields: Field[]; data: any; t: T; load: () => Promise<any>; say: (s: string) => void; onClose: () => void }) {
+export function TapEditor({ site, fields, data, t, load, put, say, onClose }: { site: any; fields: Field[]; data: any; t: T; load: () => Promise<any>; put: (change: (d: any) => void) => void; say: (s: string) => void; onClose: () => void }) {
   const frame = useRef<HTMLIFrameElement>(null), ref = useRef<HTMLDialogElement>(null)
   const [state, setState] = useState<'wait' | 'ready' | 'no'>('wait')
   const [open, setOpen] = useState<Field | null>(null)
@@ -79,7 +84,7 @@ export function TapEditor({ site, fields, data, t, load, onClose }: { site: any;
         {open && (
           <aside className="tap-panel" aria-label={open.label}>
             <header><h2>{open.label}</h2><button type="button" className="b b-quiet" onClick={() => leave()}>{t('close')}</button></header>
-            <FieldPanel key={open.id} field={open} {...{ data, t, load }} onDone={() => leave(true)} onShow={(v, l) => show(open, v, l)} />
+            <FieldPanel key={open.id} field={open} {...{ data, t, load, put, say }} onDone={() => leave(true)} onShow={(v, l) => show(open, v, l)} />
             {!['text', 'long_text', 'phone', 'email', 'link', 'photo'].includes(open.kind) && <p className="help">{t('list_after')}</p>}
           </aside>
         )}

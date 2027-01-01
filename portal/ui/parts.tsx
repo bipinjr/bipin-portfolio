@@ -2,24 +2,49 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { limitOf, type Kind, type Photo, type Rules } from '../shared/fields'
 import type { T } from '../client/words'
 import { photoUrl, send, shrink } from './api'
-import { PICTURES } from './pictures'
+import { SCENES, type Scene } from './pictures'
+import { still } from './smooth'
 
-export function Picture({ of, className }: { of: keyof typeof PICTURES; className?: string }) {
-  const p = PICTURES[of]
-  return <img className={`picture ${className ?? ''}`} src={p.src} alt="" width="1920" height="1080" style={{ objectPosition: p.focus }} />
+/** An area's island, moving where the phone allows it. */
+export function Picture({ of, className }: { of: keyof typeof SCENES; className?: string }) {
+  const p: Scene = SCENES[of]
+  const [moves] = useState(() => !!p.video && !still() && !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData)
+  const shared = { className: `picture ${className ?? ''}`, style: { objectPosition: p.at } }
+  return moves ? <video {...shared} src={p.video} poster={p.still} autoPlay muted loop playsInline aria-hidden="true" /> : <img {...shared} src={p.still} alt="" />
 }
 
-/** A button that shows it is working and cannot be pressed twice. */
-export function Act({ run, children, kind = 'plain', busy, disabled }: { run: () => Promise<unknown> | void; children: ReactNode; kind?: 'main' | 'plain' | 'quiet' | 'bad'; busy?: string; disabled?: boolean }) {
-  const [on, setOn] = useState(false)
+const PATHS = {
+  home: 'M4 11.5 12 5l8 6.5M6.5 10v9h11v-9', website: 'M4 20h4L19 9l-4-4L4 16zM13 7l4 4', progress: 'M5 21V4M5 5h12l-3 4 3 4H5', needs: 'M5 12l5 5L20 7', visits: 'M5 20v-6M12 20V5M19 20v-9', payments: 'M7 5h11M7 9h11M7 13h3c6 0 6-8 0-8M8 13l7 7', ask: 'M12 5v14M5 12h14',
+  arrow: 'M5 12h14M13 6l6 6-6 6', back: 'M19 12H5M11 6l-6 6 6 6', down: 'M12 5v14M6 13l6 6 6-6', tick: 'M5 12.5l4.5 4.5L19 7.5',
+}
+export const Icon = ({ name }: { name: keyof typeof PATHS }) => <svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><path d={PATHS[name]} /></svg>
+
+/** A button that shows it is working and cannot be pressed twice. With `done`, it turns into that word once the work
+ *  has succeeded, then runs `after`. Return false from `run` when it failed. */
+export function Act({ run, children, kind = 'plain', busy, disabled, done, after }: { run: () => Promise<unknown> | void; children: ReactNode; kind?: 'main' | 'plain' | 'quiet' | 'bad'; busy?: string; disabled?: boolean; done?: string; after?: () => unknown }) {
+  const [on, setOn] = useState<'' | 'busy' | 'done'>('')
   const here = useRef(true)
   useEffect(() => { here.current = true; return () => { here.current = false } }, [])
   return (
-    <button type="button" className={`b b-${kind}`} disabled={disabled} aria-busy={on} onClick={async () => {
+    <button type="button" className={`b b-${kind}`} disabled={disabled && !on} aria-busy={on === 'busy'} data-done={on === 'done' || undefined} onClick={async () => {
       if (on) return
-      setOn(true)
-      try { await run() } finally { if (here.current) setOn(false) }
-    }}>{on && busy ? busy : children}</button>
+      setOn('busy')
+      try {
+        if ((await run()) !== false && done && here.current) { setOn('done'); await new Promise((r) => setTimeout(r, 1100)) ; await after?.() }
+      } finally { if (here.current) setOn('') }
+    }}>{on === 'done' ? <span className="was" role="status"><Icon name="tick" />{done}</span> : on && busy ? busy : children}</button>
+  )
+}
+
+/** For things that are hard to take back: press and hold. A keyboard or a screen reader presses it once. */
+export function Hold({ run, children }: { run: () => void; children: ReactNode }) {
+  const [on, setOn] = useState(false)
+  const timer = useRef(0)
+  const stop = () => { clearTimeout(timer.current); setOn(false) }
+  useEffect(() => stop, [])
+  return (
+    <button type="button" className="b b-bad hold" data-on={on || undefined} onContextMenu={(e) => e.preventDefault()} onPointerLeave={stop} onPointerUp={stop} onPointerCancel={stop}
+      onPointerDown={(e) => { if (e.button) return; setOn(true); timer.current = window.setTimeout(() => { setOn(false); run() }, 900) }} onClick={(e) => { if (e.detail === 0) run() }}>{children}</button>
   )
 }
 
@@ -52,7 +77,7 @@ export type Field = { id: string; site_id: string; key: string; label: string; h
 
 export function Value({ kind, value, rules, t, admin, short }: { kind: Kind; value: any; rules?: Rules; t: T; admin?: boolean; short?: boolean }) {
   if (value === null || value === undefined || value === '' || (Array.isArray(value) && !value.length)) return <span className="faint">{t('empty_value')}</span>
-  if (kind === 'photo') return <img className={short ? 'thumb' : 'shot'} src={photoUrl(value, admin)} alt={value.alt ?? ''} />
+  if (kind === 'photo') return <img loading="lazy" className={short ? 'thumb' : 'shot'} src={photoUrl(value, admin)} alt={value.alt ?? ''} />
   if (kind === 'photo_list') return short ? <span>{t('photos_n', { n: value.length })}</span> : <span className="shots">{value.map((p: Photo, i: number) => <img key={i} className="thumb" src={photoUrl(p, admin)} alt={p.alt ?? ''} />)}</span>
   if (kind === 'rows') return short ? <span>{t('rows_n', { n: value.length })}</span> : (
     <table className="rows"><thead><tr>{(rules?.columns ?? []).map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
