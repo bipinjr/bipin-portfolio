@@ -3,7 +3,8 @@ import { useLocation } from 'react-router'
 import { L } from './bits'
 import CertDemo from './CertDemo'
 import { calm } from './motion'
-import { offers, openSource, profile, whatsappLink } from '../data/profile'
+import { offers, profile, whatsappLink } from '../data/profile'
+import { DEMO, HIRING, STEPS, mergedFixes as merged } from '../data/visitors'
 import { bySlug } from '../data/projects'
 import { doorColour } from '../pages/Doors'
 
@@ -18,13 +19,6 @@ const BOARDS: { id: Who; text: string }[] = [
 ]
 export const VISIT = ['#build', '#hiring', '#start']
 const ext = { target: '_blank', rel: 'noreferrer' } as const
-
-export const STEPS = [
-  { title: 'You send a few lines', text: "I reply within a day with how I'd build it." },
-  { title: 'We have a short call', text: 'You tell me what you need, in your own words.' },
-  { title: 'You click a first version', text: 'A working one, early, so you can see it before it is finished.' },
-  { title: 'We shape it from there', text: 'You say what to change, and I change it.' },
-]
 
 export function Steps() {
   return (
@@ -62,7 +56,7 @@ function Build() {
         </div>
         <div>
           <h3 className="display text-3xl sm:text-4xl">Try one now</h3>
-          <p className="mt-2 mb-5 text-muted">I built the full version of this for a faculty programme: it puts each name on a certificate and emails it.</p>
+          <p className="mt-2 mb-5 text-muted">{DEMO}</p>
           <CertDemo />
         </div>
       </div>
@@ -85,7 +79,6 @@ function Build() {
 function Hiring() {
   const decodr = bySlug('scamdecoder')!
   const hackmarch = bySlug('hackmarch')!
-  const merged = openSource.merged.flatMap((m) => m.prs.map((pr) => ({ ...pr, project: m.project, url: `${m.repo}/pull/${pr.n}` })))
   return (
     <>
       <div className="hire-card">
@@ -93,9 +86,9 @@ function Hiring() {
         <div className="min-w-0 flex-1">
           <h3 className="display text-3xl sm:text-4xl">Bipin in half a minute</h3>
           <p className="mt-3 max-w-2xl text-lg">
-            Full-stack and AI developer, finishing a BCA in Bengaluru in 2027. I work in React, TypeScript, Python, FastAPI and Supabase, and I've done six internships in full-stack and AI/ML.
+            {HIRING.intro}
           </p>
-          <p className="mt-2 text-muted">Open to part-time roles and freelance projects, remote.</p>
+          <p className="mt-2 text-muted">{HIRING.open}</p>
           <div className="mt-5 flex flex-wrap gap-3">
             {profile.resume && (
               <a href={profile.resume} download className="pill pill-dark">
@@ -116,8 +109,8 @@ function Hiring() {
         <img src="/images/linkedin/colossus.webp" alt="Team Zenith receiving the Best Technical Implementation award on stage at Colossus 3.0" width={1200} height={674} loading="lazy" className="w-full rounded-2xl" />
         <div>
           <h3 className="display text-3xl sm:text-4xl">Judges picked it</h3>
-          <p className="mt-3 text-lg">DECODR tells you whether a message, voice note, screenshot, QR code or link is a scam, in 15 Indian languages.</p>
-          <p className="mt-2 text-muted">Built with Team Zenith. It won Best Technical Implementation at Colossus 3.0, where 70 teams reached the final.</p>
+          <p className="mt-3 text-lg">{HIRING.decodr}</p>
+          <p className="mt-2 text-muted">{HIRING.decodrWin}</p>
           <div className="mt-5 flex flex-wrap gap-3">
             <a href={decodr.links.live} {...ext} className="pill pill-dark">
               Try DECODR
@@ -133,7 +126,7 @@ function Hiring() {
         <article>
           <img src="/images/linkedin/hackmarch.webp" alt="Students at the registration desk at HackMarch 2.0" width={1155} height={864} loading="lazy" className="aspect-[16/10] w-full rounded-2xl object-cover" />
           <h3 className="display mt-5 text-3xl sm:text-4xl">It ran a real event</h3>
-          <p className="mt-3">I led the tech team for HackMarch 2.0, my college's hackathon, and built and ran its site: registrations, check-in at the door and live updates.</p>
+          <p className="mt-3">{HIRING.hackmarch}</p>
           <div className="mt-4 flex flex-wrap gap-3">
             <L to={`/projects/${hackmarch.slug}`} className="pill pill-ghost">
               See how it works
@@ -143,7 +136,7 @@ function Hiring() {
         <article>
           <h3 className="display text-3xl sm:text-4xl">Other teams merged it</h3>
           <p className="mt-3">
-            {merged.length} of my fixes are now in projects I don't own. Each line opens the pull request on GitHub.
+            {HIRING.merged}
           </p>
           <ul className="mt-5 divide-y divide-rule border-y border-rule">
             {merged.map((m) => (

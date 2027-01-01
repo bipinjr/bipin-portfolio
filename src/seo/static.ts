@@ -1,5 +1,6 @@
 import { achievements, certifications, internships, leadership, offers, openSource, participation, profile, research, services, skills, story } from '../data/profile'
 import { bySlug, projects } from '../data/projects'
+import { DEMO, HIRING, STEPS, mergedFixes } from '../data/visitors'
 
 // A plain HTML copy of each page's main content, written into the built files so that crawlers and
 // AI assistants that don't run scripts still read the page. The app replaces it as soon as it starts,
@@ -35,6 +36,7 @@ const footer = () =>
   )}</footer>`
 
 const offerList = () => ul(offers.map((o) => `${a(`/work/${o.id}`, o.title)}: ${esc(o.usedFor)} For ${esc(o.who)}.`))
+const steps = () => `<h2>What happens after you message me</h2><ol>${STEPS.map((s) => `<li>${esc(`${s.title}. ${s.text}`)}</li>`).join('')}</ol>`
 const projectList = (list = realProjects()) => ul(list.map((x) => `${a(`/projects/${x.slug}`, x.name)}: ${esc(x.problem)}`))
 
 function body(path: string): string | null {
@@ -44,8 +46,17 @@ function body(path: string): string | null {
       p(profile.bio),
       p(profile.focus),
       p(`${profile.availability}.`),
-      '<h2>What I build for businesses and startups</h2>',
+      '<h2>I need something built: what I make for businesses and startups</h2>',
       offerList(),
+      `<h3>Try one now: certificates from a list of names</h3>${p(DEMO)}`,
+      steps(),
+      "<h2>I'm hiring</h2>",
+      p(HIRING.intro),
+      p(HIRING.open),
+      `<h3>Judges picked it</h3>${p(HIRING.decodr)}${p(HIRING.decodrWin)}`,
+      `<h3>It ran a real event</h3>${p(HIRING.hackmarch)}`,
+      `<h3>Other teams merged it</h3>${ul(mergedFixes.map((m) => `${a(m.url, m.title)} (${esc(m.project)})`))}`,
+      ul([profile.resume ? a(profile.resume, 'Resume') : '', a('/contact?for=hiring', 'Tell me about the role')].filter(Boolean)),
       '<h2>Featured projects</h2>',
       projectList(realProjects().filter((x) => x.featured)),
       '<h2>Wins and awards</h2>',
@@ -86,7 +97,7 @@ function body(path: string): string | null {
       ...Object.values(services).map((line) => `<h2>${esc(line.who)}</h2>${ul(line.stops.map((s) => esc(`${s.name}: ${s.detail}`)))}`),
       '<h2>Kinds of work</h2>',
       offerList(),
-      p('Send a few lines about your idea and get a reply within a day.'),
+      steps(),
       ul([a('/contact', 'Start a project')]),
     ].join('')
   const offer = offers.find((o) => path === `/work/${o.id}`)
@@ -96,7 +107,7 @@ function body(path: string): string | null {
       p(offer.usedFor),
       p(`Suits ${offer.who}. Built by ${profile.name}, a freelance developer in ${profile.city}, Karnataka.`),
       offer.preview && !offer.preview.startsWith('/') ? p(`A live example: ${offer.preview}`).replace(esc(offer.preview), a(offer.preview, offer.preview)) : '',
-      ul([a('/contact', 'Ask about this'), a('/work', 'Other kinds of work')]),
+      ul([a(`/contact?for=${offer.id}`, 'Ask about this'), a('/work', 'Other kinds of work')]),
     ].join('')
   if (path === '/projects') return [`<h1>Projects by ${esc(profile.name)}</h1>`, p('Each project starts with the problem, then what was built to fix it.'), projectList()].join('')
   const project = path.startsWith('/projects/') ? bySlug(path.slice('/projects/'.length)) : undefined
