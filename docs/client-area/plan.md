@@ -204,7 +204,7 @@ To add one: put a silent, looping 16:9 mp4 of about 2 MB and a still of its firs
 
 ## Hosting
 
-- **Supabase:** one **new** project in Mumbai, used for nothing else. The free plan allows two running projects. An earlier attempt to create one was refused for being at that limit, but on 1 January 2027 the account showed only one running, so a place looks open. The limit also counts projects in any other organisation Bipin owns, which may not show here, so only trying will settle it. If it is refused, nothing is paused: Bipin chooses between pausing a project, a paid plan, or another Postgres host.
+- **Supabase:** one **new** project in Mumbai, used for nothing else. The free plan allows two running projects for each person, counted across every organisation they own or manage. Creating it was tried on 1 January 2027 and refused for being at that limit, although only one running project shows in the organisation this work can see. The other is probably in another organisation. Nothing was created, paused or changed. Bipin chooses: pause a running project, a paid plan, or another Postgres host.
 - **Until then:** preview links run a **demo**: the same code, database rules and screens on a Postgres that lives in the server's memory, with two made-up clients. Its sign-in details are shown on the sign-in page. It forgets everything when the server goes to sleep. It can never run on the live site, where the client area says it is not open yet until a real database is connected.
 - **Regular jobs:** one address does everything that runs on a clock: looking at sites, reminders, emails that did not go out, tidying up. Vercel Schedules can call it every 15 minutes on the free plan. The schedule is added at step 8. It also keeps the database active, though Supabase does not promise that prevents a pause. If it does pause, clients cannot sign in until it is resumed, but their sites are not affected.
 - **Testing:** made-up clients only, with numbers that cannot exist. Previews only ever use the demo, never real data.
@@ -248,7 +248,7 @@ Prompt editing comes after launch on purpose. It is the riskiest part and the on
 
 | What | Needed for | Cost |
 |---|---|---|
-| A hosted database | Step 8 | Free if Supabase has a place open |
+| A hosted database | Step 8 | Free once Supabase has a place open |
 | A Resend account and key | Emails in step 6 going out for real | Free for this use. Without a domain it can only email the account's own address, which is enough here. |
 | A GitHub key for the chosen repositories | Publishing to real sites, step 10 | Free |
 | A Claude API key with a spending limit | Step 11 | Pay as used, estimates above. Separate from a Claude subscription. |
@@ -258,7 +258,7 @@ Everything before its step is built and tested without it. Keys go into the host
 
 ## Bipin decides
 
-1. **The new Supabase project.** If a place is open, it uses the last one, so another paused project could not be resumed while both are running.
+1. **Where the database goes.** The account is at Supabase's free limit, so it needs a running project paused, a paid plan, or another Postgres host.
 2. **Vercel's plan, before launch.** The free plan is for personal, non-commercial use, and Vercel can pause sites that break that. A client area for paid work counts as commercial, as do client sites hosted on the same account. Pro is $20 a month. The preview can be built and reviewed before deciding.
 3. **One sentence on the portfolio's Privacy page.** It says the site uses no cookies, which stops being true once `/client` sets a sign-in cookie. It is the only portfolio change proposed, and it waits for a yes.
 4. **Before step 11 only:** which Claude model, and each client's monthly limit.
