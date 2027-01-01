@@ -30,7 +30,7 @@ function setIntro(on: boolean) {
 }
 
 /** The gate: drifting clouds, the name, two ways in. Fades away as the clip takes over. */
-function Gate({ leaving, onEnter, onSkip }: { leaving: boolean; onEnter: (withSound: boolean) => void; onSkip: () => void }) {
+function Gate({ leaving, skipping, onEnter, onSkip }: { leaving: boolean; skipping: boolean; onEnter: (withSound: boolean) => void; onSkip: () => void }) {
   const night = document.documentElement.dataset.theme === 'dark' ? 1 : 0
   const ctl = useRef<CloudCtl>({ speed: 0.08, open: 0, night })
   const first = useRef<HTMLButtonElement>(null)
@@ -39,7 +39,7 @@ function Gate({ leaving, onEnter, onSkip }: { leaving: boolean; onEnter: (withSo
     if (leaving) ctl.current.speed = 1.2 // lean forward into the clouds as it fades
   }, [leaving])
   return (
-    <div className={`intro ${leaving ? 'leaving' : ''}`}>
+    <div className={`intro ${leaving ? 'leaving' : ''} ${skipping ? 'skipping' : ''}`}>
       <Clouds ctl={ctl} className="absolute inset-0 h-full w-full" />
       <div className="intro-gate">
         <p className="text-sm font-medium tracking-[0.2em] uppercase">A portfolio above the clouds</p>
@@ -111,7 +111,7 @@ export default function Landing() {
 
   return (
     <>
-      {gate && <Gate leaving={phase !== 'intro'} onEnter={enter} onSkip={skipAhead} />}
+      {gate && <Gate leaving={phase !== 'intro'} skipping={skip} onEnter={enter} onSkip={skipAhead} />}
       <Island phase={phase} fast={fast} skip={skip} onLanded={() => setPhase('done')} />
       <Visitors />
     </>

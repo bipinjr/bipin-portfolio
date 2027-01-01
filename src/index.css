@@ -109,6 +109,7 @@ body { background: radial-gradient(1100px 520px at 85% -8%, color-mix(in srgb, v
 .pill:active { transform: scale(.97); }
 .pill-dark { background: #2a201c; color: #fbf3ea; }
 .pill-dark:hover { background: var(--terra); color: #fffaf3; }
+[data-theme='dark'] .pill-dark:not(:hover) { background: var(--ink); color: var(--paper); } /* as .btn-solid: the main button stays the brightest at dusk */
 .pill-light { background: #e8e4e0; color: #1a1818; }
 .pill-arrow { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; transition: transform .25s ease; }
 .pill-dark .pill-arrow { background: #e8e4e0; color: #1a1818; }
@@ -713,3 +714,7 @@ body { background: radial-gradient(1100px 520px at 85% -8%, color-mix(in srgb, v
 
 /* the bot is smaller where it shares the bottom edge with buttons */
 @media (max-width: 1023px) { .bot-body { scale: .72; transform-origin: 100% 100%; } }
+
+/* skipping ahead: the gate's words go first, so they never cross the page's own */
+.intro.skipping .intro-gate { animation: gate-out .3s ease both; }
+@keyframes gate-out { from { opacity: 1; } to { opacity: 0; } }
