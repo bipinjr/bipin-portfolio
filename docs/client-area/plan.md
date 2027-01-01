@@ -9,7 +9,7 @@ The data model is in [data-model.sql](data-model.sql), with its checks in [data-
 |---|---|---|
 | `/` and every page today | Everyone | The portfolio, exactly as it is |
 | `/client` | Clients | Sign in with phone number and secret code, then their own dashboard and nothing else |
-| `/admin` | Bipin | Every client in one place: progress, logins, editable content, changes to approve |
+| `/client/admin` | Bipin | Every client in one place: progress, logins, editable content, changes to approve |
 
 **Done when:** a shop owner can change their opening hours or a photo from their phone without help, Bipin approves it in one tap, and it shows on their real site a few minutes later.
 
@@ -75,7 +75,7 @@ Each layer holds even if the one above it has a mistake.
 - A sign-in lasts 30 days, in a cookie that page scripts cannot read.
 - Known limit: someone who knows a client's number can lock it on purpose for 15 minutes. Bipin can unlock it in admin.
 
-**Bipin:** email, password and an authenticator app, through Supabase Auth, with sign-ups off. Admin opens every client, so it gets a stronger lock than a code.
+**Bipin:** a password he sets himself, plus a code from an authenticator app. There is no sign-up page. The password is hashed the same way as client codes, and wrong tries are limited the same way. Admin opens every client, so it gets a stronger lock than a code alone.
 
 ## Data model
 
@@ -113,7 +113,7 @@ The portfolio is warm paper, clouds, robots and an italic serif. The client area
 - **Wording:** plain and specific: "Send to Bipin", "Waiting for Bipin", "On your site".
 
 ```
-/client, on a phone                     /admin, on a laptop
+/client, on a phone                     /client/admin, on a laptop
 ┌──────────────────────────────┐        ┌────────────────┬───────────────────────────────────┐
 │ Marigold Tailors    Sign out │        │ To approve   2 │ Marigold Tailors                  │
 │ ┌──────────────────────────┐ │        │                │ Opening hours                     │
@@ -135,34 +135,36 @@ The portfolio is warm paper, clouds, robots and an italic serif. The client area
 
 ## How it fits this repository
 
-- `/client` and `/admin` are two separate small apps with their own HTML and styles. The portfolio's bundle does not grow, and its styles cannot leak either way.
+- `/client` and `/client/admin` are two separate small apps with their own HTML and styles. The portfolio's bundle does not grow, and its styles cannot leak either way.
 - One server function under `/api` handles everything. `vercel.json` gets three rules above the existing catch-all.
 - Both areas are marked `noindex` and stay out of the sitemap. The portfolio does not link to them.
 - Photos are shrunk in the browser before upload. The server re-encodes them on approval, which also removes the location data phones add.
-- PRs #19 and #20 are still open. This work starts from `main` and only overlaps #19 in `vercel.json`, so they can merge in any order with a small fix there.
+- PRs #19 and #20 are still open. This work starts from `main` and only overlaps #19 in `vercel.json` (its catch-all rule changes) and possibly `package.json`, so they can merge in any order with a small fix there. `index.html` is not touched.
 
 ## Hosting
 
-- **Supabase:** one **new** project in Mumbai, used for nothing else. The free plan allows two running projects and one place is open. No other project is paused, changed or read.
+- **Supabase:** one **new** project in Mumbai, used for nothing else. The free plan allows two running projects. An earlier attempt to create one was refused for being at that limit, but on 1 January 2027 the account showed only one running, so a place looks open. The limit also counts projects in any other organisation Bipin owns, which may not show here, so only trying will settle it. If it is refused, nothing is paused: Bipin chooses between pausing a project himself, a paid plan, or another Postgres host.
+- **Until then:** the build runs on a local Postgres with a local folder for photos. Nothing in the data model needs Supabase, so the host can be chosen late. The hosted preview can show the pages, but signing in there needs a hosted database.
 - **Staying awake:** a small daily job tidies expired sessions, which also creates some activity. Supabase does not promise that prevents a pause. If it does pause, clients cannot sign in until it is resumed, but their sites are not affected.
 - **Testing:** made-up clients only, with numbers that cannot exist. They are deleted before launch. After launch, previews use a separate copy of the tables with their own database roles, never the real ones.
 - **Backups:** the free plan has none to rely on, so the daily job will also save an encrypted export.
 
 ## Order of work
 
-Each step ends with something to look at on the preview link. Nothing merges to `main` without Bipin's yes.
+Steps 1 to 5 can be shown as screenshots and recordings until the hosted database exists, which can happen at any point. Nothing merges to `main` without Bipin's yes.
 
-1. New Supabase project, data model applied, the same checks run there
+1. Local database and the server function, so building can start before the hosting choice
 2. Sign-in for clients and for admin, with the limits tested
 3. Admin: add a client, logins, progress, editable content
 4. Client dashboard: progress, editing, photos, sending
 5. Approving and publishing, proven end to end on a made-up demo site
-6. Full check on phones, keyboard and slow connections, and an attempt to break in as another client
-7. Bipin's yes, test data deleted, launch, then the first real site connected
+6. Hosted database created, the same checks run there, and the preview link working in full
+7. Full check on phones, keyboard and slow connections, and an attempt to break in as another client
+8. Bipin's yes, test data deleted, launch, then the first real site connected
 
 ## Bipin decides
 
 1. **This plan**, mainly publishing through GitHub.
-2. **The new Supabase project.** It uses the last free place, so another paused project could not be resumed while both are running.
+2. **The new Supabase project.** If a place is open, it uses the last one, so another paused project could not be resumed while both are running.
 3. **Vercel's plan, before launch.** The free plan is for personal, non-commercial use, and Vercel can pause sites that break that. A client area for paid work counts as commercial, as do client sites hosted on the same account. Pro is $20 a month. The preview can be built and reviewed before deciding.
 4. **One sentence on the portfolio's Privacy page.** It says the site uses no cookies, which stops being true once `/client` sets a sign-in cookie. It is the only portfolio change proposed, and it waits for a yes.

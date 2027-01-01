@@ -74,6 +74,7 @@ select pg_temp.refused('select repo from portal.sites',                    'a cl
 select pg_temp.refused('select * from portal.client_logins',               'a client cannot read phone numbers or hashes');
 select pg_temp.refused('select * from portal.sessions',                    'a client cannot read sessions');
 select pg_temp.refused('select * from portal.login_tries',                 'a client cannot read login tries');
+select pg_temp.refused('select * from portal.admins',                      'a client cannot read the admin login');
 select pg_temp.refused('select * from portal.activity',                    'a client cannot read the activity log');
 select pg_temp.refused($$update portal.site_fields set value = '"x"'$$,    'a client cannot change an approved value directly');
 select pg_temp.refused($$select portal.approve_changes('a0000000-0000-0000-0000-000000000003', '{}')$$, 'a client cannot approve');

@@ -3,7 +3,7 @@
 --
 -- Two database roles, and neither is the owner:
 --   portal_client  used for everything a client does. Row level security limits it to one client.
---   portal_admin   used only after Bipin has signed in to /admin.
+--   portal_admin   used only after Bipin has signed in to /client/admin.
 -- Passwords are set when the project is created and never written here.
 
 create schema portal;
@@ -50,16 +50,20 @@ create table portal.login_tries (
   locked_until timestamptz
 );
 
--- Bipin signs in with Supabase Auth and an authenticator app; this is the short list of who counts as admin.
+-- Bipin signs in with a password he sets and a code from an authenticator app.
 create table portal.admins (
-  auth_user_id uuid primary key,
-  name         text not null
+  id            uuid primary key default gen_random_uuid(),
+  name          text not null,
+  email         text not null unique check (email = lower(email)),
+  password_hash text not null check (password_hash like 'scrypt$%'),
+  totp_secret   text not null,                    -- encrypted by the server with a key kept outside the database
+  totp_last     bigint not null default 0         -- last code used, so the same code cannot be used twice
 );
 create table portal.admin_sessions (
-  token_hash   text primary key,
-  auth_user_id uuid not null references portal.admins on delete cascade,
-  created_at   timestamptz not null default now(),
-  expires_at   timestamptz not null
+  token_hash text primary key,
+  admin_id   uuid not null references portal.admins on delete cascade,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null
 );
 
 -- ---------------------------------------------------------------- sites and progress
