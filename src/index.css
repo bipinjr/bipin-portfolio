@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@source not "../portal";
+@source not "../client";
 
 :root {
   --paper: #f4ede5; --card: #fbf7f1; --ink: #2a201c; --muted: #6f5d55; --rule: #e3d5c8;

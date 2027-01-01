@@ -1,7 +1,7 @@
 # Client area: plan
 
-Status: **waiting for Bipin's approval.** Nothing is built, no hosted database exists, and the live site is unchanged.
-The data model is in [data-model.sql](data-model.sql), with its checks in [data-model.test.sql](data-model.test.sql).
+Status: **approved by Bipin and built up to step 7, on made-up data.** No hosted database exists, nothing is merged, and the live site is unchanged.
+The data model is in [schema.sql](../../portal/db/schema.sql), with its checks in [schema.test.sql](../../portal/db/schema.test.sql).
 
 ## What it is
 
@@ -44,7 +44,7 @@ For a site that is not on GitHub, its delivery is set to **manual**: approving s
 | Problem | What happens |
 |---|---|
 | GitHub is down, or the access key has expired | Marked **failed** in admin with the reason and a "Try again" button. The client's site keeps its current content. |
-| The site's build fails | The host keeps serving the last good version. After 15 minutes admin flags it. |
+| The site's build fails | The host keeps serving the last good version. Admin keeps showing it as sent but not on the site. |
 | Two approvals close together | Each version contains everything before it, so only the newest goes out, and an older one can never overwrite it. |
 | Bipin edited `site.json` by hand | The server compares before writing. If the file is not what it last sent, it stops and asks which to keep. |
 
@@ -63,19 +63,19 @@ Each layer holds even if the one above it has a mistake.
 3. **The database enforces it.** A client request runs under a role that can only see rows belonging to the signed-in client. If the code forgets to filter, the result is still only their own rows.
 4. **Rows cannot be mixed up.** Every row carries its client, and paired keys stop it pointing at another client's site, field or photo.
 5. **Private columns are not readable** by that role at all: Bipin's notes, repository names, phone numbers, code hashes.
-6. **Waiting photos are in private storage.** They open through links that expire in minutes, given out after the same check.
+6. **Photos and files are in the database too,** behind the same rules. They open only for the signed-in client they belong to, and for Bipin. There is no separate storage to leak from. Each file can be up to 4 MB, and the browser shrinks photos well below that.
 
 ## Signing in
 
 **Clients**
-- The code is made by the system: 8 characters, without lookalikes such as 0/O and 1/I. It is shown to Bipin **once**. If it is lost, he makes a new one, which also signs that person out everywhere.
+- The code is made by the system: 8 characters, without lookalikes such as 0/O and 1/I. It is shown to Bipin **once**. If it is lost, Bipin makes a new one, which also signs that person out everywhere.
 - Codes are stored only as scrypt hashes with a separate salt each, plus a secret kept outside the database. The database refuses anything that is not a hash.
 - **Five wrong tries on a number locks it for 15 minutes.** There is also a limit of 30 tries an hour per internet address. Tries are counted before the code is checked, so sending many at once does not help.
 - An unknown number and a wrong code give the same message in about the same time, so nobody can find out who the clients are.
 - A sign-in lasts 30 days, in a cookie that page scripts cannot read.
 - Known limit: someone who knows a client's number can lock it on purpose for 15 minutes. Bipin can unlock it in admin.
 
-**Bipin is the only admin.** He signs in with a password he sets himself, plus a code from an authenticator app. There is no sign-up page and no "add admin" button. The account is made by a script he runs once, the database refuses a second one, and the website's own database access cannot add, remove or hand over an admin. The password is hashed the same way as client codes, and wrong tries are limited the same way. Admin opens every client, so it gets a stronger lock than a code alone.
+**Bipin is the only admin.** Signing in takes a password plus a code from an authenticator app. There is no sign-up page and no "add admin" button. The account is made by a script run once (`portal/setup.mjs`), the database refuses a second one, and the website's own database access cannot add, remove or hand over an admin. The password is hashed the same way as client codes, and wrong tries are limited the same way. Admin opens every client, so it gets a stronger lock than a code alone.
 
 ## Data model
 
@@ -99,13 +99,13 @@ login_tries · admins (one row) · admin_sessions · alerts · hits_seen · acti
 
 A business can have several people signing in, and several sites. A phone number belongs to one person at one client.
 
-## The nine extras
+## The twelve extras
 
-All nine are wanted and now part of the plan.
+All twelve are wanted and built.
 
 | Extra | How it works | Good to know |
 |---|---|---|
-| **Needed from you** | Bipin lists what he is waiting for, such as "Your logo". The client answers or uploads a photo or PDF, and Bipin marks it done. | Files stay private, like waiting photos |
+| **Needed from you** | Bipin lists what is missing, such as "Your logo". The client answers or uploads a photo or PDF, and Bipin marks it done. | Only that client and Bipin can open the files |
 | **WhatsApp login message** | Making a code shows a button that opens WhatsApp with the message written | It has to be at that moment, because a code cannot be read again later. Bipin still presses send. |
 | **Before and after, with undo** | Both are shown side by side before approving. Any older version can be published again with one tap. | Undo makes a new version, so nothing is lost. Items added to the site since then stay as they are. It covers words and photos; a layout change is undone in GitHub. |
 | **Kannada and Hindi** | A language choice for each person, kept between visits | Bipin or someone fluent should read the translations before launch. What clients type is not translated. |
@@ -114,6 +114,9 @@ All nine are wanted and now part of the plan.
 | **Free change limit** | A monthly number for each client. Approved changes count; declined ones do not, and Bipin can excuse any. Both see "3 of 5 used". | Past the limit, admin asks Bipin for a price. Once a change has a price, it cannot go out until the client agrees to it. |
 | **Visits and enquiries** | A tiny counter on the client's site, with no cookies. Enquiries are taps on WhatsApp, call, email or the form button. | It counts taps, not messages received. If this site is down, only the counts are missed. That site's privacy page needs a line about it. |
 | **I want something new** | The client describes it. Bipin replies with a price, and they agree or not. | It becomes a charge once priced |
+| **Quote first** | New work, or a change that needs one, gets a price. The client says yes or no in the dashboard. | The database refuses to approve a priced change before the yes, and refuses to turn an unanswered price into money owed |
+| **Site down alert** | Every live site is opened every 15 minutes. If it fails twice in a row, 20 seconds apart, Bipin gets one email, and another when it is back. | It also shows at the top of admin |
+| **Renewal reminders** | An email 30 days, 7 days and 1 day before a domain or hosting plan renews | "Renewed for a year" moves the date on |
 
 ## Clients editing their own website
 
@@ -136,7 +139,7 @@ One box: "Close on Sundays" or "Add a section for bridal work". What happens dep
 | Example | "Change Saturday to 10 to 4" | "Add a gallery under the prices" |
 | What the AI may do | Suggest new values for listed items. It writes no code. | Edit a copy of that one site on a separate branch |
 | What the client sees | The change in place, to keep or throw away | A private preview link, and they can ask for more |
-| Then | Waiting for Bipin, like any change | Bipin looks, fixes what he wants, sets a price, and merges it once the client agrees |
+| Then | Waiting for Bipin, like any change | Bipin looks, fixes it if needed, sets a price, and merges it once the client agrees |
 | Estimated AI cost | About 2 US cents a request | About $0.30 to $1.50 a request |
 
 These are estimates at Claude Opus 5.6 prices ($4 per million tokens in, $20 out), not measurements. Claude Sonnet 5.6 costs half as much and may need more fixing. The first tests on a made-up site will give real numbers. **Each client has a monthly limit, starting at $3.** The most a request could cost is set aside before it starts, and a request that could pass the limit is refused.
@@ -145,7 +148,7 @@ These are estimates at Claude Opus 5.6 prices ($4 per million tokens in, $20 out
 
 - The AI works in a throwaway machine that holds a copy of one client's site, with no keys, no other client's files, and almost no internet access.
 - It never touches GitHub. Our server checks its work first, and refuses changes to settings, packages, server code or automation. Then our server saves the branch.
-- Bipin approves one exact commit. If the branch moves after he looked, he has to look again.
+- Bipin approves one exact commit. If the branch moves after that look, it has to be looked at again.
 - GitHub cannot limit a key to one branch. So the live branch is protected by our server never writing AI work to it, plus GitHub's own branch protection where the plan includes it.
 - Previews must hold none of the client's real keys, because they run code nobody has reviewed yet.
 
@@ -158,54 +161,34 @@ These are estimates at Claude Opus 5.6 prices ($4 per million tokens in, $20 out
 
 ## Look
 
-The portfolio is warm paper, clouds, robots and an italic serif. The client area should feel like a different place: a plain, well-made counter book. The client's own site is the most colourful thing on the screen.
+Every section of the site gets its own view of the same floating island as the home page. Bipin is making the pictures. The client area and admin each have a place for theirs, and use the home page's island until then.
 
-- **Colour:** white page, near-black ink `#16201c`, hairlines `#d8dedb`, one bottle green `#0b5d46` for actions, and marigold `#e3a008` only for "waiting".
-- **Type:** Anek Latin, by the Indian foundry Ek Type. It has matching Kannada and Devanagari families.
+- **Changing a picture:** put a wide 16:9 picture in `public/images/places/`, then set its name and the part to keep in view in `portal/ui/pictures.ts`.
+- **Colour:** taken from the island. Slate blue from the workshop roofs for clients, brick from the clock tower for admin. Amber only for "waiting".
+- **Type:** Anek Latin, by the Indian foundry Ek Type, with its matching Kannada and Devanagari families.
 - **Layout:** phone first, one column, big touch targets. Rows with lines between them, not a grid of cards or a wall of numbers.
-- **Motion:** 160 to 220 ms fades and slides, and an edited row settles into its new state. No blur anywhere. Visitors who ask for reduced motion get none.
+- **Motion:** 160 to 220 ms fades and slides. No blur anywhere. Visitors who ask for reduced motion get none.
 - **Wording:** plain and specific: "Send to Bipin", "Waiting for Bipin", "On your site".
-
-```
-/client, on a phone                     /client/admin, on a laptop
-┌──────────────────────────────┐        ┌────────────────┬───────────────────────────────────┐
-│ Marigold Tailors    Sign out │        │ To approve   2 │ Marigold Tailors                  │
-│ ┌──────────────────────────┐ │        │                │ Opening hours                     │
-│ │   picture of their site  │ │        │ Clients        │   now   10 to 6                   │
-│ └──────────────────────────┘ │        │  Marigold      │   new   10 to 8                   │
-│ marigold.example   Open site │        │  Blue Kite     │   [Approve]   [Decline, with note]│
-│                              │        │                │ ───────────────────────────────── │
-│ Plan ─ Design ─ BUILD ─ Live │        │ + Add client   │ Main photo                        │
-│ "Home page is ready to see"  │        │                │   [now]  →  [new]                 │
-│ ──────────────────────────── │        │                │   [Approve]   [Decline, with note]│
-│ Opening hours                │        │                │                                   │
-│ 10 to 8    Waiting for Bipin │        │                │ Progress · Content · Logins · Site│
-│ ──────────────────────────── │        └────────────────┴───────────────────────────────────┘
-│ Main photo             Change│
-│ ──────────────────────────── │
-│ Prices                   Edit│
-└──────────────────────────────┘
-```
 
 ## How it fits this repository
 
-- `/client` and `/client/admin` are two separate small apps with their own HTML and styles. The portfolio's bundle does not grow, and its styles cannot leak either way.
-- One server function under `/api` handles everything. `vercel.json` gets three rules above the existing catch-all.
+- `/client` and `/client/admin` are two separate small apps with their own HTML and styles. The portfolio's stylesheet is byte for byte the same as before, and its code only gains a split: React now sits in a file both can share.
+- One server function under `/api` handles everything. `vercel.json` gets two rules above the existing catch-all.
 - Both areas are marked `noindex` and stay out of the sitemap. The portfolio does not link to them.
-- Photos are shrunk in the browser before upload. The server re-encodes them on approval, which also removes the location data phones add.
+- Photos are redrawn smaller in the browser before upload, which also removes the location data phones add. The server checks that each file really is a photo.
 - PRs #19 and #20 are still open. This work starts from `main` and only overlaps #19 in `vercel.json` (its catch-all rule changes) and possibly `package.json`, so they can merge in any order with a small fix there. `index.html` is not touched.
 
 ## Hosting
 
-- **Supabase:** one **new** project in Mumbai, used for nothing else. The free plan allows two running projects. An earlier attempt to create one was refused for being at that limit, but on 1 January 2027 the account showed only one running, so a place looks open. The limit also counts projects in any other organisation Bipin owns, which may not show here, so only trying will settle it. If it is refused, nothing is paused: Bipin chooses between pausing a project himself, a paid plan, or another Postgres host.
-- **Until then:** the build runs on a local Postgres with a local folder for photos. Nothing in the data model needs Supabase, so the host can be chosen late. The hosted preview can show the pages, but signing in there needs a hosted database.
-- **Staying awake:** a small daily job tidies expired sessions, which also creates some activity. Supabase does not promise that prevents a pause. If it does pause, clients cannot sign in until it is resumed, but their sites are not affected.
-- **Testing:** made-up clients only, with numbers that cannot exist. They are deleted before launch. After launch, previews use a separate copy of the tables with their own database roles, never the real ones.
-- **Backups:** the free plan has none to rely on, so the daily job will also save an encrypted export.
+- **Supabase:** one **new** project in Mumbai, used for nothing else. The free plan allows two running projects. An earlier attempt to create one was refused for being at that limit, but on 1 January 2027 the account showed only one running, so a place looks open. The limit also counts projects in any other organisation Bipin owns, which may not show here, so only trying will settle it. If it is refused, nothing is paused: Bipin chooses between pausing a project, a paid plan, or another Postgres host.
+- **Until then:** preview links run a **demo**: the same code, database rules and screens on a Postgres that lives in the server's memory, with two made-up clients. Its sign-in details are shown on the sign-in page. It forgets everything when the server goes to sleep. It can never run on the live site, where the client area says it is not open yet until a real database is connected.
+- **Regular jobs:** one address does everything that runs on a clock: looking at sites, reminders, emails that did not go out, tidying up. Vercel Schedules can call it every 15 minutes on the free plan. The schedule is added at step 8. It also keeps the database active, though Supabase does not promise that prevents a pause. If it does pause, clients cannot sign in until it is resumed, but their sites are not affected.
+- **Testing:** made-up clients only, with numbers that cannot exist. Previews only ever use the demo, never real data.
+- **Backups:** the free plan has none to rely on, so an encrypted export has to be added at step 8. **Not built yet.**
 
 ## Order of work
 
-Steps 1 to 7 can be shown as screenshots and recordings until the hosted database exists, which can happen at any point. Nothing merges to `main` without Bipin's yes.
+**Steps 1 to 7 are done.** Nothing merges to `main` without Bipin's yes.
 
 1. Local database and the server function, so building can start before the hosting choice
 2. Sign-in for clients and for admin, with the limits tested
@@ -214,12 +197,28 @@ Steps 1 to 7 can be shown as screenshots and recordings until the hosted databas
 5. Approving and publishing with before, after and undo, proven end to end on a made-up demo site
 6. Needed from you, something new, payments and renewals, free changes, email alerts, visits
 7. Click to edit
-8. Hosted database created, the same checks run there, and the preview link working in full
+8. Hosted database created, the same checks run there, the 15-minute schedule and the backup added
 9. Full check on phones, keyboard and slow connections, and an attempt to break in as another client
 10. Bipin's yes, test data deleted, launch, then the first real site connected
 11. Editing by prompt, words first and then layout, with its own preview and its own yes
 
 Prompt editing comes after launch on purpose. It is the riskiest part and the only one with a running cost, and everything else is useful without it.
+
+## Checking it
+
+- `npm run test:portal` runs the whole server on the in-memory database: sign-in limits, one client trying to reach another's data, approving, prices, reminders.
+- With `CLIENT_DB_URL`, `ADMIN_DB_URL` and `OWNER_DB_URL` pointing at a **throwaway** database, it also tests publishing and emails against stand-ins for GitHub and Resend.
+- `portal/db/schema.test.sql` tests the database rules alone.
+- `npm run dev` opens the demo at `/client` and `/client/admin`.
+
+## Server settings
+
+| Name | What |
+|---|---|
+| `CLIENT_DB_URL`, `ADMIN_DB_URL`, `PORTAL_SECRET` | From `portal/setup.mjs` |
+| `PUBLISH_GITHUB_TOKEN`, `PUBLISH_NAME`, `PUBLISH_EMAIL` | Sending changes to client sites |
+| `RESEND_API_KEY`, `ALERT_EMAIL` | Alert emails |
+| `PORTAL_URL`, `CRON_SECRET` | The address used in emails, and the key for the regular jobs |
 
 ## What is needed from Bipin, and when
 
@@ -235,8 +234,7 @@ Everything before its step is built and tested without it. Keys go into the host
 
 ## Bipin decides
 
-1. **This plan**, mainly publishing through GitHub, and prompt editing coming after launch.
-2. **The new Supabase project.** If a place is open, it uses the last one, so another paused project could not be resumed while both are running.
-3. **Vercel's plan, before launch.** The free plan is for personal, non-commercial use, and Vercel can pause sites that break that. A client area for paid work counts as commercial, as do client sites hosted on the same account. Pro is $20 a month. The preview can be built and reviewed before deciding.
-4. **One sentence on the portfolio's Privacy page.** It says the site uses no cookies, which stops being true once `/client` sets a sign-in cookie. It is the only portfolio change proposed, and it waits for a yes.
-5. **Before step 11 only:** which Claude model, and each client's monthly limit.
+1. **The new Supabase project.** If a place is open, it uses the last one, so another paused project could not be resumed while both are running.
+2. **Vercel's plan, before launch.** The free plan is for personal, non-commercial use, and Vercel can pause sites that break that. A client area for paid work counts as commercial, as do client sites hosted on the same account. Pro is $20 a month. The preview can be built and reviewed before deciding.
+3. **One sentence on the portfolio's Privacy page.** It says the site uses no cookies, which stops being true once `/client` sets a sign-in cookie. It is the only portfolio change proposed, and it waits for a yes.
+4. **Before step 11 only:** which Claude model, and each client's monthly limit.

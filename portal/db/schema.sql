@@ -1,5 +1,4 @@
--- Client area: data model (draft for approval, not applied to any hosted project).
--- Checked on a local Postgres with data-model.test.sql. The reasons are in plan.md.
+-- Client area: the database. The reasons are in docs/client-area/plan.md, and the checks in schema.test.sql.
 --
 -- Two database roles, and neither is the owner:
 --   portal_client  used for everything a client does. Row level security limits it to one client.
@@ -53,7 +52,7 @@ create table portal.login_tries (
   locked_until timestamptz
 );
 
--- Bipin signs in with a password he sets and a code from an authenticator app.
+-- Bipin signs in with a password and a code from an authenticator app.
 create table portal.admins (
   id            uuid primary key default gen_random_uuid(),
   name          text not null,
@@ -85,6 +84,10 @@ create table portal.sites (
   branch        text not null default 'main',
   content_path  text not null default 'src/content/site.json',
   photos_path   text not null default 'public/client-photos',
+  -- site down alert (Bipin only)
+  checked_at    timestamptz,
+  down_since    timestamptz,
+  down_reason   text,
   created_at    timestamptz not null default now(),
   check (delivery <> 'github' or repo is not null),
   unique (id, client_id)
@@ -109,13 +112,13 @@ create table portal.photos (
   id         uuid primary key default gen_random_uuid(),
   site_id    uuid not null,
   client_id  uuid not null,
-  path       text not null unique,                -- place in the private storage bucket
   mime       text not null check (mime in ('image/jpeg', 'image/png', 'image/webp')),
-  bytes      int  not null check (bytes between 1 and 10485760),
+  bytes      int  not null check (bytes between 1 and 4194304),
   width      int  not null check (width > 0),
   height     int  not null check (height > 0),
+  data       bytea not null,                      -- kept here, so the same row rules protect the picture itself
   created_at timestamptz not null default now(),
-  check (path like client_id || '/' || site_id || '/%'),
+  check (length(data) = bytes),
   foreign key (site_id, client_id) references portal.sites (id, client_id) on delete cascade
 );
 
@@ -160,6 +163,7 @@ create table portal.site_versions (
   commit_sha text,
   error      text,                                -- Bipin only
   tries      int not null default 0,
+  touched_at timestamptz not null default now(),  -- last move from one status to the next
   created_at timestamptz not null default now(),
   live_at    timestamptz,
   restored_from int,                              -- set when this version is an undo
@@ -249,10 +253,11 @@ create table portal.need_files (
   site_id    uuid not null,
   client_id  uuid not null,
   name       text not null check (length(name) between 1 and 200),
-  path       text not null unique check (path like client_id || '/' || site_id || '/%'),
   mime       text not null check (mime in ('image/jpeg', 'image/png', 'image/webp', 'application/pdf')),
-  bytes      int  not null check (bytes between 1 and 10485760),
+  bytes      int  not null check (bytes between 1 and 4194304),
+  data       bytea not null,
   created_at timestamptz not null default now(),
+  check (length(data) = bytes),
   foreign key (need_id, site_id, client_id) references portal.needs (id, site_id, client_id) on delete cascade
 );
 
@@ -275,7 +280,8 @@ create table portal.charges (
   id              uuid primary key default gen_random_uuid(),
   client_id       uuid not null references portal.clients on delete cascade,
   site_id         uuid,
-  label           text not null,
+  label           text not null check (length(label) between 1 and 200),
+  detail          text not null default '',      -- what the price covers, read before agreeing
   amount_paise    bigint not null check (amount_paise > 0),
   status          text not null default 'quoted' check (status in ('quoted', 'agreed', 'due', 'paid', 'cancelled')),
   due_on          date,
@@ -288,7 +294,7 @@ create table portal.charges (
   check ((status = 'paid') = (paid_on is not null)),
   check (num_nonnulls(change_id, edit_id, work_request_id) <= 1),
   foreign key (site_id, client_id) references portal.sites (id, client_id),
-  foreign key (change_id, client_id) references portal.changes (id, client_id),
+  foreign key (change_id, client_id) references portal.changes (id, client_id) on delete set null (change_id),
   foreign key (edit_id, client_id) references portal.site_edits (id, client_id),
   foreign key (work_request_id, client_id) references portal.work_requests (id, client_id)
 );
@@ -302,6 +308,7 @@ create table portal.renewals (
   label        text not null,
   renews_on    date not null,
   amount_paise bigint check (amount_paise > 0),
+  reminded_at  int,                                -- days before the date at the last reminder: 30, 7 or 1
   foreign key (site_id, client_id) references portal.sites (id, client_id) on delete cascade
 );
 
@@ -327,7 +334,7 @@ create table portal.hits_seen (
 create table portal.alerts (
   id         bigint generated always as identity primary key,
   client_id  uuid not null references portal.clients on delete cascade,
-  kind       text not null check (kind in ('change', 'edit', 'answer', 'new_work', 'agreed')),
+  kind       text not null check (kind in ('change', 'edit', 'answer', 'new_work', 'agreed', 'refused', 'site_down', 'site_up', 'renewal')),
   created_at timestamptz not null default now(),
   sent_at    timestamptz,
   tries      int not null default 0
@@ -372,8 +379,8 @@ begin
     if (new.id, new.site_id, new.client_id, new.field_id) is distinct from (old.id, old.site_id, old.client_id, old.field_id) then
       raise exception 'a change cannot be moved';
     end if;
-    if not (
-      (old.status = 'draft'   and new.status in ('draft', 'waiting', 'withdrawn')) or
+    if new.status <> old.status and not (
+      (old.status = 'draft'   and new.status in ('waiting', 'withdrawn')) or
       (old.status = 'waiting' and new.status in ('approved', 'declined', 'withdrawn', 'replaced'))
     ) then
       raise exception 'a % change cannot become %', old.status, new.status;
@@ -556,6 +563,50 @@ begin
   return found;
 end $$;
 
+create function portal.refuse_charge(p_charge uuid) returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  update portal.charges set status = 'cancelled'
+   where id = p_charge and client_id = portal.me() and status = 'quoted';
+  return found;
+end $$;
+
+-- A quote for new work carries its answer back to the request.
+create function portal.answer_request() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  update portal.work_requests set status = case new.status when 'agreed' then 'agreed' else 'declined' end
+   where id = new.work_request_id and status = 'quoted';
+  return new;
+end $$;
+create trigger answer_request after update on portal.charges for each row
+  when (old.status = 'quoted' and new.status in ('agreed', 'cancelled') and new.work_request_id is not null)
+  execute function portal.answer_request();
+
+-- A price that has been agreed cannot be quietly changed.
+create function portal.guard_charge() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if new.amount_paise <> old.amount_paise then
+    raise exception 'an agreed price cannot be changed';
+  end if;
+  return new;
+end $$;
+create trigger guard before update on portal.charges for each row
+  when (old.status <> 'quoted') execute function portal.guard_charge();
+
+create function portal.my_login() returns table (person_name text, language text)
+language sql stable security definer set search_path = '' as $$
+  select l.person_name, l.language from portal.sessions s join portal.client_logins l on l.id = s.login_id
+   where s.token_hash = nullif(current_setting('portal.session', true), '') and s.client_id = portal.me();
+$$;
+
+create function portal.set_language(p_language text) returns void
+language sql security definer set search_path = '' as $$
+  update portal.client_logins l set language = p_language from portal.sessions s
+   where s.login_id = l.id and s.token_hash = nullif(current_setting('portal.session', true), '') and s.client_id = portal.me();
+$$;
+
 create function portal.send_edit(p_edit uuid) returns boolean
 language plpgsql security definer set search_path = '' as $$
 begin
@@ -577,12 +628,14 @@ create trigger guard before update on portal.site_edits for each row
   when (old.status <> 'approved' and new.status = 'approved') execute function portal.guard_edit();
 
 -- Free changes used this month, in India time. Declined and withdrawn changes never count.
-create function portal.free_changes_used() returns int
+create function portal.free_used(p_client uuid) returns int
 language sql stable security definer set search_path = '' as $$
   select count(*)::int from portal.changes
-   where client_id = portal.me() and status = 'approved' and is_free_eligible
+   where client_id = p_client and status = 'approved' and is_free_eligible
      and decided_at >= date_trunc('month', now(), 'Asia/Kolkata');
 $$;
+create function portal.free_changes_used() returns int
+language sql stable security definer set search_path = '' as $$ select portal.free_used(portal.me()) $$;
 
 -- Call before each prompt. Reserves the most it could cost, one at a time per client, or refuses.
 create function portal.start_ai_turn(p_site uuid, p_edit uuid, p_prompt text, p_reserve_cents numeric) returns uuid
@@ -621,7 +674,7 @@ begin
     visits = t.visits + excluded.visits, enquiries = t.enquiries + excluded.enquiries;
 end $$;
 
--- Queues an email to Bipin when a client does something he should see.
+-- Queues an email to Bipin when a client does something worth knowing.
 create function portal.queue_alert() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
@@ -637,6 +690,10 @@ create trigger alert after update on portal.needs for each row
 create trigger alert after insert on portal.work_requests for each row execute function portal.queue_alert('new_work');
 create trigger alert after update on portal.charges for each row
   when (old.status = 'quoted' and new.status = 'agreed') execute function portal.queue_alert('agreed');
+-- Only when the client refused. Bipin withdrawing his own price is not news to him.
+create trigger alert_refused after update on portal.charges for each row
+  when (old.status = 'quoted' and new.status = 'cancelled' and current_setting('portal.session', true) <> '')
+  execute function portal.queue_alert('refused');
 
 do $$
 declare t text;
@@ -680,10 +737,10 @@ grant select (id, site_id, client_id, title, status, preview_url, reply, created
 grant select (id, site_id, client_id, edit_id, prompt, reply, status, created_at) on portal.ai_turns to portal_client;
 grant select on portal.needs, portal.need_files, portal.work_requests, portal.charges, portal.renewals, portal.site_stats to portal_client;
 grant update (answer, status) on portal.needs to portal_client;
-grant insert (need_id, site_id, client_id, name, path, mime, bytes) on portal.need_files to portal_client;
+grant insert (need_id, site_id, client_id, name, mime, bytes, data) on portal.need_files to portal_client;
 grant insert (site_id, client_id, body) on portal.work_requests to portal_client;
 grant select on portal.site_stages, portal.site_updates, portal.site_fields, portal.photos, portal.changes to portal_client;
-grant insert (site_id, client_id, path, mime, bytes, width, height) on portal.photos to portal_client;
+grant insert (site_id, client_id, mime, bytes, width, height, data) on portal.photos to portal_client;
 grant insert (site_id, client_id, field_id, new_value) on portal.changes to portal_client;
 -- old_value and sent_at are set by the trigger, which does not need a grant.
 grant update (new_value, status) on portal.changes to portal_client;
@@ -693,7 +750,8 @@ revoke execute on all functions in schema portal from public;
 grant execute on function portal.me(), portal.send_drafts(uuid) to portal_client;
 grant execute on function portal.allow_try(text, int, interval, interval), portal.clear_tries(text),
   portal.find_login(text), portal.open_session(uuid, text), portal.close_session(text) to portal_client;
-grant execute on function portal.agree_charge(uuid), portal.send_edit(uuid), portal.free_changes_used(),
+grant execute on function portal.agree_charge(uuid), portal.refuse_charge(uuid), portal.my_login(), portal.set_language(text),
+  portal.send_edit(uuid), portal.free_changes_used(),
   portal.start_ai_turn(uuid, uuid, text, numeric), portal.count_hit(uuid, text, text) to portal_client;
 grant execute on function portal.approve_changes(uuid, uuid[]), portal.restore_version(uuid, int),
-  portal.new_version(portal.sites, int) to portal_admin;
+  portal.new_version(portal.sites, int), portal.free_used(uuid), portal.allow_try(text, int, interval, interval), portal.clear_tries(text) to portal_admin;

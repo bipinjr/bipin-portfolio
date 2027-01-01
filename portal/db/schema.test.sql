@@ -1,5 +1,5 @@
--- Checks for data-model.sql. Run on a throwaway local database only:
---   createdb portal_test && psql -v ON_ERROR_STOP=1 -d portal_test -f data-model.sql -f data-model.test.sql
+-- Checks for schema.sql. Run on a throwaway local database only:
+--   createdb portal_test && psql -v ON_ERROR_STOP=1 -d portal_test -f schema.sql -f schema.test.sql
 -- Both clients are made up, and their numbers cannot exist (Indian mobiles start with 6 to 9).
 \set QUIET on
 \pset format unaligned
@@ -32,9 +32,9 @@ insert into portal.site_fields (id, site_id, client_id, key, label, kind, value)
   ('a0000000-0000-0000-0000-000000000004', 'a0000000-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000001', 'hours', 'Opening hours', 'text', '"10 to 6"'),
   ('a0000000-0000-0000-0000-000000000005', 'a0000000-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000001', 'cover', 'Main photo', 'photo', 'null'),
   ('b0000000-0000-0000-0000-000000000004', 'b0000000-0000-0000-0000-000000000003', 'b0000000-0000-0000-0000-000000000001', 'hours', 'Class times', 'text', '"4 to 8"');
-insert into portal.photos (id, site_id, client_id, path, mime, bytes, width, height) values
-  ('a0000000-0000-0000-0000-000000000006', 'a0000000-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000001/a0000000-0000-0000-0000-000000000003/1.webp', 'image/webp', 10, 1, 1),
-  ('b0000000-0000-0000-0000-000000000006', 'b0000000-0000-0000-0000-000000000003', 'b0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001/b0000000-0000-0000-0000-000000000003/1.webp', 'image/webp', 10, 1, 1);
+insert into portal.photos (id, site_id, client_id, mime, bytes, width, height, data) values
+  ('a0000000-0000-0000-0000-000000000006', 'a0000000-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000001', 'image/webp', 1, 1, 1, '\x00'),
+  ('b0000000-0000-0000-0000-000000000006', 'b0000000-0000-0000-0000-000000000003', 'b0000000-0000-0000-0000-000000000001', 'image/webp', 1, 1, 1, '\x00');
 insert into portal.site_stages (site_id, client_id, position, title) values
   ('a0000000-0000-0000-0000-000000000003', 'a0000000-0000-0000-0000-000000000001', 1, 'Design'),
   ('b0000000-0000-0000-0000-000000000003', 'b0000000-0000-0000-0000-000000000001', 1, 'Design');
@@ -80,7 +80,7 @@ select pg_temp.refused($$update portal.site_fields set value = '"x"'$$,    'a cl
 select pg_temp.refused($$select portal.approve_changes('a0000000-0000-0000-0000-000000000003', '{}')$$, 'a client cannot approve');
 select pg_temp.refused($$insert into portal.changes (site_id, client_id, field_id, new_value) values ('b0000000-0000-0000-0000-000000000003','b0000000-0000-0000-0000-000000000001','b0000000-0000-0000-0000-000000000004','"x"')$$, 'A cannot add a change for B');
 select pg_temp.refused($$insert into portal.changes (site_id, client_id, field_id, new_value) values ('a0000000-0000-0000-0000-000000000003','a0000000-0000-0000-0000-000000000001','b0000000-0000-0000-0000-000000000004','"x"')$$, 'A cannot aim a change at B''s field');
-select pg_temp.refused($$insert into portal.photos (site_id, client_id, path, mime, bytes, width, height) values ('a0000000-0000-0000-0000-000000000003','a0000000-0000-0000-0000-000000000001','b0000000-0000-0000-0000-000000000001/b0000000-0000-0000-0000-000000000003/2.webp','image/webp',1,1,1)$$, 'A cannot register a file in B''s folder');
+select pg_temp.refused($$insert into portal.photos (site_id, client_id, mime, bytes, width, height, data) values ('b0000000-0000-0000-0000-000000000003','b0000000-0000-0000-0000-000000000001','image/webp',1,1,1,'\x00')$$, 'A cannot put a photo on B''s site');
 select pg_temp.refused($$insert into portal.changes (site_id, client_id, field_id, new_value) values ('a0000000-0000-0000-0000-000000000003','a0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000005','{"photo":"b0000000-0000-0000-0000-000000000006"}')$$, 'A cannot use B''s photo');
 
 -- A change from start to finish
@@ -128,7 +128,7 @@ select pg_temp.refused('delete from portal.admins', 'the server cannot remove th
 insert into portal.needs (id, site_id, client_id, title) values
   ('a0000000-0000-0000-0000-000000000007','a0000000-0000-0000-0000-000000000003','a0000000-0000-0000-0000-000000000001','Your logo'),
   ('b0000000-0000-0000-0000-000000000007','b0000000-0000-0000-0000-000000000003','b0000000-0000-0000-0000-000000000001','Your logo');
-insert into portal.need_files (need_id, site_id, client_id, name, path, mime, bytes) values ('b0000000-0000-0000-0000-000000000007','b0000000-0000-0000-0000-000000000003','b0000000-0000-0000-0000-000000000001','b.pdf','b0000000-0000-0000-0000-000000000001/b0000000-0000-0000-0000-000000000003/b.pdf','application/pdf',1);
+insert into portal.need_files (need_id, site_id, client_id, name, mime, bytes, data) values ('b0000000-0000-0000-0000-000000000007','b0000000-0000-0000-0000-000000000003','b0000000-0000-0000-0000-000000000001','b.pdf','application/pdf',1,'\x00');
 insert into portal.work_requests (site_id, client_id, body) values ('b0000000-0000-0000-0000-000000000003','b0000000-0000-0000-0000-000000000001','A gallery');
 insert into portal.renewals (site_id, client_id, kind, label, renews_on) values ('b0000000-0000-0000-0000-000000000003','b0000000-0000-0000-0000-000000000001','domain','example.com','2027-06-01');
 insert into portal.site_edits (id, site_id, client_id, status) values
@@ -160,7 +160,7 @@ select pg_temp.ok(portal.send_edit('a0000000-0000-0000-0000-000000000008'), 'A c
 select pg_temp.refused($$update portal.site_edits set status = 'approved'$$, 'a client cannot approve an edit');
 update portal.needs set answer = 'Here it is', status = 'answered';
 select pg_temp.refused($$update portal.needs set status = 'done'$$, 'only Bipin closes a request');
-select pg_temp.refused($$insert into portal.need_files (need_id, site_id, client_id, name, path, mime, bytes) values ('b0000000-0000-0000-0000-000000000007','a0000000-0000-0000-0000-000000000003','a0000000-0000-0000-0000-000000000001','x','a0000000-0000-0000-0000-000000000001/a0000000-0000-0000-0000-000000000003/x.pdf','application/pdf',1)$$, 'A cannot attach a file to B''s list');
+select pg_temp.refused($$insert into portal.need_files (need_id, site_id, client_id, name, mime, bytes, data) values ('b0000000-0000-0000-0000-000000000007','a0000000-0000-0000-0000-000000000003','a0000000-0000-0000-0000-000000000001','x','application/pdf',1,'\x00')$$, 'A cannot attach a file to B''s list');
 insert into portal.work_requests (site_id, client_id, body) values ('a0000000-0000-0000-0000-000000000003','a0000000-0000-0000-0000-000000000001','A booking page');
 select pg_temp.ok(portal.free_changes_used() = 2, 'two approved changes used two free ones; the replaced one did not');
 
@@ -183,6 +183,20 @@ select pg_temp.ok(portal.approve_changes('a0000000-0000-0000-0000-000000000003',
 
 insert into portal.charges (client_id, label, amount_paise, edit_id) values ('a0000000-0000-0000-0000-000000000001', 'Gallery', 150000, 'a0000000-0000-0000-0000-000000000008');
 select pg_temp.refused($$update portal.site_edits set status = 'approved' where id = 'a0000000-0000-0000-0000-000000000008'$$, 'a priced layout edit cannot go out before the client agrees');
+
+-- Quote first
+set role portal_admin;
+insert into portal.charges (id, client_id, label, amount_paise, work_request_id) select 'a0000000-0000-0000-0000-00000000000b', client_id, 'Booking page', 800000, id from portal.work_requests where body = 'A booking page';
+update portal.work_requests set status = 'quoted' where body = 'A booking page';
+set role portal_client;
+select portal.agree_charge('a0000000-0000-0000-0000-00000000000b') \g /dev/null
+select pg_temp.ok((select status = 'agreed' from portal.work_requests where body = 'A booking page'), 'agreeing a quote marks the new work as agreed');
+select pg_temp.ok(not portal.refuse_charge('b0000000-0000-0000-0000-000000000009'), 'A cannot refuse B''s price');
+select portal.set_language('kn') \g /dev/null
+select pg_temp.ok((select language = 'kn' from portal.my_login()), 'a person can change their own language');
+set role portal_admin;
+select pg_temp.ok((select count(*) = 1 from portal.client_logins where language = 'kn'), 'and nobody else''s');
+select pg_temp.refused($$update portal.charges set amount_paise = 1 where id = 'a0000000-0000-0000-0000-00000000000b'$$, 'an agreed price cannot be changed');
 
 -- Wrong tries
 set role portal_client;
