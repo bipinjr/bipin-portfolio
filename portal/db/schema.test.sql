@@ -1,4 +1,5 @@
--- Checks for schema.sql. Run on a throwaway local database only:
+-- Checks for schema.sql. Run on a throwaway local database, or on a hosted one inside a transaction that is rolled back
+-- (the only lines that need psql start with a backslash):
 --   createdb portal_test && psql -v ON_ERROR_STOP=1 -d portal_test -f schema.sql -f schema.test.sql
 -- Both clients are made up, and their numbers cannot exist (Indian mobiles start with 6 to 9).
 \set QUIET on
@@ -52,12 +53,12 @@ select pg_temp.refused($$insert into portal.site_updates (site_id, client_id, bo
 set role portal_client;
 
 select pg_temp.ok((select count(*) = 0 from portal.sites) and (select count(*) = 0 from portal.changes), 'not signed in: nothing is visible');
-select set_config('portal.session', 'made-up', false) \g /dev/null
+select set_config('portal.session', 'made-up', false);
 select pg_temp.ok((select count(*) = 0 from portal.sites), 'made-up cookie: nothing is visible');
 
-select portal.open_session((select login_id from portal.find_login('+910000000001')), 'hash-a') \g /dev/null
-select portal.open_session((select login_id from portal.find_login('+910000000002')), 'hash-b') \g /dev/null
-select set_config('portal.session', 'hash-a', false) \g /dev/null
+select portal.open_session((select login_id from portal.find_login('+910000000001')), 'hash-a');
+select portal.open_session((select login_id from portal.find_login('+910000000002')), 'hash-b');
+select set_config('portal.session', 'hash-a', false);
 
 -- No filter in any of these on purpose: this is the server code forgetting to ask for one client.
 select pg_temp.ok((select array_agg(name) = '{Marigold Tailors}' from portal.clients), 'A sees only its own client record');
@@ -94,25 +95,25 @@ select pg_temp.refused($$update portal.changes set status = 'approved' where sta
 select pg_temp.refused($$update portal.changes set status = 'draft' where status = 'waiting'$$,        'a sent change cannot go back to draft');
 select pg_temp.ok((select value = '"10 to 6"' from portal.site_fields where key = 'hours'), 'nothing changes before approval');
 
-select id as old_hours from portal.changes where field_id = 'a0000000-0000-0000-0000-000000000004' \gset
+select set_config('t.old_hours', (select id from portal.changes where field_id = 'a0000000-0000-0000-0000-000000000004')::text, false);
 insert into portal.changes (site_id, client_id, field_id, new_value) values
   ('a0000000-0000-0000-0000-000000000003','a0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000004','"10 to 8"');
 select pg_temp.ok(portal.send_drafts('a0000000-0000-0000-0000-000000000003') = 1, 'A sends a second thought on the same field');
 
 set role portal_admin;
 select pg_temp.ok((select count(*) = 2 from portal.clients), 'Bipin sees every client');
-select pg_temp.refused(format('select portal.approve_changes(%L, array[%L]::uuid[])', 'a0000000-0000-0000-0000-000000000003', :'old_hours'), 'approving a replaced change is refused');
+select pg_temp.refused(format('select portal.approve_changes(%L, array[%L]::uuid[])', 'a0000000-0000-0000-0000-000000000003', current_setting('t.old_hours')), 'approving a replaced change is refused');
 select pg_temp.refused(format('select portal.approve_changes(%L, array(select id from portal.changes where status = ''waiting''))', 'b0000000-0000-0000-0000-000000000003'), 'changes cannot be approved onto another site');
-select portal.approve_changes('a0000000-0000-0000-0000-000000000003', array(select id from portal.changes where status = 'waiting' and field_id = 'a0000000-0000-0000-0000-000000000004')) as v1 \gset
-select pg_temp.ok((select number = 1 and status = 'queued' and content ->> 'hours' = '10 to 8' and content -> 'cover' = 'null' from portal.site_versions where id = :'v1'), 'approving one change makes version 1, without the one still waiting');
-select portal.approve_changes('a0000000-0000-0000-0000-000000000003', array(select id from portal.changes where status = 'waiting')) as v2 \gset
-select pg_temp.ok((select number = 2 and content ->> 'hours' = '10 to 8' and content #>> '{cover,photo}' like 'a0%' from portal.site_versions where id = :'v2'), 'version 2 holds both changes');
-select pg_temp.ok((select status = 'superseded' from portal.site_versions where id = :'v1'), 'version 1 is not sent after version 2');
+select set_config('t.v1', (select portal.approve_changes('a0000000-0000-0000-0000-000000000003', array(select id from portal.changes where status = 'waiting' and field_id = 'a0000000-0000-0000-0000-000000000004')))::text, false);
+select pg_temp.ok((select number = 1 and status = 'queued' and content ->> 'hours' = '10 to 8' and content -> 'cover' = 'null' from portal.site_versions where id = current_setting('t.v1')::uuid), 'approving one change makes version 1, without the one still waiting');
+select set_config('t.v2', (select portal.approve_changes('a0000000-0000-0000-0000-000000000003', array(select id from portal.changes where status = 'waiting')))::text, false);
+select pg_temp.ok((select number = 2 and content ->> 'hours' = '10 to 8' and content #>> '{cover,photo}' like 'a0%' from portal.site_versions where id = current_setting('t.v2')::uuid), 'version 2 holds both changes');
+select pg_temp.ok((select status = 'superseded' from portal.site_versions where id = current_setting('t.v1')::uuid), 'version 1 is not sent after version 2');
 select pg_temp.ok((select value = '"4 to 8"' from portal.site_fields where id = 'b0000000-0000-0000-0000-000000000004'), 'B''s content is untouched');
 
 -- Undo
-select portal.restore_version('a0000000-0000-0000-0000-000000000003', 1) as v3 \gset
-select pg_temp.ok((select number = 3 and restored_from = 1 and content -> 'cover' = 'null' and content ->> 'hours' = '10 to 8' from portal.site_versions where id = :'v3'), 'undo publishes version 1 again as version 3');
+select set_config('t.v3', (select portal.restore_version('a0000000-0000-0000-0000-000000000003', 1))::text, false);
+select pg_temp.ok((select number = 3 and restored_from = 1 and content -> 'cover' = 'null' and content ->> 'hours' = '10 to 8' from portal.site_versions where id = current_setting('t.v3')::uuid), 'undo publishes version 1 again as version 3');
 select pg_temp.refused($$select portal.restore_version('b0000000-0000-0000-0000-000000000003', 3)$$, 'a version cannot be restored onto another site');
 
 -- One admin
@@ -142,8 +143,8 @@ select pg_temp.refused($$insert into portal.charges (client_id, label, amount_pa
 select pg_temp.refused($$update portal.charges set status = 'paid'$$, 'paid needs a payment date');
 
 set role portal_client;
-select portal.count_hit('b0000000-0000-0000-0000-000000000003', 'visit', 'v1') \g /dev/null
-select portal.count_hit('a0000000-0000-0000-0000-000000000003', k, v) from (values ('visit','v1'),('visit','v1'),('visit','v2'),('enquiry','v1')) t(k, v) \g /dev/null
+select portal.count_hit('b0000000-0000-0000-0000-000000000003', 'visit', 'v1');
+select portal.count_hit('a0000000-0000-0000-0000-000000000003', k, v) from (values ('visit','v1'),('visit','v1'),('visit','v2'),('enquiry','v1')) t(k, v);
 select pg_temp.ok((select count(*) = 1 and sum(visits) = 2 and sum(enquiries) = 1 from portal.site_stats), 'visits: one person counts once a day, and A sees only its own');
 select pg_temp.ok((select count(*) = 1 from portal.needs) and (select count(*) = 0 from portal.need_files), 'A sees only its own "needed from you" list and files');
 select pg_temp.ok((select count(*) = 0 from portal.work_requests) and (select count(*) = 0 from portal.renewals), 'A cannot see B''s requests or renewals');
@@ -164,20 +165,20 @@ select pg_temp.refused($$insert into portal.need_files (need_id, site_id, client
 insert into portal.work_requests (site_id, client_id, body) values ('a0000000-0000-0000-0000-000000000003','a0000000-0000-0000-0000-000000000001','A booking page');
 select pg_temp.ok(portal.free_changes_used() = 2, 'two approved changes used two free ones; the replaced one did not');
 
-select portal.start_ai_turn('a0000000-0000-0000-0000-000000000003', null, 'Close on Sundays', 290) \g /dev/null
+select portal.start_ai_turn('a0000000-0000-0000-0000-000000000003', null, 'Close on Sundays', 290);
 select pg_temp.refused($$select portal.start_ai_turn('a0000000-0000-0000-0000-000000000003', null, 'More', 20)$$, 'a prompt past the monthly limit is refused');
 select pg_temp.refused($$select portal.start_ai_turn('b0000000-0000-0000-0000-000000000003', null, 'x', 1)$$, 'A cannot run a prompt on B''s site');
 select pg_temp.refused($$select portal.start_ai_turn('a0000000-0000-0000-0000-000000000003', null, 'x', -100)$$, 'a negative cost cannot win back allowance');
 
 -- A price must be agreed before the change goes out
 insert into portal.changes (site_id, client_id, field_id, new_value) values ('a0000000-0000-0000-0000-000000000003','a0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000004','"11 to 8"');
-select portal.send_drafts('a0000000-0000-0000-0000-000000000003') \g /dev/null
+select portal.send_drafts('a0000000-0000-0000-0000-000000000003');
 set role portal_admin;
 select pg_temp.ok((select array_agg(kind order by kind) = '{agreed,answer,change,edit,new_work}' from portal.alerts where client_id = 'a0000000-0000-0000-0000-000000000001'), 'one email queued for each kind, however many changes');
 insert into portal.charges (id, client_id, label, amount_paise, change_id) select 'a0000000-0000-0000-0000-00000000000a', client_id, 'Extra change', 30000, id from portal.changes where status = 'waiting';
 select pg_temp.refused($$select portal.approve_changes('a0000000-0000-0000-0000-000000000003', array(select id from portal.changes where status = 'waiting'))$$, 'a priced change cannot go out before the client agrees');
 set role portal_client;
-select portal.agree_charge('a0000000-0000-0000-0000-00000000000a') \g /dev/null
+select portal.agree_charge('a0000000-0000-0000-0000-00000000000a');
 set role portal_admin;
 select pg_temp.ok(portal.approve_changes('a0000000-0000-0000-0000-000000000003', array(select id from portal.changes where status = 'waiting')) is not null, 'it goes out once agreed');
 
@@ -189,10 +190,10 @@ set role portal_admin;
 insert into portal.charges (id, client_id, label, amount_paise, work_request_id) select 'a0000000-0000-0000-0000-00000000000b', client_id, 'Booking page', 800000, id from portal.work_requests where body = 'A booking page';
 update portal.work_requests set status = 'quoted' where body = 'A booking page';
 set role portal_client;
-select portal.agree_charge('a0000000-0000-0000-0000-00000000000b') \g /dev/null
+select portal.agree_charge('a0000000-0000-0000-0000-00000000000b');
 select pg_temp.ok((select status = 'agreed' from portal.work_requests where body = 'A booking page'), 'agreeing a quote marks the new work as agreed');
 select pg_temp.ok(not portal.refuse_charge('b0000000-0000-0000-0000-000000000009'), 'A cannot refuse B''s price');
-select portal.set_language('kn') \g /dev/null
+select portal.set_language('kn');
 select pg_temp.ok((select language = 'kn' from portal.my_login()), 'a person can change their own language');
 select pg_temp.refused($$select portal.set_language('xx')$$, 'a language that is not offered is refused');
 select pg_temp.refused($$select down_reason from portal.sites$$, 'a client can see that their site is down, but not the technical reason');
@@ -214,7 +215,7 @@ set role portal_admin;
 update portal.client_logins set code_hash = 'scrypt$test$new' where phone = '+910000000001';
 set role portal_client;
 select pg_temp.ok((select count(*) = 0 from portal.sites), 'a new code signs the client out everywhere');
-select set_config('portal.session', 'hash-b', false) \g /dev/null
+select set_config('portal.session', 'hash-b', false);
 select pg_temp.ok((select count(*) = 1 from portal.sites), 'B is still signed in');
 set role portal_admin;
 update portal.clients set status = 'paused' where name = 'Blue Kite Tuition';
