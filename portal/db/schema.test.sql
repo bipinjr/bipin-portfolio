@@ -221,6 +221,23 @@ update portal.clients set status = 'paused' where name = 'Blue Kite Tuition';
 set role portal_client;
 select pg_temp.ok((select count(*) = 0 from portal.sites), 'pausing a client closes access at once');
 select pg_temp.ok((select count(*) = 0 from portal.find_login('+910000000002')), 'a paused client cannot sign in');
+-- The one admin
+set role portal_client;
+select pg_temp.refused($$select portal.claim_admin('t', 'x@example.com', 'scrypt$a$b', 's', 1)$$, 'a client cannot make an admin');
+set role portal_admin;
+select pg_temp.refused($$insert into portal.setup_tickets values ('t', now() + interval '1 day')$$, 'the website cannot write its own setup ticket');
+select pg_temp.refused($$select * from portal.setup_tickets$$, 'nor read one');
+select pg_temp.ok(not portal.claim_admin('t', 'x@example.com', 'scrypt$a$b', 's', 1), 'without a ticket there is no admin');
+reset role;
+insert into portal.setup_tickets values ('old', now() - interval '1 minute'), ('new', now() + interval '1 day');
+set role portal_admin;
+select pg_temp.ok(not portal.claim_admin('old', 'x@example.com', 'scrypt$a$b', 's', 1), 'an old ticket does nothing');
+select pg_temp.ok(portal.ticket_ok('new') and portal.claim_admin('new', 'x@example.com', 'scrypt$a$b', 's', 1), 'a fresh ticket makes the one admin');
+reset role;
+insert into portal.setup_tickets values ('again', now() + interval '1 day');
+set role portal_admin;
+select pg_temp.ok(not portal.ticket_ok('again') and not portal.claim_admin('again', 'y@example.com', 'scrypt$a$b', 's', 1), 'there is never a second admin');
+
 reset role;
 select pg_temp.ok((select count(*) = 0 from pg_tables where schemaname = 'portal' and not rowsecurity), 'row level security is on for every table');
 \echo ALL CHECKS PASSED

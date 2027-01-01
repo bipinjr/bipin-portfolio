@@ -63,6 +63,13 @@ create table portal.admins (
 );
 -- There is one admin. The database refuses a second row, and no server role may add or remove one (see the grants).
 create unique index only_one_admin on portal.admins ((true));
+-- Lets the owner create that one admin from a browser. Only the database owner can write a ticket (see connect.sql),
+-- it is kept as a hash, and it stops working after a day or once the admin exists.
+create table portal.setup_tickets (
+  ticket_hash text primary key,
+  expires_at  timestamptz not null
+);
+
 create table portal.admin_sessions (
   token_hash text primary key,
   admin_id   uuid not null references portal.admins on delete cascade,
@@ -540,6 +547,22 @@ end $$;
 create trigger end_sessions_on_new_code after update of code_hash, disabled_at on portal.client_logins
   for each row execute function portal.end_sessions_on_new_code();
 
+-- The one admin, made once with a ticket from connect.sql.
+create function portal.ticket_ok(p_ticket_hash text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select not exists (select 1 from portal.admins)
+     and exists (select 1 from portal.setup_tickets where ticket_hash = p_ticket_hash and expires_at > now());
+$$;
+
+create function portal.claim_admin(p_ticket_hash text, p_email text, p_password_hash text, p_totp_secret text, p_totp_step bigint) returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  delete from portal.setup_tickets where ticket_hash = p_ticket_hash and expires_at > now();
+  if not found or exists (select 1 from portal.admins) then return false; end if;
+  insert into portal.admins (name, email, password_hash, totp_secret, totp_last) values ('Bipin', p_email, p_password_hash, p_totp_secret, p_totp_step);
+  return true;
+end $$;
+
 -- ---------------------------------------------------------------- one client only
 
 -- Who is asking. Worked out from the sign-in cookie, never from an id in the request.
@@ -727,6 +750,7 @@ create policy own_answer on portal.needs for update to portal_client
 grant select, insert, update, delete on all tables in schema portal to portal_admin;
 -- The one admin is created by a script Bipin runs once as the database owner. The server cannot add, remove or rename one.
 revoke insert, update, delete on portal.admins from portal_admin;
+revoke all on portal.setup_tickets from portal_admin;
 grant update (password_hash, totp_secret, totp_last) on portal.admins to portal_admin;
 
 -- Named columns only: no notes, repository names, error text, phone numbers or hashes.
@@ -754,4 +778,5 @@ grant execute on function portal.agree_charge(uuid), portal.refuse_charge(uuid),
   portal.send_edit(uuid), portal.free_changes_used(),
   portal.start_ai_turn(uuid, uuid, text, numeric), portal.count_hit(uuid, text, text) to portal_client;
 grant execute on function portal.approve_changes(uuid, uuid[]), portal.restore_version(uuid, int),
-  portal.new_version(portal.sites, int), portal.free_used(uuid), portal.allow_try(text, int, interval, interval), portal.clear_tries(text) to portal_admin;
+  portal.new_version(portal.sites, int), portal.free_used(uuid), portal.allow_try(text, int, interval, interval), portal.clear_tries(text),
+  portal.ticket_ok(text), portal.claim_admin(text, text, text, text, bigint) to portal_admin;
