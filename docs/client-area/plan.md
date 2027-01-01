@@ -75,7 +75,7 @@ Each layer holds even if the one above it has a mistake.
 - A sign-in lasts 30 days, in a cookie that page scripts cannot read.
 - Known limit: someone who knows a client's number can lock it on purpose for 15 minutes. Bipin can unlock it in admin.
 
-**Bipin is the only admin.** Signing in takes a password plus a code from an authenticator app. There is no sign-up page and no "add admin" button. The account is made by a script run once (`portal/setup.mjs`), the database refuses a second one, and the website's own database access cannot add, remove or hand over an admin. The password is hashed the same way as client codes, and wrong tries are limited the same way. Admin opens every client, so it gets a stronger lock than a code alone.
+**Bipin is the only admin.** Signing in takes a password plus a code from an authenticator app. There is no sign-up page and no "add admin" button. The account is made once, at `/client/admin`, with the setup code from `connect.sql` (or by `portal/setup.mjs` on a computer), the database refuses a second one, and the website's own database access cannot add, remove or hand over an admin. The password is hashed the same way as client codes, and wrong tries are limited the same way. Admin opens every client, so it gets a stronger lock than a code alone.
 
 ## Data model
 
@@ -131,6 +131,8 @@ The client sees their own site inside the dashboard, taps a heading, price or ph
 - The editing script wakes up only inside this dashboard. Visitors to the site never see it.
 
 ### 2. Ask for it in words
+
+**Built so far: words.** The box is on "My website"; what comes back is checked like anything typed by hand and saved as drafts for the client to send.
 
 One box: "Close on Sundays" or "Add a section for bridal work". What happens depends on what is asked.
 
@@ -204,10 +206,11 @@ To add one: put a silent, looping 16:9 mp4 of about 2 MB and a still of its firs
 
 ## Hosting
 
-- **Supabase:** one **new** project in Mumbai, used for nothing else. The free plan allows two running projects for each person, counted across every organisation they own or manage. Creating it was tried on 1 January 2027 and refused for being at that limit, although only one running project shows in the organisation this work can see. The other is probably in another organisation. Nothing was created, paused or changed. Bipin chooses: pause a running project, a paid plan, or another Postgres host.
-- **Until then:** preview links run a **demo**: the same code, database rules and screens on a Postgres that lives in the server's memory, with two made-up clients. Its sign-in details are shown on the sign-in page. It forgets everything when the server goes to sleep. It can never run on the live site, where the client area says it is not open yet until a real database is connected.
+- **Supabase:** a free project of its own, `client-area`, in Mumbai, used for nothing else. The tables, rules and roles are loaded, and `schema.test.sql` passed there inside a rolled-back transaction. Supabase's security advisor reports nothing.
+- **Connecting it:** Bipin runs `portal/db/connect.sql` once in Supabase's SQL editor. It makes the passwords and the server secret inside his own database and shows them once; three go into Vercel for Preview, and the fourth is a one-day setup code for creating the admin at `/client/admin`. No secret passes through chat or this repository, and no computer is needed.
+- **Demo:** a preview without those three settings runs the same code on a Postgres in the server's memory, with two made-up clients. It can never run on the live site, where the client area says it is not open yet until a real database is connected.
 - **Regular jobs:** one address does everything that runs on a clock: looking at sites, reminders, emails that did not go out, tidying up. Vercel Schedules can call it every 15 minutes on the free plan. The schedule is added at step 8. It also keeps the database active, though Supabase does not promise that prevents a pause. If it does pause, clients cannot sign in until it is resumed, but their sites are not affected.
-- **Testing:** made-up clients only, with numbers that cannot exist. Previews only ever use the demo, never real data.
+- **Testing:** made-up clients only, with numbers that cannot exist, until Bipin's yes to launch.
 - **Backups:** the free plan has none to rely on, so an encrypted export has to be added at step 8. **Not built yet.**
 
 ## Order of work
@@ -221,12 +224,12 @@ To add one: put a silent, looping 16:9 mp4 of about 2 MB and a still of its firs
 5. Approving and publishing with before, after and undo, proven end to end on a made-up demo site
 6. Needed from you, something new, payments and renewals, free changes, email alerts, visits
 7. Click to edit
-8. Hosted database created, the same checks run there, the 15-minute schedule and the backup added
+8. Hosted database created and checked (done). Still to do: connect the preview, the 15-minute schedule and the backup
 9. Full check on phones, keyboard and slow connections, and an attempt to break in as another client
 10. Bipin's yes, test data deleted, launch, then the first real site connected
-11. Editing by prompt, words first and then layout, with its own preview and its own yes
+11. Editing by prompt. Words are built and tested against a stand-in, and stay off until a Claude key is set. Layout is not built: it needs the throwaway machine described above.
 
-Prompt editing comes after launch on purpose. It is the riskiest part and the only one with a running cost, and everything else is useful without it.
+Editing words by prompt was brought forward at Bipin's request. It only ever writes unsent drafts. Layout by prompt still comes after launch: it is the riskiest part.
 
 ## Checking it
 
@@ -239,7 +242,8 @@ Prompt editing comes after launch on purpose. It is the riskiest part and the on
 
 | Name | What |
 |---|---|
-| `CLIENT_DB_URL`, `ADMIN_DB_URL`, `PORTAL_SECRET` | From `portal/setup.mjs` |
+| `CLIENT_DB_URL`, `ADMIN_DB_URL`, `PORTAL_SECRET` | From `portal/db/connect.sql` |
+| `ANTHROPIC_API_KEY` | The "say what to change" box. Without it the box is not shown. |
 | `PUBLISH_GITHUB_TOKEN`, `PUBLISH_NAME`, `PUBLISH_EMAIL` | Sending changes to client sites |
 | `RESEND_API_KEY`, `ALERT_EMAIL` | Alert emails |
 | `PORTAL_URL`, `CRON_SECRET` | The address used in emails, and the key for the regular jobs |
@@ -248,17 +252,16 @@ Prompt editing comes after launch on purpose. It is the riskiest part and the on
 
 | What | Needed for | Cost |
 |---|---|---|
-| A hosted database | Step 8 | Free once Supabase has a place open |
+| Run `connect.sql` and copy three values into Vercel | Step 8 | Free |
 | A Resend account and key | Emails in step 6 going out for real | Free for this use. Without a domain it can only email the account's own address, which is enough here. |
 | A GitHub key for the chosen repositories | Publishing to real sites, step 10 | Free |
-| A Claude API key with a spending limit | Step 11 | Pay as used, estimates above. Separate from a Claude subscription. |
+| A Claude API key with a spending limit | Words by prompt | Pay as used, estimates above. Separate from a Claude subscription. |
 | Somewhere to run the AI's work (Vercel Sandbox) | Step 11, layout only | 5 hours of processor time a month on the free plan. On Pro, about 1 to 11 US cents a run in Vercel's own examples. |
 
 Everything before its step is built and tested without it. Keys go into the host's settings, never into chat or this repository.
 
 ## Bipin decides
 
-1. **Where the database goes.** The account is at Supabase's free limit, so it needs a running project paused, a paid plan, or another Postgres host.
-2. **Vercel's plan, before launch.** The free plan is for personal, non-commercial use, and Vercel can pause sites that break that. A client area for paid work counts as commercial, as do client sites hosted on the same account. Pro is $20 a month. The preview can be built and reviewed before deciding.
-3. **One sentence on the portfolio's Privacy page.** It says the site uses no cookies, which stops being true once `/client` sets a sign-in cookie. It is the only portfolio change proposed, and it waits for a yes.
-4. **Before step 11 only:** which Claude model, and each client's monthly limit.
+1. **Vercel's plan, before launch.** The free plan is for personal, non-commercial use, and Vercel can pause sites that break that. A client area for paid work counts as commercial, as do client sites hosted on the same account. Pro is $20 a month. The preview can be built and reviewed before deciding.
+2. **One sentence on the portfolio's Privacy page.** It says the site uses no cookies, which stops being true once `/client` sets a sign-in cookie. It is the only portfolio change proposed, and it waits for a yes.
+3. **The box's model and limit.** It uses Claude Opus 5.6 with a $3 monthly limit for each client. The client's words and listed items are sent to Anthropic, which the sentence on the Privacy page should say too.
