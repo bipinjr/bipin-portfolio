@@ -53,7 +53,7 @@ export function Visits({ t, lang, data, site }: Props) {
   const pick = (e: React.PointerEvent<HTMLElement>) => { const r = e.currentTarget.getBoundingClientRect(); setAt(Math.min(29, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * 30)))) }
   return (
     <div className="pair">
-      <section className="panel"><h2>{t('visits_h')}</h2><p className="count"><span className="hide">{t('visits', { n: sum('visits') })}</span>{t('visits', { n: '|' }).split('|').map((w, i) => <span key={i} aria-hidden="true">{i > 0 && <Roll n={sum('visits')} />}{w.trim()}</span>)}</p><p>{t('enquiries', { n: sum('enquiries') })}</p></section>
+      <section className="panel"><h2>{t('visits_h')}</h2><p className="count"><span className="hide">{t('visits', { n: sum('visits') })}</span>{t('visits', { n: '|' }).split('|').map((w, i) => (i > 0 || w.trim()) && <span key={i} aria-hidden="true">{i > 0 && <Roll n={sum('visits')} />}{w.trim()}</span>)}</p><p>{t('enquiries', { n: sum('enquiries') })}</p></section>
       <section className="panel">
         <h2>{t('per_day')}</h2>
         <figure className="chart">

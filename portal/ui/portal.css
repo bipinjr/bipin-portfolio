@@ -116,3 +116,4 @@ dialog { border: 0; padding: 0; color: var(--ink); background: var(--panel) } di
 ::view-transition-image-pair(place), ::view-transition-image-pair(place-body) { overflow: clip; border-radius: 14px } ::view-transition-old(place), ::view-transition-new(place) { width: 100%; height: 100%; object-fit: cover } ::view-transition-old(place-body), ::view-transition-new(place-body) { width: 100%; height: 100%; object-fit: none; object-position: 0 0 } ::view-transition-old(place-body) { animation-duration: .16s }
 ::view-transition-group(side), ::view-transition-group(foot-bar) { z-index: 5 } ::view-transition-group(pill) { z-index: 6 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after, *::backdrop { animation: none !important; transition: none !important } }
+.demo button { display: flex; align-items: center }

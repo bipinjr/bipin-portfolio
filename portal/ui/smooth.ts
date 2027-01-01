@@ -7,5 +7,6 @@ export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matche
 export function smooth(change: () => void, on = true, after?: () => void) {
   const now = () => { flushSync(change); after?.() }
   if (!on || !document.startViewTransition || still()) return now()
-  document.startViewTransition(now)
+  // A quick second tap cuts the first animation short. That is fine, not an error.
+  document.startViewTransition(now).ready.catch(() => {})
 }
