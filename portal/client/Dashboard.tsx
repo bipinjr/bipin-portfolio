@@ -107,7 +107,7 @@ function Home({ t, lang, data, load, put, say, site, go, choose, card, open, tit
   // Only say the site works when it was looked at recently.
   const health = site?.down_since ? 'down' : site?.checked_at && Date.now() - Date.parse(site.checked_at) < 7_200_000 ? 'ok' : null
   const facts: Record<Exclude<PlaceId, 'home'>, string> = {
-    website: waiting ? t('c_waiting', { n: waiting }) : t('c_fields', { n: data.fields.filter(mine).length }),
+    website: waiting ? t('c_waiting', { n: waiting }) : data.fields.filter(mine).length === 1 ? t('c_fields_1') : t('c_fields', { n: data.fields.filter(mine).length }),
     progress: stage ? `${stageName(stage, t)}: ${t('stage_doing')}` : '',
     needs: needs === 0 ? t('c_needs_0') : needs === 1 ? t('c_needs_1') : t('c_needs', { n: needs }),
     visits: visits ? `${t('visits_h')}: ${t('visits', { n: visits })}` : t('visits_none'),
