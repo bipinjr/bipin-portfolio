@@ -6,49 +6,11 @@ import Bot from './Bot'
 import Fall from './Fall'
 import { placeFor } from './crew-looks'
 import { offers, profile } from '../data/profile'
-import { bySlug } from '../data/projects'
+import { DEFAULT_DESCRIPTION, SITE, seoFor } from '../seo/meta'
 import BMark from './BMark'
 
 // Page frame: top bar with links and the local time, the pull cord that switches day and dusk,
 // and the dark closing section with the footer.
-
-const SITE = 'https://bipinjr.vercel.app'
-const DEFAULT_DESCRIPTION =
-  "Bipin A (Bipin Anthony, bipinjr) is a BCA student (2024–2027) at KLE S. Nijalingappa College, Bengaluru, and a freelance full-stack and AI developer."
-
-/** Search titles and descriptions for the pages people find through Google. Other pages keep their island names. */
-function seoFor(path: string): { title: string; description: string } | null {
-  if (path === '/') return { title: 'Bipin A (Bipin Anthony, bipinjr) | BCA student and full-stack developer, Bengaluru', description: DEFAULT_DESCRIPTION }
-  if (path === '/services' || path === '/work')
-    return {
-      title: 'Freelance web developer in Bengaluru, Karnataka | Bipin A',
-      description:
-        'Hire Bipin A, a freelance web and AI developer in Bengaluru, Karnataka: business websites with bookings, event sign-up sites, automations, AI tools and MVP builds for businesses and startups across India and abroad.',
-    }
-  const offer = offers.find((o) => path === `/work/${o.id}`)
-  if (offer)
-    return {
-      title: `${offer.title} | Freelance developer in Bengaluru, Karnataka | Bipin A`,
-      description: `${offer.usedFor} Built by Bipin A, a freelance developer in Bengaluru, Karnataka, for ${offer.who}.`,
-    }
-  // each project page gets its own title and description, so Google doesn't see 14 pages with the home page's text
-  const project = path.startsWith('/projects/') ? bySlug(path.slice('/projects/'.length).replace(/\/$/, '')) : undefined
-  if (project) {
-    const firstLine = project.built.split('. ')[0].replace(/\.$/, '')
-    const description = `${project.problem} ${firstLine}.`
-    return {
-      title: `${project.name} | Project by Bipin A (bipinjr)`,
-      description: description.length > 160 ? `${description.slice(0, 157).replace(/\s+\S*$/, '')}…` : description,
-    }
-  }
-  if (path === '/about') return { title: 'About Bipin A (Bipin Anthony) | BCA student and full-stack developer, Bengaluru', description: DEFAULT_DESCRIPTION }
-  if (path === '/contact')
-    return {
-      title: 'Hire a freelance developer in Bengaluru, Karnataka | Contact Bipin A',
-      description: 'Send Bipin A a few lines about your website, app, AI tool or automation. Based in Bengaluru, Karnataka, working with clients across India and abroad.',
-    }
-  return null
-}
 
 function setMeta(selector: string, attr: string, value: string) {
   document.head.querySelector(selector)?.setAttribute(attr, value)

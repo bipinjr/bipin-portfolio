@@ -3,22 +3,11 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "regions": [
-    "bom1"
-  ],
+  "regions": ["bom1"],
   "rewrites": [
-    {
-      "source": "/client",
-      "destination": "/client/index.html"
-    },
-    {
-      "source": "/client/admin",
-      "destination": "/client/admin/index.html"
-    },
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+    { "source": "/client", "destination": "/client/index.html" },
+    { "source": "/client/admin", "destination": "/client/admin/index.html" },
+    { "source": "/(.*)", "destination": "/app.html" }
   ],
   "headers": [
     {
