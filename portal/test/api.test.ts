@@ -250,6 +250,45 @@ export default async function run() {
     const m = mail.filter((x) => x.subject.startsWith('Test Bakery')); assert.equal(m.length, 2); assert.equal(m[0].key, m[1].key); assert.equal(m[1].subject, 'Test Bakery: site is down'); assert.match(m[1].text, /bakery\.example renews on \d+ \w+ \d{4}, ₹999/); ok('then one email covers all of it')
   }
 
+  // ---- saying what to change
+  {
+    const asked: any[] = []
+    let say: (items: any[]) => object = () => ({ changes: [], note: '' }), stop = 'end_turn', status = 200
+    const real = globalThis.fetch
+    Object.assign(process.env, { ANTHROPIC_API_KEY: 'made-up', ANTHROPIC_BASE_URL: 'http://model.test', PORTAL_AI_DEMO: '1' })
+    globalThis.fetch = (async (u: any, o: any) => {
+      assert.ok(String(u).startsWith('http://model.test/'), `the model is never really called: ${u}`)
+      const sent = JSON.parse(String(o.body)); asked.push(sent)
+      const items = JSON.parse(sent.messages[0].content.split('Items:\n')[1].split('\n\n')[0])
+      return new Response(JSON.stringify(status === 200 ? { id: 'msg_1', type: 'message', role: 'assistant', model: sent.model, content: [{ type: 'text', text: JSON.stringify(say(items)) }], stop_reason: stop, usage: { input_tokens: 1000, output_tokens: 500 } } : { type: 'error', error: { type: 'overloaded_error', message: 'busy' } }), { status, headers: { 'content-type': 'application/json' } })
+    }) as typeof fetch
+    const spent = async () => (await asAdmin((q) => rows(q, 'select status, cost_cents::float as c from portal.ai_turns where client_id = $1 order by created_at', [a.client])))
+    const site = siteA, home = good(await A.get('do=client.home'), 'home')
+    assert.equal(home.ai, true)
+    const text = home.fields.find((f: any) => f.kind === 'text')
+    say = (items) => ({ changes: [{ key: text.key, text: 'Open 8 to 9', rows: [] }, { key: 'not-theirs', text: 'x', rows: [] }], note: 'Done.' , seen: items.length })
+    const out = good(await A.post('client.prompt', { site, prompt: 'we open at 8 now' }), 'prompt')
+    assert.deepEqual([out.changed, out.note], [1, 'Done.'])
+    const draft = good(await A.get('do=client.home'), 'home').changes.find((c: any) => c.field_id === text.id && c.status === 'draft')
+    assert.equal(draft.new_value, 'Open 8 to 9'); ok('a sentence becomes an unsent draft, and an item that is not theirs is ignored')
+    assert.equal(asked[0].model, 'claude-opus-5-6'); assert.equal(asked[0].fallbacks, 'default'); assert.deepEqual(await spent(), [{ status: 'done', c: 1.4 }]); ok('and the real cost is recorded')
+    const before = asked.length
+    refused(await B.post('client.prompt', { site, prompt: 'change their hours' }), 404, 'not_found', 'one client cannot point the helper at another client’s site')
+    assert.equal(asked.length, before)
+    say = () => ({ changes: [{ key: text.key, text: 'x'.repeat(5000), rows: [] }], note: 'ok' })
+    assert.equal(good(await A.post('client.prompt', { site, prompt: 'make it very long' }), 'long').changed, 0); ok('a value that fails the usual check is not saved')
+    stop = 'refusal'; refused(await A.post('client.prompt', { site, prompt: 'something' }), 422, 'ai_cannot', 'a refusal changes nothing'); stop = 'end_turn'
+    status = 529; refused(await A.post('client.prompt', { site, prompt: 'something' }), 502, 'ai_down', 'a busy model is said plainly'); status = 200
+    assert.equal((await spent()).at(-1)!.c, 0); ok('and a call that was turned away is not charged')
+    await asAdmin((q) => q('update portal.clients set ai_limit_cents = 10 where id = $1', [a.client]))
+    const calls = asked.length
+    refused(await A.post('client.prompt', { site, prompt: 'one more' }), 429, 'ai_limit', 'the monthly limit stops it before any money is spent')
+    assert.equal(asked.length, calls)
+    good(await A.post('client.discard', { change: draft.id }), 'discard')
+    delete process.env.PORTAL_AI_DEMO; delete process.env.ANTHROPIC_API_KEY; delete process.env.ANTHROPIC_BASE_URL; globalThis.fetch = real
+    refused(await A.post('client.prompt', { site, prompt: 'x' }), 404, 'not_found', 'without a key the helper is off')
+  }
+
   // ---- closing the door
   good(await boss.post('admin.login.code', { id: (await see(a.client)).logins[0].id }), 'new code'); refused(await A.get('do=client.home'), 401, 'signed_out', 'a new code signs that person out everywhere')
   good(await boss.post('admin.client.save', { id: b.client, name: 'Test Garage', status: 'paused' }), 'pause'); refused(await B.get('do=client.home'), 401, 'signed_out', 'pausing a client closes their dashboard at once')

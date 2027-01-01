@@ -44,7 +44,7 @@ const words = (v: unknown, max: number) => {
 }
 const done = (r: any[]) => void need(r.length > 0)
 
-async function save(q: Query, b: any) {
+export async function save(q: Query, b: any) {
   const [f] = await rows(q, 'select id, site_id, client_id, kind, rules, value from portal.site_fields where id = $1', [id(b.field)])
   need(f)
   const c = check(f.kind as Kind, f.rules as Rules, b.value)

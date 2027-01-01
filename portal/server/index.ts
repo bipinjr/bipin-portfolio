@@ -2,6 +2,7 @@ import { isId } from '../shared/fields.js'
 import * as admin from './admin.js'
 import * as client from './client.js'
 import { asClient, mode } from './db.js'
+import { aiReady, ask } from './ask.js'
 import { Fail, need } from './fail.js'
 import { runJobs, sendAlerts } from './jobs.js'
 import { checkLive } from './publish.js'
@@ -74,7 +75,7 @@ async function route(r: Request, url: URL, ip: string): Promise<Response> {
       if (!mine) throw new Fail(401, 'signed_out')
       let h = await client.home(sha256(mine))
       if (h.versions.some((v) => v.status === 'sent')) { await checkLive(h.client.id); h = await client.home(sha256(mine)) }
-      return json(h)
+      return json({ ...h, ai: aiReady() })
     }
     if (what.startsWith('admin.')) {
       if (!(await isAdmin(boss))) throw new Fail(401, 'signed_out')
@@ -115,6 +116,7 @@ async function route(r: Request, url: URL, ip: string): Promise<Response> {
   if (area === 'client') {
     if (!mine) throw new Fail(401, 'signed_out')
     if (name === 'upload') return json(await client.upload(sha256(mine), { site: p.get('site'), need: p.get('need'), name: p.get('name') }, await bytesOf(r)))
+    if (name === 'prompt') return json(await ask(sha256(mine), await bodyOf(r)))
     if (!client.clientActions.includes(name)) throw new Fail(404, 'not_found')
     const out = await client.act(sha256(mine), name, await bodyOf(r))
     if (client.tellsBipin.has(name)) await sendAlerts().catch((e) => console.error('alerts', e)) // it stays queued for the next run
@@ -136,6 +138,7 @@ const fromDatabase: [RegExp, number, string][] = [
   [/unknown photo/, 400, 'bad_photo'],
   [/agreed price cannot/, 409, 'price_fixed'],
   [/unknown version/, 404, 'not_found'],
+  [/monthly limit reached/, 429, 'ai_limit'],
 ]
 
 export async function handle(r: Request, ip: string): Promise<Response> {

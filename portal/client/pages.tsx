@@ -157,6 +157,28 @@ export function standing(f: Field, data: any, t: T) {
   return { value: f.value, tone: '', words: '' }
 }
 
+/** One sentence in, draft changes out. Nothing is sent: they appear in the list below for the client to read. */
+function AskBox({ site, t, load, say }: Pick<Props, 'site' | 't' | 'load' | 'say'>) {
+  const [text, setText] = useState(''), [note, setNote] = useState('')
+  return (
+    <section className="panel ask-box">
+      <label className="f"><span>{t('ai_h')}</span><textarea rows={2} maxLength={1000} placeholder={t('ai_eg')} value={text} onChange={(e) => setText(e.target.value)} /></label>
+      <div className="row">
+        <Act kind="main" disabled={!text.trim()} busy={t('ai_busy')} run={async () => {
+          setNote('')
+          try {
+            const out = await post('client.prompt', { site: site.id, prompt: text })
+            await load()
+            setNote(`${out.changed ? t('ai_done', { n: out.changed }) : t('ai_none')} ${out.note}`)
+            if (out.changed) setText('')
+          } catch (e) { say(wrong(t, e)); return false }
+        }}>{t('ai_go')}</Act>
+      </div>
+      {note && <p role="status">{note}</p>}
+    </section>
+  )
+}
+
 export function Website({ t, data, load, put, say, site }: Props) {
   const fields: Field[] = data.fields.filter((f: any) => f.site_id === site.id)
   const [openId, setOpen] = useState<string | null>(null), [tap, setTap] = useState(false)
@@ -167,6 +189,7 @@ export function Website({ t, data, load, put, say, site }: Props) {
   const panel = open && <FieldPanel key={`${open.id} ${saves}`} field={open} {...{ data, t, load, put, say }} onDone={() => (wide ? setSaves((n) => n + 1) : setOpen(null))} />
   return (
     <>
+      {data.ai && <AskBox {...{ site, t, load, say }} />}
       {site.open_url && <section className="tap-card"><p>{t('tap_p')}</p><Act run={() => smooth(() => setTap(true))}>{t('tap_h')}</Act></section>}
       <div className="pair list-first">
         <section className="panel">
