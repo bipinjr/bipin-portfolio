@@ -8,8 +8,8 @@ The data model is in [data-model.sql](data-model.sql), with its checks in [data-
 | Address | Who | What |
 |---|---|---|
 | `/` and every page today | Everyone | The portfolio, exactly as it is |
-| `/client` | Clients | Sign in with phone number and secret code, then their own dashboard and nothing else |
-| `/client/admin` | Bipin | Every client in one place: progress, logins, editable content, changes to approve |
+| `/client` | Clients | Sign in with phone number and secret code, then their own dashboard and website editor, and nothing else |
+| `/client/admin` | Bipin, and no one else | Every client in one place: progress, logins, editable content, changes to approve, money and renewals |
 
 **Done when:** a shop owner can change their opening hours or a photo from their phone without help, Bipin approves it in one tap, and it shows on their real site a few minutes later.
 
@@ -75,7 +75,7 @@ Each layer holds even if the one above it has a mistake.
 - A sign-in lasts 30 days, in a cookie that page scripts cannot read.
 - Known limit: someone who knows a client's number can lock it on purpose for 15 minutes. Bipin can unlock it in admin.
 
-**Bipin:** a password he sets himself, plus a code from an authenticator app. There is no sign-up page. The password is hashed the same way as client codes, and wrong tries are limited the same way. Admin opens every client, so it gets a stronger lock than a code alone.
+**Bipin is the only admin.** He signs in with a password he sets himself, plus a code from an authenticator app. There is no sign-up page and no "add admin" button. The account is made by a script he runs once, the database refuses a second one, and the website's own database access cannot add, remove or hand over an admin. The password is hashed the same way as client codes, and wrong tries are limited the same way. Admin opens every client, so it gets a stronger lock than a code alone.
 
 ## Data model
 
@@ -86,21 +86,75 @@ clients ─┬─ client_logins ── sessions        who can sign in
                    ├─ site_fields            what this client may edit, and its approved value
                    ├─ photos
                    ├─ changes                draft, waiting, approved / declined
-                   └─ site_versions          a full snapshot for each approval, and whether it is live
-login_tries · admins · admin_sessions · activity
+                   ├─ site_versions          a full snapshot for each approval, and whether it is live
+                   ├─ needs ── need_files    "needed from you"
+                   ├─ work_requests          "I want something new"
+                   ├─ site_edits             layout changes made by prompt, each on its own branch
+                   ├─ ai_turns               every prompt and its cost
+                   └─ renewals · site_stats
+
+clients ──── charges                         quoted, agreed, due, paid
+login_tries · admins (one row) · admin_sessions · alerts · hits_seen · activity
 ```
 
 A business can have several people signing in, and several sites. A phone number belongs to one person at one client.
 
-### Room for the undecided ideas (none of these are built)
+## The nine extras
 
-| Idea | What is already in place | What it would add later |
+All nine are wanted and now part of the plan.
+
+| Extra | How it works | Good to know |
 |---|---|---|
-| "Needed from you" list | Everything hangs off a site | One new table |
-| WhatsApp login message | Numbers are stored in the format WhatsApp links need | A button. It must appear at the moment a code is made, because the code cannot be read back later. |
-| Before and after, with undo | Each change keeps its old value, and every version is a full snapshot | Two screens. Undo publishes an older snapshot as a new version. |
-| Kannada and Hindi | All dashboard wording goes in one file, in a typeface family that has both scripts | Two translated files and a language choice per login |
-| Payments and renewals | Nothing else depends on them | New tables linked to the client |
+| **Needed from you** | Bipin lists what he is waiting for, such as "Your logo". The client answers or uploads a photo or PDF, and Bipin marks it done. | Files stay private, like waiting photos |
+| **WhatsApp login message** | Making a code shows a button that opens WhatsApp with the message written | It has to be at that moment, because a code cannot be read again later. Bipin still presses send. |
+| **Before and after, with undo** | Both are shown side by side before approving. Any older version can be published again with one tap. | Undo makes a new version, so nothing is lost. Items added to the site since then stay as they are. It covers words and photos; a layout change is undone in GitHub. |
+| **Kannada and Hindi** | A language choice for each person, kept between visits | Bipin or someone fluent should read the translations before launch. What clients type is not translated. |
+| **Payments and renewals** | What is quoted, agreed, due and paid, and when each domain and hosting plan renews | A record only. It takes no money, so UPI or bank transfer carries on as now. |
+| **Email when a client sends something** | One email to Bipin covering everything waiting from that client, not one for each item | Needs a free Resend account. Alerts are queued, so if email is down they go out later. |
+| **Free change limit** | A monthly number for each client. Approved changes count; declined ones do not, and Bipin can excuse any. Both see "3 of 5 used". | Past the limit, admin asks Bipin for a price. Once a change has a price, it cannot go out until the client agrees to it. |
+| **Visits and enquiries** | A tiny counter on the client's site, with no cookies. Enquiries are taps on WhatsApp, call, email or the form button. | It counts taps, not messages received. If this site is down, only the counts are missed. That site's privacy page needs a line about it. |
+| **I want something new** | The client describes it. Bipin replies with a price, and they agree or not. | It becomes a charge once priced |
+
+## Clients editing their own website
+
+Like Lovable, with one difference: nothing a client does reaches their real site until Bipin approves it. Two ways in, built in this order.
+
+### 1. Click to edit
+
+The client sees their own site inside the dashboard, taps a heading, price or photo, and changes it there. They see it in place straight away. **Send to Bipin** then works exactly as in the steps above.
+
+- It is another way to make the same changes, so the same limits and approval apply, and it costs nothing to run.
+- Only listed items respond to a tap. Each is marked in the site's code during preparation.
+- The editing script wakes up only inside this dashboard. Visitors to the site never see it.
+
+### 2. Ask for it in words
+
+One box: "Close on Sundays" or "Add a section for bridal work". What happens depends on what is asked.
+
+| | Words and photos already listed | Layout, or something new |
+|---|---|---|
+| Example | "Change Saturday to 10 to 4" | "Add a gallery under the prices" |
+| What the AI may do | Suggest new values for listed items. It writes no code. | Edit a copy of that one site on a separate branch |
+| What the client sees | The change in place, to keep or throw away | A private preview link, and they can ask for more |
+| Then | Waiting for Bipin, like any change | Bipin looks, fixes what he wants, sets a price, and merges it once the client agrees |
+| Estimated AI cost | About 2 US cents a request | About $0.30 to $1.50 a request |
+
+These are estimates at Claude Opus 5.6 prices ($4 per million tokens in, $20 out), not measurements. Claude Sonnet 5.6 costs half as much and may need more fixing. The first tests on a made-up site will give real numbers. **Each client has a monthly limit, starting at $3.** The most a request could cost is set aside before it starts, and a request that could pass the limit is refused.
+
+**Keeping it safe.** What a client types is treated as untrusted, including text copied from elsewhere that tries to give the AI orders.
+
+- The AI works in a throwaway machine that holds a copy of one client's site, with no keys, no other client's files, and almost no internet access.
+- It never touches GitHub. Our server checks its work first, and refuses changes to settings, packages, server code or automation. Then our server saves the branch.
+- Bipin approves one exact commit. If the branch moves after he looked, he has to look again.
+- GitHub cannot limit a key to one branch. So the live branch is protected by our server never writing AI work to it, plus GitHub's own branch protection where the plan includes it.
+- Previews must hold none of the client's real keys, because they run code nobody has reviewed yet.
+
+### Which sites can use it
+
+| Site | Form in the dashboard | Click to edit | Words by prompt | Layout by prompt |
+|---|---|---|---|---|
+| On GitHub, and prepared | Yes | Yes | Yes | Yes |
+| Anything else, such as Wix or WordPress | Yes, and Bipin makes the change by hand | No | Yes, and Bipin makes the change by hand | No |
 
 ## Look
 
@@ -151,20 +205,38 @@ The portfolio is warm paper, clouds, robots and an italic serif. The client area
 
 ## Order of work
 
-Steps 1 to 5 can be shown as screenshots and recordings until the hosted database exists, which can happen at any point. Nothing merges to `main` without Bipin's yes.
+Steps 1 to 7 can be shown as screenshots and recordings until the hosted database exists, which can happen at any point. Nothing merges to `main` without Bipin's yes.
 
 1. Local database and the server function, so building can start before the hosting choice
 2. Sign-in for clients and for admin, with the limits tested
-3. Admin: add a client, logins, progress, editable content
-4. Client dashboard: progress, editing, photos, sending
-5. Approving and publishing, proven end to end on a made-up demo site
-6. Hosted database created, the same checks run there, and the preview link working in full
-7. Full check on phones, keyboard and slow connections, and an attempt to break in as another client
-8. Bipin's yes, test data deleted, launch, then the first real site connected
+3. Admin: add a client, logins with the WhatsApp message, progress, editable content
+4. Client dashboard: progress, editing, photos, sending, in three languages
+5. Approving and publishing with before, after and undo, proven end to end on a made-up demo site
+6. Needed from you, something new, payments and renewals, free changes, email alerts, visits
+7. Click to edit
+8. Hosted database created, the same checks run there, and the preview link working in full
+9. Full check on phones, keyboard and slow connections, and an attempt to break in as another client
+10. Bipin's yes, test data deleted, launch, then the first real site connected
+11. Editing by prompt, words first and then layout, with its own preview and its own yes
+
+Prompt editing comes after launch on purpose. It is the riskiest part and the only one with a running cost, and everything else is useful without it.
+
+## What is needed from Bipin, and when
+
+| What | Needed for | Cost |
+|---|---|---|
+| A hosted database | Step 8 | Free if Supabase has a place open |
+| A Resend account and key | Emails in step 6 going out for real | Free for this use. Without a domain it can only email the account's own address, which is enough here. |
+| A GitHub key for the chosen repositories | Publishing to real sites, step 10 | Free |
+| A Claude API key with a spending limit | Step 11 | Pay as used, estimates above. Separate from a Claude subscription. |
+| Somewhere to run the AI's work (Vercel Sandbox) | Step 11, layout only | 5 hours of processor time a month on the free plan. On Pro, about 1 to 11 US cents a run in Vercel's own examples. |
+
+Everything before its step is built and tested without it. Keys go into the host's settings, never into chat or this repository.
 
 ## Bipin decides
 
-1. **This plan**, mainly publishing through GitHub.
+1. **This plan**, mainly publishing through GitHub, and prompt editing coming after launch.
 2. **The new Supabase project.** If a place is open, it uses the last one, so another paused project could not be resumed while both are running.
 3. **Vercel's plan, before launch.** The free plan is for personal, non-commercial use, and Vercel can pause sites that break that. A client area for paid work counts as commercial, as do client sites hosted on the same account. Pro is $20 a month. The preview can be built and reviewed before deciding.
 4. **One sentence on the portfolio's Privacy page.** It says the site uses no cookies, which stops being true once `/client` sets a sign-in cookie. It is the only portfolio change proposed, and it waits for a yes.
+5. **Before step 11 only:** which Claude model, and each client's monthly limit.

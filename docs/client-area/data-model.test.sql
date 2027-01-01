@@ -110,6 +110,80 @@ select pg_temp.ok((select number = 2 and content ->> 'hours' = '10 to 8' and con
 select pg_temp.ok((select status = 'superseded' from portal.site_versions where id = :'v1'), 'version 1 is not sent after version 2');
 select pg_temp.ok((select value = '"4 to 8"' from portal.site_fields where id = 'b0000000-0000-0000-0000-000000000004'), 'B''s content is untouched');
 
+-- Undo
+select portal.restore_version('a0000000-0000-0000-0000-000000000003', 1) as v3 \gset
+select pg_temp.ok((select number = 3 and restored_from = 1 and content -> 'cover' = 'null' and content ->> 'hours' = '10 to 8' from portal.site_versions where id = :'v3'), 'undo publishes version 1 again as version 3');
+select pg_temp.refused($$select portal.restore_version('b0000000-0000-0000-0000-000000000003', 3)$$, 'a version cannot be restored onto another site');
+
+-- One admin
+select pg_temp.refused($$insert into portal.admins (name, email, password_hash, totp_secret) values ('x','x@example.com','scrypt$x','x')$$, 'the server cannot add an admin');
+reset role;
+insert into portal.admins (name, email, password_hash, totp_secret) values ('Owner', 'owner@example.com', 'scrypt$x', 'x');
+select pg_temp.refused($$insert into portal.admins (name, email, password_hash, totp_secret) values ('x','x@example.com','scrypt$x','x')$$, 'even the database owner cannot add a second admin');
+set role portal_admin;
+select pg_temp.refused($$update portal.admins set email = 'x@example.com'$$, 'the server cannot hand the admin login to another email');
+select pg_temp.refused('delete from portal.admins', 'the server cannot remove the admin');
+
+-- The extra features: one row of each for B, then A looks
+insert into portal.needs (id, site_id, client_id, title) values
+  ('a0000000-0000-0000-0000-000000000007','a0000000-0000-0000-0000-000000000003','a0000000-0000-0000-0000-000000000001','Your logo'),
+  ('b0000000-0000-0000-0000-000000000007','b0000000-0000-0000-0000-000000000003','b0000000-0000-0000-0000-000000000001','Your logo');
+insert into portal.need_files (need_id, site_id, client_id, name, path, mime, bytes) values ('b0000000-0000-0000-0000-000000000007','b0000000-0000-0000-0000-000000000003','b0000000-0000-0000-0000-000000000001','b.pdf','b0000000-0000-0000-0000-000000000001/b0000000-0000-0000-0000-000000000003/b.pdf','application/pdf',1);
+insert into portal.work_requests (site_id, client_id, body) values ('b0000000-0000-0000-0000-000000000003','b0000000-0000-0000-0000-000000000001','A gallery');
+insert into portal.renewals (site_id, client_id, kind, label, renews_on) values ('b0000000-0000-0000-0000-000000000003','b0000000-0000-0000-0000-000000000001','domain','example.com','2027-06-01');
+insert into portal.site_edits (id, site_id, client_id, status) values
+  ('a0000000-0000-0000-0000-000000000008','a0000000-0000-0000-0000-000000000003','a0000000-0000-0000-0000-000000000001','ready'),
+  ('b0000000-0000-0000-0000-000000000008','b0000000-0000-0000-0000-000000000003','b0000000-0000-0000-0000-000000000001','ready');
+insert into portal.ai_turns (site_id, client_id, prompt, cost_cents) values ('b0000000-0000-0000-0000-000000000003','b0000000-0000-0000-0000-000000000001','x',1);
+insert into portal.charges (id, client_id, label, amount_paise) values
+  ('a0000000-0000-0000-0000-000000000009','a0000000-0000-0000-0000-000000000001','New page',200000),
+  ('b0000000-0000-0000-0000-000000000009','b0000000-0000-0000-0000-000000000001','New page',200000);
+select pg_temp.refused($$insert into portal.charges (client_id, label, amount_paise, edit_id) values ('a0000000-0000-0000-0000-000000000001','x',1,'b0000000-0000-0000-0000-000000000008')$$, 'a charge for A cannot point at B''s work');
+select pg_temp.refused($$update portal.charges set status = 'paid'$$, 'paid needs a payment date');
+
+set role portal_client;
+select portal.count_hit('b0000000-0000-0000-0000-000000000003', 'visit', 'v1') \g /dev/null
+select portal.count_hit('a0000000-0000-0000-0000-000000000003', k, v) from (values ('visit','v1'),('visit','v1'),('visit','v2'),('enquiry','v1')) t(k, v) \g /dev/null
+select pg_temp.ok((select count(*) = 1 and sum(visits) = 2 and sum(enquiries) = 1 from portal.site_stats), 'visits: one person counts once a day, and A sees only its own');
+select pg_temp.ok((select count(*) = 1 from portal.needs) and (select count(*) = 0 from portal.need_files), 'A sees only its own "needed from you" list and files');
+select pg_temp.ok((select count(*) = 0 from portal.work_requests) and (select count(*) = 0 from portal.renewals), 'A cannot see B''s requests or renewals');
+select pg_temp.ok((select count(id) = 1 from portal.site_edits) and (select count(id) = 0 from portal.ai_turns), 'A cannot see B''s edits or prompts');
+select pg_temp.ok((select count(*) = 1 from portal.charges), 'A cannot see B''s charges');
+select pg_temp.refused('select branch from portal.site_edits', 'a client cannot read branch names');
+select pg_temp.refused('select * from portal.alerts', 'a client cannot read alerts');
+
+select pg_temp.ok(not portal.agree_charge('b0000000-0000-0000-0000-000000000009'), 'A cannot agree B''s price');
+select pg_temp.ok(portal.agree_charge('a0000000-0000-0000-0000-000000000009'), 'A can agree its own price');
+select pg_temp.refused($$update portal.charges set status = 'paid', paid_on = current_date$$, 'a client cannot mark a charge paid');
+select pg_temp.ok(not portal.send_edit('b0000000-0000-0000-0000-000000000008'), 'A cannot send B''s edit');
+select pg_temp.ok(portal.send_edit('a0000000-0000-0000-0000-000000000008'), 'A can send its own edit');
+select pg_temp.refused($$update portal.site_edits set status = 'approved'$$, 'a client cannot approve an edit');
+update portal.needs set answer = 'Here it is', status = 'answered';
+select pg_temp.refused($$update portal.needs set status = 'done'$$, 'only Bipin closes a request');
+select pg_temp.refused($$insert into portal.need_files (need_id, site_id, client_id, name, path, mime, bytes) values ('b0000000-0000-0000-0000-000000000007','a0000000-0000-0000-0000-000000000003','a0000000-0000-0000-0000-000000000001','x','a0000000-0000-0000-0000-000000000001/a0000000-0000-0000-0000-000000000003/x.pdf','application/pdf',1)$$, 'A cannot attach a file to B''s list');
+insert into portal.work_requests (site_id, client_id, body) values ('a0000000-0000-0000-0000-000000000003','a0000000-0000-0000-0000-000000000001','A booking page');
+select pg_temp.ok(portal.free_changes_used() = 2, 'two approved changes used two free ones; the replaced one did not');
+
+select portal.start_ai_turn('a0000000-0000-0000-0000-000000000003', null, 'Close on Sundays', 290) \g /dev/null
+select pg_temp.refused($$select portal.start_ai_turn('a0000000-0000-0000-0000-000000000003', null, 'More', 20)$$, 'a prompt past the monthly limit is refused');
+select pg_temp.refused($$select portal.start_ai_turn('b0000000-0000-0000-0000-000000000003', null, 'x', 1)$$, 'A cannot run a prompt on B''s site');
+select pg_temp.refused($$select portal.start_ai_turn('a0000000-0000-0000-0000-000000000003', null, 'x', -100)$$, 'a negative cost cannot win back allowance');
+
+-- A price must be agreed before the change goes out
+insert into portal.changes (site_id, client_id, field_id, new_value) values ('a0000000-0000-0000-0000-000000000003','a0000000-0000-0000-0000-000000000001','a0000000-0000-0000-0000-000000000004','"11 to 8"');
+select portal.send_drafts('a0000000-0000-0000-0000-000000000003') \g /dev/null
+set role portal_admin;
+select pg_temp.ok((select array_agg(kind order by kind) = '{agreed,answer,change,edit,new_work}' from portal.alerts where client_id = 'a0000000-0000-0000-0000-000000000001'), 'one email queued for each kind, however many changes');
+insert into portal.charges (id, client_id, label, amount_paise, change_id) select 'a0000000-0000-0000-0000-00000000000a', client_id, 'Extra change', 30000, id from portal.changes where status = 'waiting';
+select pg_temp.refused($$select portal.approve_changes('a0000000-0000-0000-0000-000000000003', array(select id from portal.changes where status = 'waiting'))$$, 'a priced change cannot go out before the client agrees');
+set role portal_client;
+select portal.agree_charge('a0000000-0000-0000-0000-00000000000a') \g /dev/null
+set role portal_admin;
+select pg_temp.ok(portal.approve_changes('a0000000-0000-0000-0000-000000000003', array(select id from portal.changes where status = 'waiting')) is not null, 'it goes out once agreed');
+
+insert into portal.charges (client_id, label, amount_paise, edit_id) values ('a0000000-0000-0000-0000-000000000001', 'Gallery', 150000, 'a0000000-0000-0000-0000-000000000008');
+select pg_temp.refused($$update portal.site_edits set status = 'approved' where id = 'a0000000-0000-0000-0000-000000000008'$$, 'a priced layout edit cannot go out before the client agrees');
+
 -- Wrong tries
 set role portal_client;
 select pg_temp.ok((select array_agg(portal.allow_try('p:x', 5, '15 min', '15 min') order by i) = '{t,t,t,t,t,f,f}' from generate_series(1, 7) i), 'five tries, then locked');
