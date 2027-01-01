@@ -221,7 +221,9 @@ update portal.clients set status = 'paused' where name = 'Blue Kite Tuition';
 set role portal_client;
 select pg_temp.ok((select count(*) = 0 from portal.sites), 'pausing a client closes access at once');
 select pg_temp.ok((select count(*) = 0 from portal.find_login('+910000000002')), 'a paused client cannot sign in');
--- The one admin
+-- The one admin, made with a ticket on a database that has none yet
+reset role;
+delete from portal.admins;
 set role portal_client;
 select pg_temp.refused($$select portal.claim_admin('t', 'x@example.com', 'scrypt$a$b', 's', 1)$$, 'a client cannot make an admin');
 set role portal_admin;
