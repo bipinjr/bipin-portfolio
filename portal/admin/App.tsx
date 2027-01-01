@@ -12,6 +12,7 @@ const SAYS: Record<string, string> = {
   empty: 'Something is missing. Fill in the empty box.', too_long: 'That is too long. Make it shorter.', bad_phone: 'That does not look like a phone number.', phone_taken: 'That number already belongs to someone.',
   bad_link: 'Use a full web address that starts with https://', bad_repo: 'Write the repository as owner/name.', bad_path: 'That path will not work. Use letters, numbers, dots, dashes and slashes.', bad_amount: 'Write the amount as a number above zero.', bad_date: 'Pick a date.', bad_choice: 'Pick one of the choices.',
   bad_photo: 'That photo will not open. Use JPG, PNG or WebP.', too_big: 'That file is over 4 MB.', too_many: 'That is the most this item can hold.', bad_email: 'That does not look like an email address.', not_found: 'That is gone or has changed. Refresh the page.',
+  bad_ticket: 'That setup code is wrong or too old. Run connect.sql again to get a new one.', bad_code: 'That 6-digit code does not match. Wait for the next one and try again.', short_password: 'Use 12 letters or more.',
   not_waiting: 'That is no longer waiting. Refresh the page.', not_agreed: 'The client has not said yes to the price yet.', price_fixed: 'The client already agreed this price, so it cannot be changed.',
 }
 const say = (e: unknown) => SAYS[(e as { code?: string })?.code ?? ''] ?? SAYS.broken
@@ -23,13 +24,13 @@ type Run = (name: string, body?: unknown, told?: string) => Promise<any>
 
 export default function App() {
   const [state, setState] = useState<'loading' | 'out' | 'in' | 'off' | 'error'>('loading')
-  const [demo, setDemo] = useState<any>(null), [fault, setFault] = useState<unknown>(null)
+  const [demo, setDemo] = useState<any>(null), [setup, setSetup] = useState(false), [fault, setFault] = useState<unknown>(null)
   const [home, setHome] = useState<any>(null), [one, setOne] = useState<any>(null)
   const [at, setAt] = useState(location.hash.slice(1)), [toast, setToast] = useState(''), [login, setLogin] = useState<any>(null)
   const id = at.startsWith('client/') ? at.split('/')[1] : null
 
   const fail = useCallback(async (e: any) => {
-    if (e.code === 'signed_out') { setDemo((await get('status').catch(() => null))?.demo?.admin ?? null); smooth(() => { setHome(null); setOne(null); setState('out') }) }
+    if (e.code === 'signed_out') { const s = await get('status').catch(() => null); setDemo(s?.demo?.admin ?? null); setSetup(!!s?.setup); smooth(() => { setHome(null); setOne(null); setState('out') }) }
     else if (e.code === 'not_open') setState('off')
     else { setFault(e); setState((s) => (s === 'in' ? s : 'error')) }
   }, [])
@@ -61,7 +62,7 @@ export default function App() {
   if (state === 'loading') return <main className="shut"><Picture of="admin" /></main>
   if (state === 'off') return <main className="shut"><Picture of="admin" /><section className="door-card"><h1>Admin is not open yet</h1><p>No database is connected to this site.</p></section></main>
   if (state === 'error') return <main className="shut"><Picture of="admin" /><section className="door-card"><Problem>{say(fault)}</Problem><Act run={() => load()}>Try again</Act></section></main>
-  if (state === 'out') return <Door demo={demo} onIn={() => load(id, true)} />
+  if (state === 'out') return setup ? <Setup onIn={() => { setSetup(false); return load(id, true) }} /> : <Door demo={demo} onIn={() => load(id, true)} />
   const count = home.waiting.length + home.answered.length + home.requests.length + home.down.length + home.sending.filter((v: any) => v.status === 'failed' || v.delivery === 'manual').length
   return (
     <div className="office">
@@ -96,6 +97,41 @@ function Door({ demo, onIn }: { demo: any; onIn: () => void }) {
           <button className="b b-main" disabled={busy} aria-busy={busy}>{busy ? 'Checking' : 'Sign in'}</button>
         </form>
         {demo && <p className="demo">Preview with made-up clients. Password {demo.password}, code {demo.code}. <button type="button" onClick={async () => { const d = (await get('status')).demo.admin; setPassword(d.password); setCode(d.code) }}>Fill it in</button></p>}
+      </section>
+    </main>
+  )
+}
+
+/** Shown only while a real database has no admin yet. */
+function Setup({ onIn }: { onIn: () => void }) {
+  const [v, setV] = useState({ ticket: '', email: '', password: '', code: '' }), [key, setKey] = useState<{ secret: string; sealed: string; link: string } | null>(null)
+  const [busy, setBusy] = useState(false), [fault, setFault] = useState<unknown>(null)
+  const p = (name: keyof typeof v) => ({ required: true, value: v[name], onChange: (e: { target: { value: string } }) => setV({ ...v, [name]: e.target.value }) })
+  const go = async (e: { preventDefault: () => void }) => {
+    e.preventDefault(); setBusy(true); setFault(null)
+    try { if (!key) setKey(await post('admin.setup.start', { ticket: v.ticket })); else { await post('admin.setup.finish', { ...v, sealed: key.sealed }); onIn() } }
+    catch (x) { setFault(x) } finally { setBusy(false) }
+  }
+  return (
+    <main className="shut">
+      <Picture of="admin" />
+      <section className="door-card">
+        <h1>Set up your admin</h1>
+        <form className="stack" onSubmit={go}>
+          {!key ? (
+            <label className="f"><span>Setup code</span><input autoCapitalize="off" autoCorrect="off" spellCheck={false} {...p('ticket')} /></label>
+          ) : (
+            <>
+              <p className="help">In your authenticator app, add an account with this key. On a phone, <a href={key.link}>open it in the app</a>.</p>
+              <p><code className="key">{key.secret.match(/.{4}/g)!.join(' ')}</code></p>
+              <label className="f"><span>Your email</span><input type="email" autoComplete="username" {...p('email')} /></label>
+              <label className="f"><span>Choose a password (12 letters or more)</span><input type="password" autoComplete="new-password" minLength={12} {...p('password')} /></label>
+              <label className="f"><span>Code from the app</span><input className="code" inputMode="numeric" autoComplete="one-time-code" maxLength={7} {...p('code')} /></label>
+            </>
+          )}
+          <Problem>{fault ? say(fault) : null}</Problem>
+          <button className="b b-main" disabled={busy} aria-busy={busy}>{busy ? 'Checking' : key ? 'Create my admin' : 'Continue'}</button>
+        </form>
       </section>
     </main>
   )

@@ -23,10 +23,10 @@ const store = globalThis as { portalDb?: Promise<Run> }
 
 async function live(): Promise<Run> {
   const { default: pg } = await import('pg')
-  const pools = {
-    portal_client: new pg.Pool({ connectionString: process.env.CLIENT_DB_URL, max: 3, idleTimeoutMillis: 10_000 }),
-    portal_admin: new pg.Pool({ connectionString: process.env.ADMIN_DB_URL, max: 3, idleTimeoutMillis: 10_000 }),
-  }
+  // Supabase signs its own certificates, so its root is kept here and the server's identity is still checked.
+  const ca = await readFile(join(process.cwd(), 'portal/db/supabase-ca.crt'), 'utf8')
+  const pool = (url = '') => new pg.Pool({ connectionString: url, max: 3, idleTimeoutMillis: 10_000, ...(/\.supabase\.(com|co)[:/]/.test(url) ? { ssl: { ca } } : {}) })
+  const pools = { portal_client: pool(process.env.CLIENT_DB_URL), portal_admin: pool(process.env.ADMIN_DB_URL) }
   return async (role, session, work) => {
     const c = await pools[role].connect()
     try {

@@ -6,7 +6,7 @@ import { Fail, need } from './fail.js'
 import { runJobs, sendAlerts } from './jobs.js'
 import { checkLive } from './publish.js'
 import { keyed, same, sha256 } from './secrets.js'
-import { adminSignIn, adminSignOut, clientSignIn, clientSignOut, isAdmin } from './signin.js'
+import { adminSignIn, adminSignOut, clientSignIn, clientSignOut, isAdmin, needsAdmin, setupFinish, setupStart } from './signin.js'
 
 // The one address behind /client and /client/admin: /api/portal?do=<area>.<action>
 
@@ -44,7 +44,7 @@ async function route(r: Request, url: URL, ip: string): Promise<Response> {
   if (now === 'off') return what === 'status' ? json({ mode: now }) : json({ error: 'not_open' }, 503)
 
   if (r.method === 'GET') {
-    if (what === 'status') return json({ mode: now, ...(now === 'demo' ? { demo: await (await import('./demo.js')).demoSignIns() } : {}) })
+    if (what === 'status') return json({ mode: now, ...(now === 'demo' ? { demo: await (await import('./demo.js')).demoSignIns() } : { setup: await needsAdmin() }) })
     if (what === 'jobs') {
       const key = process.env.CRON_SECRET
       if (!key || !same(r.headers.get('authorization') ?? '', `Bearer ${key}`)) return json({ error: 'signed_out' }, 401)
@@ -106,6 +106,8 @@ async function route(r: Request, url: URL, ip: string): Promise<Response> {
     const b = await bodyOf(r)
     return json({}, 200, cookie('admin', https, await adminSignIn(b.password, b.code, ip), 12 * 3600))
   }
+  if (what === 'admin.setup.start') return json(await setupStart((await bodyOf(r)).ticket, ip))
+  if (what === 'admin.setup.finish') return json({}, 200, cookie('admin', https, await setupFinish(await bodyOf(r), ip), 12 * 3600))
   if (what === 'client.signout') { if (mine) await clientSignOut(mine); return json({}, 200, cookie('client', https, '', 0)) }
   if (what === 'admin.signout') { if (boss) await adminSignOut(boss); return json({}, 200, cookie('admin', https, '', 0)) }
 

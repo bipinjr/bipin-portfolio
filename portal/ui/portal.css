@@ -117,3 +117,5 @@ dialog { border: 0; padding: 0; color: var(--ink); background: var(--panel) } di
 ::view-transition-group(side), ::view-transition-group(foot-bar) { z-index: 5 } ::view-transition-group(pill) { z-index: 6 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after, *::backdrop { animation: none !important; transition: none !important } }
 .demo button { display: flex; align-items: center }
+.key { overflow-wrap: anywhere; user-select: all; font-size: 1.05rem; color: #fff }
+.door-card .help a { color: #fff; font-weight: 600 }

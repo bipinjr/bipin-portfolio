@@ -4,7 +4,7 @@ import { outside } from '../server/fail.js'
 import { handle } from '../server/index.js'
 import { checkSites, remindRenewals, sendAlerts } from '../server/jobs.js'
 import { checkLive, publish } from '../server/publish.js'
-import { hash, newTotpSecret, seal, totpNow, totpStep, unseal } from '../server/secrets.js'
+import { hash, seal, sha256, totpNow, totpStep, unseal } from '../server/secrets.js'
 import { sniff } from '../server/photos.js'
 import { check, normalPhone } from '../shared/fields.js'
 
@@ -87,11 +87,25 @@ export default async function run() {
 
   // ---- the one admin. The demo makes its own; a real database gets one the way the setup script does it.
   let password = 'island-demo'
-  const secret = live ? newTotpSecret() : unseal((await asAdmin((q) => q('select totp_secret from portal.admins')))[0].totp_secret)
+  let secret = live ? '' : unseal((await asAdmin((q) => q('select totp_secret from portal.admins')))[0].totp_secret)
   if (live) {
     password = 'a long made-up password'
+    // Made the way Bipin makes it on a hosted database: a ticket written by the owner, then the setup page.
     const { default: pg } = await import('pg'); const c = new pg.Client({ connectionString: process.env.OWNER_DB_URL }); await c.connect()
-    await c.query("insert into portal.admins (name, email, password_hash, totp_secret) values ('Owner', 'owner@example.com', $1, $2)", [await hash(password), seal(secret)]); await c.end()
+    await c.query("insert into portal.setup_tickets values ($1, now() + interval '1 day')", [sha256('made-up-ticket')]); await c.end()
+    const first = browser('10.0.0.7')
+    assert.equal(good(await first.get('do=status'), 'status').setup, true)
+    refused(await first.post('admin.setup.start', { ticket: 'guess' }), 401, 'bad_ticket', 'setup needs the ticket')
+    const k = good(await first.post('admin.setup.start', { ticket: 'made-up-ticket' }), 'start')
+    const done = { ticket: 'made-up-ticket', email: 'owner@example.com', password, sealed: k.sealed }
+    refused(await first.post('admin.setup.finish', { ...done, code: '000000' }), 401, 'bad_code', 'and a code from the app')
+    refused(await first.post('admin.setup.finish', { ...done, password: 'short', code: totpNow(k.secret) }), 400, 'short_password', 'and a long password')
+    secret = k.secret
+    good(await first.post('admin.setup.finish', { ...done, code: totpNow(secret) }), 'finish'); good(await first.get('do=admin.home'), 'signed in')
+    refused(await browser('10.0.0.6').post('admin.setup.start', { ticket: 'made-up-ticket' }), 401, 'bad_ticket', 'setup closes for good once the admin exists')
+    assert.equal(good(await first.get('do=status'), 'status').setup, false); ok('the admin can be made once from a browser')
+    // A code works once. Forget the one just used, so the sign-in checks below need not wait half a minute for the next.
+    const o = new pg.Client({ connectionString: process.env.OWNER_DB_URL }); await o.connect(); await o.query('update portal.admins set totp_last = 0'); await o.end()
   }
 
   const boss = browser('10.0.0.9')

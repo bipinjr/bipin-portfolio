@@ -1,7 +1,7 @@
 import { normalPhone } from '../shared/fields.js'
 import { asAdmin, asClient, mode } from './db.js'
 import { Fail } from './fail.js'
-import { keyed, matches, newToken, plainCode, sha256, totpStep, unseal } from './secrets.js'
+import { hash, keyed, matches, newToken, newTotpSecret, plainCode, seal, sha256, totpStep, unseal } from './secrets.js'
 
 export const phoneKey = (phone: string) => `phone:${keyed('tries', phone)}`
 const ipKey = (who: string, ip: string) => `${who}:${keyed('tries', ip)}`
@@ -47,6 +47,41 @@ export async function adminSignIn(password: unknown, code: unknown, ip: string) 
     if (!used.length) throw new Fail(401, 'wrong')
     await q("insert into portal.admin_sessions (token_hash, admin_id, expires_at) values ($1, $2, now() + interval '12 hours')", [sha256(token), admin.id])
     await q('select portal.clear_tries($1)', [ipKey('admin', ip)])
+  })
+  return token
+}
+
+// ---- making the one admin, once, with a setup code from portal/db/connect.sql
+
+async function ticket(raw: unknown, ip: string) {
+  const [{ a }] = await asAdmin((q) => q("select portal.allow_try($1, 10, '15 minutes', '15 minutes') as a", [ipKey('setup', ip)]))
+  if (!a) throw new Fail(429, 'locked')
+  const hashed = sha256(String(raw ?? '').trim().toLowerCase().slice(0, 100))
+  const [{ ok }] = await asAdmin((q) => q('select portal.ticket_ok($1) as ok', [hashed]))
+  if (!ok) throw new Fail(401, 'bad_ticket')
+  return hashed
+}
+export const needsAdmin = async () => !(await asAdmin((q) => q('select 1 from portal.admins'))).length
+
+export async function setupStart(raw: unknown, ip: string) {
+  await ticket(raw, ip)
+  const secret = newTotpSecret()
+  return { secret, sealed: seal(secret), link: `otpauth://totp/Client%20area?secret=${secret}&issuer=Client%20area` }
+}
+
+export async function setupFinish(b: { ticket?: unknown; email?: unknown; password?: unknown; sealed?: unknown; code?: unknown }, ip: string) {
+  const hashed = await ticket(b.ticket, ip)
+  const password = String(b.password ?? ''), email = String(b.email ?? '').trim().toLowerCase()
+  if (password.length < 12 || password.length > 200) throw new Fail(400, 'short_password')
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) throw new Fail(400, 'bad_email')
+  let step: number | null = null
+  try { step = totpStep(unseal(String(b.sealed)), String(b.code ?? '').replace(/\D/g, '')) } catch { /* not a secret we made */ }
+  if (step === null) throw new Fail(401, 'bad_code')
+  const stored = await hash(password), token = newToken()
+  await asAdmin(async (q) => {
+    const [{ made }] = await q('select portal.claim_admin($1, $2, $3, $4, $5) as made', [hashed, email, stored, String(b.sealed), step])
+    if (!made) throw new Fail(401, 'bad_ticket')
+    await q("insert into portal.admin_sessions (token_hash, admin_id, expires_at) select $1, id, now() + interval '12 hours' from portal.admins", [sha256(token)])
   })
   return token
 }

@@ -62,7 +62,7 @@
   "functions": {
     "api/portal.ts": {
       "maxDuration": 60,
-      "includeFiles": "{portal/db/schema.sql,portal/kit/site-kit.js,node_modules/@electric-sql/pglite/dist/*}"
+      "includeFiles": "{portal/db/schema.sql,portal/db/supabase-ca.crt,portal/kit/site-kit.js,node_modules/@electric-sql/pglite/dist/*}"
     }
   }
 }
