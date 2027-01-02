@@ -46,6 +46,10 @@ export default function App() {
   }, [id, fail])
   useEffect(() => { const f = () => setAt(location.hash.slice(1)); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
   useEffect(() => { load(id, true); scrollTo({ top: 0 }) }, [id])
+  // What a client just sent shows as soon as Bipin changes tab or comes back to the page.
+  const opened = useRef(at)
+  useEffect(() => { if (state === 'in' && at !== opened.current) load(); opened.current = at }, [at])
+  useEffect(() => { const f = () => { if (state === 'in' && document.visibilityState === 'visible') load() }; document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f) }, [state, load])
   const moving = [...(home?.sending ?? [])].some((v: any) => v.status === 'sent' || v.status === 'sending')
   useEffect(() => { const i = setInterval(() => { if (state === 'in' && document.visibilityState === 'visible' && !document.querySelector('dialog[open]')) load() }, moving ? 5000 : 60_000); return () => clearInterval(i) }, [moving, state, load])
 

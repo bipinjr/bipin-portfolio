@@ -59,8 +59,8 @@ input, select, textarea { width: 100%; min-height: 3rem; padding: .6rem .9rem; b
 .fill { display: grid; gap: .45rem } .fill li { display: flex; align-items: center; gap: .6rem; font-weight: 600; color: var(--soft) } .fill i { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 2px solid var(--line) } .fill i .icon { width: 1rem; height: 1rem; opacity: 0 } .tell[data-seen] .fill li:nth-child(-n+3) { color: var(--ink); transition: color .3s calc(var(--i) * .45s + .3s) } .tell[data-seen] .fill li:nth-child(-n+3) i { animation: ticked .3s calc(var(--i) * .45s + .3s) forwards } .tell[data-seen] .fill li:nth-child(-n+3) i .icon { animation: fade .3s calc(var(--i) * .45s + .3s) forwards }
 .bill { display: flex; justify-content: space-between; gap: 1rem; font-size: 1.25rem; color: var(--ink) !important } .flip { display: grid; justify-items: start } .flip span { grid-area: 1 / 1; border-radius: 999px; padding: .25rem .9rem; font-weight: 600; background: var(--tint); color: var(--wait) } .flip span:last-child { background: #dfeed8; color: var(--good); opacity: 0 } .tell[data-seen] .flip span:first-child { animation: fade-away .3s 1.4s forwards } .tell[data-seen] .flip span:last-child { animation: stamp .45s 1.5s var(--ease) forwards }
 @media (min-width: 60rem) {
-  .door .top { padding-inline: 2rem } .door-isle { height: calc(100svh - 3.6rem); box-shadow: none } .door-isle::after { content: ''; position: absolute; inset: 0 auto 0 0; width: min(46rem, 55%); background: linear-gradient(90deg, var(--paper) 35%, rgb(244 237 229 / .75) 60%, transparent); pointer-events: none; z-index: 1 }
-  .door-story { position: relative; z-index: 2; margin-top: calc(3.6rem - 100svh); width: min(36rem, 48%); pointer-events: none } .door-story > section { min-height: calc(100svh - 3.6rem); padding: 2rem 4vw; display: grid; align-content: center; margin: 0 } .door-story > section > * { pointer-events: auto } .door-card, .tell > div { margin: 0; width: min(25rem, 100%) } .door-card h1 { font-size: 3.4rem } .tell > div { background: var(--card); border: 1px solid var(--line); border-radius: 2rem; padding: 2rem; box-shadow: var(--lift) } .tell h2 { font-size: 2.5rem }
+  .door .top { padding-inline: 2rem } .door-isle { height: calc(100svh - 3.6rem); box-shadow: none } 
+  .door-story { position: relative; z-index: 2; margin-top: calc(3.6rem - 100svh); width: min(36rem, 48%); pointer-events: none } .door-story > section { min-height: calc(100svh - 3.6rem); padding: 2rem 4vw; display: grid; align-content: center; margin: 0 } .door-story > section > * { pointer-events: auto } .door-card, .tell > div { margin: 0; width: min(25rem, 100%) } .door-card h1 { font-size: 3rem } .door-card, .tell > div { background: var(--card); border: 1px solid var(--line); border-radius: 2rem; padding: 2rem; box-shadow: var(--lift) } .tell h2 { font-size: 2.5rem }
 }
 .shut { position: relative; min-height: 100dvh; display: grid; align-content: end; padding: 1rem } .shut > .isle, .shut > .picture { position: absolute; inset: 0; width: 100%; height: 100% } .shut > section { position: relative; z-index: 4; margin-inline: auto; background: var(--card); border: 1px solid var(--line); border-radius: 2rem; padding: 1.5rem; box-shadow: var(--lift); animation: up .5s var(--ease) } .shut .door-card h1 { font-size: 2rem }
 .picture { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(1.22) contrast(1.07) }
@@ -143,31 +143,32 @@ dialog { border: 0; padding: 0; color: var(--ink); background: var(--panel) } di
 .key { overflow-wrap: anywhere; user-select: all; font-size: 1.05rem }
 
 /* ---------------------------------------------------------------- invoices */
-.bill[open] { display: block }
-.bill { width: 100%; max-width: 100%; height: 100%; max-height: 100%; margin: 0; border: 0; padding: 1rem; background: var(--paper); color: var(--ink); overflow: auto }
-.bill-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; max-width: 46rem; margin: 0 auto 1rem }
-.bill-page { max-width: 46rem; margin: 0 auto 2rem; padding: clamp(1.25rem, 5vw, 3rem); background: #fff; border: 1px solid var(--line); border-radius: 1.25rem; box-shadow: var(--lift); overflow-wrap: anywhere }
-.bill-page header { display: flex; justify-content: space-between; align-items: start; gap: 1rem; border-bottom: 3px solid var(--tone); padding-bottom: 1rem }
-.bill-page h2 { margin: 0; font: italic 400 3rem/1 var(--serif); color: var(--tone) }
-.bill-page header p { margin: .4rem 0 0 }
-.bill-stamp { flex: none; border: 2px solid currentColor; border-radius: 99px; padding: .2rem .9rem; font-weight: 700; color: var(--bad) }
-.bill-stamp.is-paid { color: var(--good) }
-.bill-who { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem 2rem; margin-block: 1.25rem }
-.bill-page h3 { margin: 0 0 .25rem; font-size: .9rem; font-weight: 500; color: var(--soft) }
-.bill-who p { margin: 0 } .bill-who :is(strong, span) { display: block; white-space: pre-line }
-.bill-page table { width: 100%; border-collapse: collapse; margin-block: 1rem }
-.bill-page :is(th, td) { text-align: left; vertical-align: top; padding: .6rem 0; border-bottom: 1px solid var(--line) }
-.bill-page thead th { font-size: .9rem; font-weight: 500; color: var(--soft) }
-.bill-page .n { text-align: right; padding-left: .75rem; white-space: nowrap; font-variant-numeric: tabular-nums }
-.bill-page tfoot :is(th, td) { font-size: 1.3rem; font-weight: 700; border: 0 }
-.bill-page td small { display: block; color: var(--soft); white-space: pre-line }
-.bill-page .lines { white-space: pre-line; margin-top: 0 }
+.inv[open] { display: block }
+.inv { width: 100%; max-width: 100%; height: 100%; max-height: 100%; margin: 0; border: 0; padding: 1rem; background: var(--paper); color: var(--ink); overflow: auto }
+.inv-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; max-width: 46rem; margin: 0 auto 1rem }
+.inv-page { max-width: 46rem; margin: 0 auto 2rem; padding: clamp(1.25rem, 5vw, 3rem); background: #fff; border: 1px solid var(--line); border-radius: 1.25rem; box-shadow: var(--lift); overflow-wrap: anywhere }
+.inv-page header { display: flex; justify-content: space-between; align-items: start; gap: 1rem; border-bottom: 3px solid var(--tone); padding-bottom: 1rem }
+.inv-page h2 { margin: 0; font: italic 400 3rem/1 var(--serif); color: var(--tone) }
+.inv-page header p { margin: .4rem 0 0 }
+.inv-stamp { flex: none; border: 2px solid currentColor; border-radius: 99px; padding: .2rem .9rem; font-weight: 700; color: var(--bad) }
+.inv-stamp.is-paid { color: var(--good) }
+.inv-who { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem 2rem; margin-block: 1.25rem }
+.inv-page h3 { margin: 0 0 .25rem; font-size: .9rem; font-weight: 500; color: var(--soft) }
+.inv-who p { margin: 0 } .inv-who :is(strong, span) { display: block; white-space: pre-line }
+.inv-page table { width: 100%; border-collapse: collapse; margin-block: 1rem }
+.inv-page :is(th, td) { text-align: left; vertical-align: top; padding: .6rem 0; border-bottom: 1px solid var(--line) }
+.inv-page thead th { font-size: .9rem; font-weight: 500; color: var(--soft) }
+.inv-page .n { text-align: right; padding-left: .75rem; white-space: nowrap; font-variant-numeric: tabular-nums }
+.inv-page tfoot :is(th, td) { font-size: 1.3rem; font-weight: 700; border: 0 }
+.inv-page td small { display: block; color: var(--soft); white-space: pre-line }
+.inv-page .lines { white-space: pre-line; margin-top: 0 }
 @media print {
   @page { margin: 12mm }
-  html:has(.bill), body:has(> .bill) { background: #fff; min-height: 0 }
-  body:has(> .bill) > :not(.bill) { display: none !important }
-  .bill[open] { position: static; inset: auto; width: 100%; max-width: none; height: auto; max-height: none; padding: 0; overflow: visible; background: #fff }
-  .bill::backdrop, .bill-bar { display: none }
-  .bill-page { max-width: none; margin: 0; padding: 0; border: 0; box-shadow: none }
+  html:has(.inv), body:has(> .inv) { background: #fff; min-height: 0 }
+  body:has(> .inv) > :not(.inv) { display: none !important }
+  .inv[open] { position: static; inset: auto; width: 100%; max-width: none; height: auto; max-height: none; padding: 0; overflow: visible; background: #fff }
+  .inv::backdrop, .inv-bar { display: none }
+  .inv-page { max-width: none; margin: 0; padding: 0; border: 0; box-shadow: none }
 }
 .details { margin: 1rem 0 1.25rem } .details > div { padding: .6rem 0; border-top: 1px solid var(--line) } .details dt { font-size: .9rem; color: var(--soft) } .details dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere }
+.dock[data-none]::before { display: none }

@@ -23,17 +23,17 @@ export function InvoiceSheet({ inv, charge, receipt, onClose }: { inv: any; char
     return () => { document.title = title; d.close() }
   }, [])
   return createPortal(
-    <dialog ref={ref} className="bill" aria-label={`${kind} ${inv.number}`} onCancel={(e) => { e.preventDefault(); onClose() }}>
-      <div className="bill-bar">
+    <dialog ref={ref} className="inv" aria-label={`${kind} ${inv.number}`} onCancel={(e) => { e.preventDefault(); onClose() }}>
+      <div className="inv-bar">
         <button type="button" className="b b-main" onClick={() => print()}>Print or save as PDF</button>
         <button type="button" className="b b-quiet" onClick={onClose}>Close</button>
       </div>
-      <article className="bill-page">
+      <article className="inv-page">
         <header>
           <div><h2>{kind}</h2><p>No. {inv.number}<br />{day(inv.issued_on)}</p></div>
-          <p className={`bill-stamp${paid ? ' is-paid' : ''}`}>{inv.cancelled_on ? 'Cancelled' : paid ? 'Paid' : 'Not paid'}</p>
+          <p className={`inv-stamp${paid ? ' is-paid' : ''}`}>{inv.cancelled_on ? 'Cancelled' : paid ? 'Paid' : 'Not paid'}</p>
         </header>
-        <div className="bill-who">
+        <div className="inv-who">
           <section><h3>From</h3><p><strong>{from.name}</strong>{[from.address, from.phone, from.email, from.pan && `PAN ${from.pan}`].filter(Boolean).map((x) => <span key={x}>{x}</span>)}</p></section>
           <section><h3>To</h3><p><strong>{to.name}</strong>{to.address && <span>{to.address}</span>}</p></section>
         </div>

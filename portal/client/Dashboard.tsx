@@ -54,7 +54,7 @@ export function Dashboard({ data, load, put, onOut }: { data: any; load: () => P
   }, [place])
 
   const menu = (list: PlaceId[]) => list.map((p) => (
-    <button key={p} type="button" aria-current={place === p || (list === THUMB && p === 'home' && !THUMB.includes(place)) ? 'page' : undefined} onClick={() => go(p)}><Icon name={p} /><span>{t(wordOf(p))}</span></button>
+    <button key={p} type="button" aria-current={place === p ? 'page' : undefined} onClick={() => go(p)}><Icon name={p} /><span>{t(wordOf(p))}</span></button>
   ))
   const Page = { website: Website, progress: Progress, needs: Needs, visits: Visits, payments: Payments, ask: Ask }[place as 'website']
   return (
@@ -79,7 +79,7 @@ export function Dashboard({ data, load, put, onOut }: { data: any; load: () => P
       )}
       <div className="foot-bar">
         <SendBar {...{ site, data, t, load, say }} />
-        <nav className="dock" aria-label={t('main')} style={{ ['--at' as string]: Math.max(0, THUMB.indexOf(place)) }}>{menu(THUMB)}</nav>
+        <nav className="dock" data-none={!THUMB.includes(place) || undefined} aria-label={t('main')} style={{ ['--at' as string]: Math.max(0, THUMB.indexOf(place)) }}>{menu(THUMB)}</nav>
       </div>
       {toast && <Toast text={toast} onGone={() => say('')} />}
     </div>
@@ -115,7 +115,7 @@ function Home({ data, load, put, say, site, go, card, open, title, onOut, sites 
   return (
     <main className="home">
       <div className="hero-isle" style={named(!card, 'place')}>
-        <Isle pins={(Object.keys(PLACES) as Exclude<PlaceId, 'home'>[]).map((p) => ({ spot: PLACES[p].spot, label: t(PLACES[p].word), go: () => open(p) }))} say={{ spot: 'plaza', line: t('say_home') }} />
+        <Isle pins={(Object.keys(PLACES) as Exclude<PlaceId, 'home'>[]).map((p) => ({ spot: PLACES[p].spot, label: t(PLACES[p].word), go: () => open(p) }))} say={{ spot: 'plaza', line: t(matchMedia('(max-width: 59.99rem)').matches ? 'say_home_phone' : 'say_home') }} />
       </div>
       <header className="hero">
         <h1 ref={title} tabIndex={-1}><Title>{t('hello', { name: data.me?.person_name ?? data.client.name })}</Title></h1>
