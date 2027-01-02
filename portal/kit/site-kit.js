@@ -7,6 +7,10 @@
 ;(function () {
   var me = document.currentScript, home = new URL(me.dataset.home, location.href).origin, site = me.dataset.site
 
+  // ---- a festival offer shows only between its two dates: <p data-offer data-from="2027-10-01" data-to="2027-10-05" hidden>
+  var now = new Date(), today = [now.getFullYear(), ('0' + (now.getMonth() + 1)).slice(-2), ('0' + now.getDate()).slice(-2)].join('-')
+  document.querySelectorAll('[data-offer]').forEach(function (el) { el.hidden = !(el.dataset.from && today >= el.dataset.from && today <= el.dataset.to) })
+
   // ---- counting
   function tell(kind) {
     try { navigator.sendBeacon(home + '/api/portal?do=hit', JSON.stringify({ site: site, kind: kind })) } catch (e) { /* counting must never break the page */ }
@@ -24,6 +28,7 @@
   // ---- editing
   var on = false
   function show(el, value) {
+    if (value && typeof value.text === 'string' && el.hasAttribute('data-offer')) { el.textContent = value.text; el.hidden = !value.text; return }
     if (value && typeof value === 'object' && !Array.isArray(value)) {
       var img = el.matches('img') ? el : el.querySelector('img')
       if (img && /^(https?:|data:image\/|\/)/.test(value.src || '')) { img.removeAttribute('srcset'); img.src = value.src; img.alt = value.alt || '' }

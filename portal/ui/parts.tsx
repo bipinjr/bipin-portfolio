@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { limitOf, type Kind, type Photo, type Rules } from '../shared/fields'
 import type { T } from '../client/words'
-import { photoUrl, send, shrink } from './api'
+import { photoUrl, send, shrink, when } from './api'
 import { SCENES, type Scene } from './pictures'
 import { still } from './smooth'
 
@@ -79,6 +79,7 @@ export function Value({ kind, value, rules, t, admin, short }: { kind: Kind; val
   if (value === null || value === undefined || value === '' || (Array.isArray(value) && !value.length)) return <span className="faint">{t('empty_value')}</span>
   if (kind === 'photo') return <img loading="lazy" className={short ? 'thumb' : 'shot'} src={photoUrl(value, admin)} alt={value.alt ?? ''} />
   if (kind === 'photo_list') return short ? <span>{t('photos_n', { n: value.length })}</span> : <span className="shots">{value.map((p: Photo, i: number) => <img key={i} className="thumb" src={photoUrl(p, admin)} alt={p.alt ?? ''} />)}</span>
+  if (kind === 'offer') return value.text ? <span>{value.text}<small className="when">{when(value.from)} {t('offer_to')} {when(value.to)}</small></span> : <span className="faint">{t('offer_none')}</span>
   if (kind === 'rows') return short ? <span>{t('rows_n', { n: value.length })}</span> : (
     <table className="rows"><thead><tr>{(rules?.columns ?? []).map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
       <tbody>{value.map((r: string[], i: number) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody></table>
@@ -106,6 +107,8 @@ function PhotoPick({ value, upload, onChange, onBusy, onError, t, admin, big }: 
     </label>
   )
 }
+
+const BANNERS = ['Diwali', 'Ugadi', 'Dasara', 'Sankranti', 'Eid', 'Christmas', 'New Year', 'Opening']
 
 /** The right input for each kind of item. `onChange` also gets the picked photo file, to show it straight away. */
 export function Edit({ field, value, onChange, onBusy, onError, t, admin }: { field: Field; value: any; onChange: (v: any, local?: Blob) => void; onBusy: (b: boolean) => void; onError: (e: unknown) => void; t: T; admin?: boolean }) {
@@ -136,6 +139,22 @@ export function Edit({ field, value, onChange, onBusy, onError, t, admin }: { fi
           </div>
         ))}
         {list.length < max && <PhotoPick value={null} onChange={(p) => onChange([...list, p])} {...shared} />}
+      </div>
+    )
+  }
+  if (kind === 'offer') {
+    const v = { text: '', from: '', to: '', ...value }
+    const today = new Date(Date.now() + 19_800_000).toISOString().slice(0, 10)
+    const week = new Date(Date.parse(today) + 6 * 86_400_000).toISOString().slice(0, 10)
+    const on = (patch: object) => onChange({ ...v, from: v.from || today, to: v.to || week, ...patch })
+    return (
+      <div className="stack">
+        {help}
+        <div className="banners" role="group" aria-label={t('offer_pick')}>{BANNERS.map((b) => <button key={b} type="button" className="b" aria-pressed={v.text.startsWith(`${b} offer`)} onClick={() => on({ text: `${b} offer: ask us about it` })}>{b}</button>)}</div>
+        <label className="f"><span>{t('offer_text')}</span><input value={v.text} maxLength={max} onChange={(e) => on({ text: e.target.value })} /></label>
+        <div className="row"><label className="f grow"><span>{t('offer_from')}</span><input type="date" value={v.from} onChange={(e) => on({ from: e.target.value })} /></label>
+          <label className="f grow"><span>{t('offer_until')}</span><input type="date" value={v.to} min={v.from} onChange={(e) => on({ to: e.target.value })} /></label></div>
+        {v.text && <button type="button" className="b b-quiet" onClick={() => onChange({ text: '', from: '', to: '' })}>{t('offer_stop')}</button>}
       </div>
     )
   }

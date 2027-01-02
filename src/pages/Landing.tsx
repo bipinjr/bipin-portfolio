@@ -1,3 +1,4 @@
+import Reviews from '../components/Reviews'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import Clouds, { type CloudCtl } from '../components/Clouds'
@@ -114,6 +115,7 @@ export default function Landing() {
       {gate && <Gate leaving={phase !== 'intro'} skipping={skip} onEnter={enter} onSkip={skipAhead} />}
       <Island phase={phase} fast={fast} skip={skip} onLanded={() => setPhase('done')} />
       <Visitors />
+      <Reviews />
     </>
   )
 }

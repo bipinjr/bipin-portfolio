@@ -5,7 +5,7 @@ import { Act, Icon, Toast } from '../ui/parts'
 import { hostOf, Isle } from '../ui/Isle'
 import { smooth, still } from '../ui/smooth'
 import { Arrow, Title } from './Door'
-import { Install, LaunchDay, Tour, useTour } from './Extras'
+import { Install, LaunchDay, Review, Tour, useTour } from './Extras'
 import { SendBar } from './SendBar'
 import { Ask, Needs, Payments, Progress, Quote, stageName, Visits, Website } from './pages'
 import { ALL, PLACES, THUMB, wordOf, type PlaceId } from './places'
@@ -140,6 +140,7 @@ function Home({ data, load, put, say, site, go, card, open, title, onOut, sites 
           <span className="card-text" style={named(card === p, 'place-body')}><small>{hostOf(PLACES[p].spot).name}</small><b>{t(PLACES[p].word)}</b><span>{facts[p]}</span><Arrow /></span>
         </button>
       ))}
+      <Review {...{ data, site, t, load, say }} />
       <footer className="built">
         <p>{t('built')}</p>
         <div className="row"><a href="/" target="_blank" rel="noopener">{t('built_more')}</a><button type="button" onClick={() => go('ask')}>{t('ask_h')}</button></div>

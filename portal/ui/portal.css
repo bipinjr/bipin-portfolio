@@ -185,3 +185,8 @@ dialog { border: 0; padding: 0; color: var(--ink); background: var(--panel) } di
 .poster-open { justify-self: start }
 .poster { text-align: center } .inv-page .poster h2 { font-size: 3.2rem; line-height: 1.1 } .poster p { font-size: 1.4rem; margin-block: .75rem } .poster img { width: min(100%, 22rem); image-rendering: pixelated } .inv-page .poster .url { font-size: 1.1rem; font-weight: 600 }
 .install { display: grid; justify-items: center; gap: .4rem; margin-block: .75rem }
+
+/* ---------------------------------------------------------------- offers and reviews */
+.banners { display: flex; flex-wrap: wrap; gap: .4rem } .banners .b[aria-pressed='false']:hover { background: transparent; color: var(--ink) } .banners .b[aria-pressed='true'] { background: var(--ink); color: var(--paper) }
+.when { display: block; color: var(--soft) }
+.review { grid-column: 1 / -1 } .check { display: flex; align-items: flex-start; gap: .6rem } .check input { flex: none; width: 1.4rem; height: 1.4rem; margin: .1rem 0 0; accent-color: var(--tone) }

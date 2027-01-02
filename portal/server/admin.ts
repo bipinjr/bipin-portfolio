@@ -52,6 +52,7 @@ export const home = () =>
   asAdmin(async (q) => {
     const all = (sql: string) => rows(q, sql)
     return {
+      reviews: await all("select id, client_id, person, business, body, may_show, status from portal.reviews where status <> 'declined' order by created_at desc"),
       business: (await all('select name, address, phone, email, pan, pay_to from portal.business'))[0],
       emailReady: !!(process.env.RESEND_API_KEY && process.env.ALERT_EMAIL),
       publishReady: mode() === 'demo' || !!process.env.PUBLISH_GITHUB_TOKEN,
@@ -254,6 +255,7 @@ const actions: Record<string, Action> = {
     done(await q(`update portal.charges set status = $2, due_on = coalesce($3::date, due_on), paid_on = case when $2 = 'paid' then coalesce($4::date, (now() at time zone 'Asia/Kolkata')::date) end
       where id = $1 and ($2 = 'cancelled' or status in ('agreed', 'due', 'paid')) returning id`, [id(b.id), status, day(b.due_on), day(b.paid_on)]))
   },
+  'review.set': async (q, b) => done(await q('update portal.reviews set status = $2, decided_at = now() where id = $1 returning id', [id(b.id), oneOf(b.status, ['approved', 'declined'])])),
   // ---- invoices
   'invoice.make': async (q, b) => ({ invoice: (await q('select portal.issue_invoice($1) as id', [id(b.charge)]))[0].id }),
   'invoice.cancel': async (q, b) => need((await q('select portal.cancel_invoice($1, $2) as ok', [id(b.id), words(b.reason, 300)]))[0].ok || null),

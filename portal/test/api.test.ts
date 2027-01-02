@@ -316,6 +316,25 @@ export default async function run() {
     refused(await A.post('client.invoice.make', { charge: asked }), 404, 'not_found', 'nor through the server')
   }
 
+  // ---- offers and reviews
+  {
+    const site = (await see(a.client)).sites[0].id
+    good(await boss.post('admin.field.add', { site, label: 'Festival offer', kind: 'offer' }), 'offer item')
+    const field = (await see(a.client)).fields.find((f: any) => f.kind === 'offer').id
+    refused(await A.post('client.save', { field, value: { text: 'Diwali offer', from: '2027-11-05', to: '2027-11-01' } }), 400, 'bad_date', 'an offer cannot end before it starts')
+    good(await A.post('client.save', { field, value: { text: 'Diwali offer', from: '2027-11-01', to: '2027-11-05' } }), 'offer')
+    assert.equal(good(await A.post('client.send', { site }), 'send').sent >= 1, true)
+    const w = (await see(a.client)).waiting.find((c: any) => c.kind === 'offer'); assert.ok(w); ok('a festival offer waits for approval like any change')
+
+    const shown = async () => good(await browser('10.0.0.9').get('do=reviews'), 'reviews').reviews.filter((r: any) => r.business === 'Test Bakery' || r.business === 'Test Garage')
+    good(await A.post('client.review', { body: 'Made-up words from A', may_show: true }), 'review A'); good(await B.post('client.review', { body: 'Made-up words from B', may_show: false }), 'review B')
+    assert.equal((await shown()).length, 0); ok('a review is not public until Bipin approves it')
+    assert.deepEqual(good(await A.get('do=client.home'), 'A').reviews.map((r: any) => r.body), ['Made-up words from A']); ok('each client sees only their own words')
+    for (const r of good(await boss.get('do=admin.home'), 'home').reviews.filter((r: any) => r.status === 'waiting')) good(await boss.post('admin.review.set', { id: r.id, status: 'approved' }), 'approve')
+    assert.deepEqual((await shown()).map((r: any) => [r.business, r.person, r.body]), [['Test Bakery', 'Meera', 'Made-up words from A']]); ok('and one a client did not allow never shows')
+    await assert.rejects(asAdmin((q) => q('update portal.reviews set body = $1', ['x'])), /permission denied/); ok('nor can a client’s words be edited')
+  }
+
   // ---- closing the door
   good(await boss.post('admin.login.code', { id: (await see(a.client)).logins[0].id }), 'new code'); refused(await A.get('do=client.home'), 401, 'signed_out', 'a new code signs that person out everywhere')
   good(await boss.post('admin.client.save', { id: b.client, name: 'Test Garage', status: 'paused' }), 'pause'); refused(await B.get('do=client.home'), 401, 'signed_out', 'pausing a client closes their dashboard at once')

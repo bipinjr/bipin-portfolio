@@ -151,7 +151,7 @@ create table portal.site_fields (
   help       text not null default '',
   section    text not null default '',
   position   int  not null default 0,
-  kind       text not null check (kind in ('text', 'long_text', 'phone', 'email', 'link', 'rows', 'photo', 'photo_list')),
+  kind       text not null check (kind in ('text', 'long_text', 'phone', 'email', 'link', 'rows', 'photo', 'photo_list', 'offer')),
   rules      jsonb not null default '{}',                           -- {"max": 80}, {"columns": ["Item", "Price"]}
   value      jsonb not null default 'null',                         -- latest approved value
   unique (site_id, key),
@@ -347,6 +347,19 @@ create table portal.invoices (
   foreign key (charge_id, client_id) references portal.charges (id, client_id)
 );
 create unique index on portal.invoices (charge_id) where cancelled_on is null;
+
+-- A client's own words about the work. It reaches the portfolio only if they allow it and Bipin then approves it.
+create table portal.reviews (
+  id         uuid primary key default gen_random_uuid(),
+  client_id  uuid not null unique references portal.clients on delete cascade,
+  person     text not null,
+  business   text not null,
+  body       text not null check (length(body) between 1 and 600),
+  may_show   boolean not null default false,
+  status     text not null default 'waiting' check (status in ('waiting', 'approved', 'declined')),
+  created_at timestamptz not null default now(),
+  decided_at timestamptz
+);
 
 create table portal.renewals (
   id           uuid primary key default gen_random_uuid(),
@@ -690,6 +703,21 @@ language sql security definer set search_path = '' as $$
   select exists (select 1 from done);
 $$;
 
+create function portal.add_review(p_body text, p_may_show boolean) returns void
+language sql security definer set search_path = '' as $$
+  insert into portal.reviews (client_id, person, business, body, may_show)
+  select c.id, l.person_name, c.name, btrim(p_body), coalesce(p_may_show, false)
+    from portal.clients c, portal.sessions s join portal.client_logins l on l.id = s.login_id
+   where c.id = portal.me() and s.token_hash = nullif(current_setting('portal.session', true), '') and s.client_id = c.id
+  on conflict (client_id) do nothing;
+$$;
+
+-- All the public may see of any client: words they allowed and Bipin approved.
+create function portal.public_reviews() returns table (person text, business text, body text)
+language sql stable security definer set search_path = '' as $$
+  select r.person, r.business, r.body from portal.reviews r where r.status = 'approved' and r.may_show order by r.decided_at desc limit 6;
+$$;
+
 create function portal.my_login() returns table (person_name text, language text)
 language sql stable security definer set search_path = '' as $$
   select l.person_name, l.language from portal.sessions s join portal.client_logins l on l.id = s.login_id
@@ -798,7 +826,7 @@ begin
     execute format('create policy admin_all on portal.%I for all to portal_admin using (true) with check (true)', t);
   end loop;
   foreach t in array array['sites', 'site_stages', 'site_updates', 'site_fields', 'site_versions', 'photos', 'changes',
-    'site_edits', 'ai_turns', 'needs', 'need_files', 'work_requests', 'charges', 'invoices', 'renewals', 'site_stats'] loop
+    'site_edits', 'ai_turns', 'needs', 'need_files', 'work_requests', 'charges', 'invoices', 'reviews', 'renewals', 'site_stats'] loop
     execute format('create policy own_read on portal.%I for select to portal_client using (client_id = (select portal.me()))', t);
   end loop;
 end $$;
@@ -827,6 +855,10 @@ grant update (password_hash, totp_secret, totp_last) on portal.admins to portal_
 -- Invoices are only ever made and cancelled by the two functions above: never edited, never removed, never renumbered.
 revoke insert, update, delete on portal.invoices, portal.invoice_counters from portal_admin;
 revoke insert, delete on portal.business from portal_admin;
+-- A client's words are never edited for them.
+revoke insert, update on portal.reviews from portal_admin;
+grant update (status, decided_at) on portal.reviews to portal_admin;
+grant select on portal.reviews to portal_client;
 
 -- Named columns only: no notes, repository names, error text, phone numbers or hashes.
 grant select (id, name, free_changes) on portal.clients to portal_client;
@@ -846,7 +878,7 @@ grant update (new_value, status) on portal.changes to portal_client;
 grant delete on portal.changes to portal_client;
 
 revoke execute on all functions in schema portal from public;
-grant execute on function portal.me(), portal.send_drafts(uuid) to portal_client;
+grant execute on function portal.me(), portal.send_drafts(uuid), portal.add_review(text, boolean), portal.public_reviews() to portal_client;
 grant execute on function portal.allow_try(text, int, interval, interval), portal.clear_tries(text),
   portal.find_login(text), portal.open_session(uuid, text), portal.close_session(text) to portal_client;
 grant execute on function portal.agree_charge(uuid), portal.refuse_charge(uuid), portal.my_login(), portal.set_language(text),

@@ -42,6 +42,9 @@ async function route(r: Request, url: URL, ip: string): Promise<Response> {
   const jar = cookies(r)
   const mine = jar[nameOf('client', https)], boss = jar[nameOf('admin', https)]
 
+  // For the portfolio's own page: only words a client allowed and Bipin approved.
+  if (what === 'reviews' && r.method === 'GET')
+    return json(now === 'off' ? { reviews: [] } : { reviews: await asClient('', (q) => q('select * from portal.public_reviews()')), example: now === 'demo' })
   if (now === 'off') return what === 'status' ? json({ mode: now }) : json({ error: 'not_open' }, 503)
 
   if (r.method === 'GET') {

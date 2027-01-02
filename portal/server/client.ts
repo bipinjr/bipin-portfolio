@@ -28,6 +28,7 @@ export async function home(s: string) {
       files: await all('select id, need_id, name from portal.need_files order by created_at'),
       requests: await all('select id, site_id, body, status, reply, created_at from portal.work_requests order by created_at desc limit 30'),
       charges: await all(`select id, label, detail, amount_paise, status, due_on, paid_on, change_id, work_request_id from portal.charges where status <> 'cancelled' order by created_at desc`),
+      reviews: await all('select body, may_show, status from portal.reviews'),
       invoices: await all('select id, charge_id, number, issued_on, data, replaces, cancelled_on, cancel_reason from portal.invoices order by fy desc, seq desc'),
       renewals: await all('select id, site_id, kind, label, renews_on, amount_paise from portal.renewals order by renews_on'),
       stats: await all(`select site_id, day, visits, enquiries from portal.site_stats
@@ -69,6 +70,7 @@ const actions: Record<string, (q: Query, b: any) => Promise<unknown>> = {
     const [s] = await rows(q, 'select id, client_id from portal.sites where id = $1', [id(b.site)])
     await q('insert into portal.work_requests (site_id, client_id, body) values ($1, $2, $3)', [need(s).id, s.client_id, words(b.body, 4000)])
   },
+  review: async (q, b) => void (await q('select portal.add_review($1, $2)', [words(b.body, 600), b.may_show === true])),
   price: async (q, b) => need((await q(`select portal.${b.agree === true ? 'agree' : 'refuse'}_charge($1) as ok`, [id(b.charge)]))[0].ok || null),
 }
 export const clientActions = Object.keys(actions)

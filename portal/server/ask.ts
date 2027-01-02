@@ -56,7 +56,7 @@ export async function ask(session: string, body: { site?: unknown; prompt?: unkn
     // The database only shows this client's own items, whatever site id was sent.
     const fields = (await rows(q, `select f.id, f.key, f.label, f.kind, f.rules,
         coalesce((select c.new_value from portal.changes c where c.field_id = f.id and c.status in ('draft', 'waiting') order by c.created_at desc limit 1), f.value) as value
-      from portal.site_fields f where f.site_id = $1 and f.kind not in ('photo', 'photo_list') order by f.position, f.label limit 60`, [site]))
+      from portal.site_fields f where f.site_id = $1 and f.kind not in ('photo', 'photo_list', 'offer') order by f.position, f.label limit 60`, [site]))
     need(fields.length > 0, 'not_found')
     const [{ turn }] = await q('select portal.start_ai_turn($1, null, $2, $3) as turn', [site, prompt, RESERVE])
     return { fields, turn: turn as string, who: keyed('ai-user', me) }

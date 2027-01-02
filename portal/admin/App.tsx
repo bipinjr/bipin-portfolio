@@ -68,7 +68,7 @@ export default function App() {
   if (state === 'off') return <main className="shut"><Picture of="admin" /><section className="door-card"><h1>Admin is not open yet</h1><p>No database is connected to this site.</p></section></main>
   if (state === 'error') return <main className="shut"><Picture of="admin" /><section className="door-card"><Problem>{say(fault)}</Problem><Act run={() => load()}>Try again</Act></section></main>
   if (state === 'out') return setup ? <Setup onIn={() => { setSetup(false); return load(id, true) }} /> : <Door demo={demo} onIn={() => load(id, true)} />
-  const count = home.waiting.length + home.answered.length + home.requests.length + home.down.length + home.sending.filter((v: any) => v.status === 'failed' || v.delivery === 'manual').length
+  const count = home.reviews.filter((r: any) => r.status === 'waiting').length + home.waiting.length + home.answered.length + home.requests.length + home.down.length + home.sending.filter((v: any) => v.status === 'failed' || v.delivery === 'manual').length
   return (
     <div className="office">
       <aside className="rail">
@@ -212,7 +212,8 @@ const Link = ({ x, tab }: { x: any; tab?: string }) => <a href={`#client/${x.cli
 
 function Todo({ h, quick, run }: { h: any; quick: Run; run: Run }) {
   const stuck = h.sending.filter((v: any) => v.status === 'failed' || v.delivery === 'manual'), going = h.sending.filter((v: any) => !stuck.includes(v))
-  const none = !h.waiting.length && !h.down.length && !stuck.length && !h.answered.length && !h.requests.length
+  const asking = h.reviews.filter((r: any) => r.status === 'waiting'), shown = h.reviews.filter((r: any) => r.status === 'approved' && r.may_show)
+  const none = !asking.length && !h.waiting.length && !h.down.length && !stuck.length && !h.answered.length && !h.requests.length
   const sites = [...new Set<string>(h.waiting.map((c: any) => c.site_id))]
   return (
     <>
@@ -232,6 +233,9 @@ function Todo({ h, quick, run }: { h: any; quick: Run; run: Run }) {
       {going.length > 0 && <section><h3>Going up now</h3><ul className="notes">{going.map((v: any) => <li key={v.id}><p><Link x={v} /></p><small>Sent. Waiting for the site to show it.</small></li>)}</ul></section>}
       {h.renewals.length > 0 && <section><h3>Renewals in the next 30 days</h3><ul className="money">{h.renewals.map((r: any) => <li key={r.id}><span><Link x={r} tab="money" />: {r.label}<small>{when(r.renews_on)}</small></span>{r.amount_paise && <b>{rupees(r.amount_paise)}</b>}</li>)}</ul></section>}
       {h.unpaid.length > 0 && <section><h3>Not paid yet</h3><ul className="money">{h.unpaid.map((r: any) => <li key={r.id}><span><Link x={r} tab="money" />: {r.label}<small>{r.due_on ? `Due ${when(r.due_on)}` : 'No due date'}</small></span><b>{rupees(r.amount_paise)}</b></li>)}</ul></section>}
+      {asking.length > 0 && <section><h3>Reviews to check</h3><ul className="notes">{asking.map((r: any) => <li key={r.id}><p>{r.body}</p><small>{r.person}, {r.business}. {r.may_show ? 'They allow it on your website.' : 'For you only: they did not allow it on your website.'}</small>
+        <div className="row">{r.may_show && <Act kind="main" run={() => quick('review.set', { id: r.id, status: 'approved' }, 'On your portfolio')}>Put on my portfolio</Act>}<Act kind="quiet" run={() => quick('review.set', { id: r.id, status: 'declined' })}>{r.may_show ? 'Don’t show it' : 'Done'}</Act></div></li>)}</ul></section>}
+      {shown.length > 0 && <section><h3>On your portfolio</h3><ul className="notes">{shown.map((r: any) => <li key={r.id}><p>{r.body}</p><small>{r.person}, {r.business}</small><div className="row"><Act kind="quiet" run={() => quick('review.set', { id: r.id, status: 'declined' }, 'Taken off')}>Take it off</Act></div></li>)}</ul></section>}
       {!h.emailReady && <p className="help">Alert emails are not set up yet, so news only shows here.</p>}
     </>
   )
@@ -331,7 +335,7 @@ function Changes({ d, run, quick, site, here }: P) {
   )
 }
 
-const KIND: Record<string, string> = { text: 'Short text', long_text: 'Long text', phone: 'Phone number', email: 'Email', link: 'Web link', rows: 'List, such as prices', photo: 'Photo', photo_list: 'Several photos' }
+const KIND: Record<string, string> = { text: 'Short text', long_text: 'Long text', phone: 'Phone number', email: 'Email', link: 'Web link', rows: 'List, such as prices', photo: 'Photo', photo_list: 'Several photos', offer: 'Festival offer, with dates' }
 
 function Content({ d, run, quick, site, here }: P) {
   const fields = d.fields.filter(here), [open, setOpen] = useState<any>(null)

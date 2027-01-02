@@ -272,3 +272,13 @@ Everything before its step is built and tested without it. Keys go into the host
 - Once made, an invoice cannot be edited or removed. A wrong one is cancelled and a new one takes a new number.
 - Titled "Invoice", with no GST line. The GST setting in the database is held off until Bipin registers.
 - Business details, PAN and payment details are typed in admin under "My invoice details". Never put real ones in this repository.
+
+## Around the dashboard
+
+- **First visit.** Jr walks a new client round the six places once on each phone. It is remembered on the phone only.
+- **Add to phone.** `/client` has its own web manifest, so it opens from the home screen like an app.
+- **Counter poster.** A QR code of the site's address, made in the browser, to print.
+- **Last 30 days.** Visits, calls and changes done, as one picture to share or save.
+- **Launch day.** For two weeks after the Live step is done: fireworks and a card to share.
+- **Festival offers.** An item of kind `offer` (words, from, until). It is a change like any other, so it waits for approval. A site shows it with `<p data-offer data-from data-to hidden>` and the site kit keeps it hidden outside the dates.
+- **Reviews.** One per client, after launch. It is public only if the client allowed it and Bipin approved it, through `portal.public_reviews()`. Nobody can edit a client's words. On a preview the portfolio labels them as made-up examples.

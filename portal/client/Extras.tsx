@@ -1,9 +1,10 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import qrcode from 'qrcode-generator'
 import { PrintSheet } from '../ui/Invoice'
-import { Icon } from '../ui/parts'
+import { post } from '../ui/api'
+import { Act, Icon } from '../ui/parts'
 import { PLACES, type PlaceId } from './places'
-import type { T } from './words'
+import { wrong, type T } from './words'
 
 // ---------------------------------------------------------------- the first visit
 
@@ -96,6 +97,28 @@ export function LaunchDay({ data, site, t }: { data: any; site: any; t: T }) {
       <h2>{t('launch_h').split('*').map((p, i) => (i % 2 ? <em key={i}>{p}</em> : p))}</h2>
       <p>{t('launch_p')}</p>
       <button type="button" className="b b-main" onClick={share}>{t('launch_share')}</button>
+    </section>
+  )
+}
+
+// ---------------------------------------------------------------- a few words after launch
+
+export function Review({ data, site, t, load, say }: { data: any; site: any; t: T; load: () => Promise<any>; say: (s: string) => void }) {
+  const [text, setText] = useState(''), [show, setShow] = useState(false)
+  const launched = data.stages.some((s: any) => s.site_id === site?.id && s.title.toLowerCase() === 'live' && s.state === 'done')
+  const mine = data.reviews[0]
+  if (!site || !(launched || new URLSearchParams(location.search).has('launch'))) return null
+  const words = mine && t(mine.status === 'approved' && mine.may_show ? 'review_approved' : mine.status === 'waiting' ? 'review_waiting' : 'review_declined')
+  return (
+    <section className="panel review">
+      <h2>{t('review_h')}</h2>
+      {mine ? <p role="status">{words}</p> : (
+        <div className="stack">
+          <label className="f"><span>{t('review_label')}</span><textarea rows={3} maxLength={600} value={text} onChange={(e) => setText(e.target.value)} /></label>
+          <label className="check"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /><span>{t('review_show')}</span></label>
+          <Act kind="main" disabled={!text.trim()} done={t('sent_short')} after={load} run={async () => { try { await post('client.review', { body: text, may_show: show }) } catch (e) { say(wrong(t, e)); return false } }}>{t('review_send')}</Act>
+        </div>
+      )}
     </section>
   )
 }

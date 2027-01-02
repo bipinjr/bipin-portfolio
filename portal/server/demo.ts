@@ -42,6 +42,7 @@ export async function seed(q: Query) {
     ['hours', 'Visit', 'Opening hours', 'text', 'Monday to Saturday, 10 to 6', { max: 80 }],
     ['phone', 'Visit', 'Phone number', 'phone', '+91 00000 00001', null],
     ['prices', 'Prices', 'Price list', 'rows', [['Blouse stitching', '₹450'], ['Saree fall and pico', '₹120'], ['Trouser alteration', '₹150']], { columns: ['Work', 'Price'], max: 20 }],
+    ['festival_offer', 'Offers', 'Festival offer', 'offer', { text: '', from: '', to: '' }, null],
   ])
   await q("insert into portal.site_updates (site_id, client_id, body, created_at) values ($1, $2, 'The home page is ready. Please check the prices and opening hours.', now() - interval '1 day')", [s, c])
   await q("insert into portal.needs (site_id, client_id, title, detail) values ($1, $2, 'Two or three photos of finished blouses', 'Phone photos are fine. Daylight, plain wall behind.')", [s, c])
@@ -57,6 +58,7 @@ export async function seed(q: Query) {
 
   const [s2, c2] = await add('Blue Kite Tuition', 'Ravi', PEOPLE.ravi, 'https://bluekite.example', null)
   await stages(s2, c2, 2)
+  await q("insert into portal.reviews (client_id, person, business, body, may_show, status, decided_at) values ($1, 'A made-up teacher', 'Blue Kite Tuition', 'An example review: parents can now find our class timings without calling.', true, 'approved', now())", [c2])
   await fields(s2, c2, [
     ['headline', 'Top of the page', 'Headline', 'text', 'Maths and science for classes 8 to 10', { max: 70 }],
     ['about', 'Top of the page', 'About the classes', 'long_text', 'Small evening batches of ten, with a test every second Saturday.', { max: 300 }],
@@ -88,6 +90,7 @@ export async function demoSite(siteId: string, origin: string) {
 b{font-size:1.2rem}h1{font-size:clamp(2rem,7vw,3.6rem);line-height:1.08;margin:.3em 0;font-weight:500;max-width:14em}img{width:100%;height:clamp(12rem,42vw,24rem);object-fit:cover;display:block}a{color:#9a3412}
 .two{display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}h2{font-size:1rem;font-weight:400;color:#9a3412;margin:0 0 .3rem}td{padding:.6rem 0;border-bottom:1px solid #ecd9bd}td:last-child{text-align:right}table{width:100%;border-collapse:collapse}</style>
 <header><b>${esc(v.name)}</b><a href="tel:${esc(String(c.phone).replace(/\s/g, ''))}" data-edit="phone">${esc(c.phone)}</a></header>
+${c.festival_offer ? `<p data-edit="festival_offer" data-offer data-from="${esc(c.festival_offer.from)}" data-to="${esc(c.festival_offer.to)}" hidden style="margin:0;padding:.8rem 1.5rem;text-align:center;background:#9a3412;color:#fff">${esc(c.festival_offer.text)}</p>` : ''}
 <section><h1 data-edit="headline">${esc(c.headline)}</h1><p data-edit="about" style="white-space:pre-line;max-width:38em">${esc(c.about)}</p></section>
 ${c.cover ? `<div data-edit="cover"><img src="${cover}" alt="${esc(c.cover.alt)}"></div>` : ''}
 <section class="two"><div><h2>Open</h2><p data-edit="hours" style="margin:0">${esc(c.hours)}</p></div>
