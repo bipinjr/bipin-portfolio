@@ -16,7 +16,9 @@ type Save = { id: string; pieces: number }
 // The cache can hand back an old copy of an entry that was overwritten a moment ago. So every save is a new entry with
 // the next number, and a server only ever moves forward. `latest` is a hint for a server that has fallen far behind.
 export class Shared {
-  private at = 0
+  /** The save this server is on, and the newest one a browser says it has seen. */
+  at = 0
+  seen = 0
   private line: Promise<unknown> = Promise.resolve()
   constructor(private db: PGlite, private box: Box, private name: string) {}
 
@@ -33,7 +35,10 @@ export class Shared {
 
   /** Takes over what another server saved. */
   private async pull() {
-    const save = await this.newer()
+    let save = await this.newer()
+    // News takes a moment to reach every server. Wait for what this visitor already saw, up to three seconds.
+    for (let i = 0; i < 30 && (save?.n ?? this.at) < this.seen; i++) { await new Promise((ok) => setTimeout(ok, 100)); save = await this.newer() }
+    if ((save?.n ?? this.at) < this.seen) this.seen = 0
     if (!save) return
     const parts = await Promise.all(Array.from({ length: save.pieces }, (_, i) => this.box.get(`${this.name}:${save.id}:${i}`).catch(() => null)))
     // If a part is gone, what is in memory here counts, and the next save goes after this one.

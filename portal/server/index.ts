@@ -2,7 +2,7 @@ import { isId } from '../shared/fields.js'
 import * as admin from './admin.js'
 import * as client from './client.js'
 import { waitUntil } from '@vercel/functions'
-import { aiReady, asClient, mode, wake } from './db.js'
+import { aiReady, asClient, caughtUpTo, lastSave, mode, wake } from './db.js'
 import { Fail, need } from './fail.js'
 import { runJobs, sendAlerts } from './jobs.js'
 import { checkLive } from './publish.js'
@@ -152,6 +152,13 @@ const fromDatabase: [RegExp, number, string][] = [
 ]
 
 export async function handle(r: Request, ip: string): Promise<Response> {
+  caughtUpTo(cookies(r)['__Host-demo-save'])
+  const out = await answer(r, ip), save = lastSave()
+  if (save) out.headers.append('set-cookie', `__Host-demo-save=${save}; Path=/; HttpOnly; Secure; SameSite=Lax`)
+  return out
+}
+
+async function answer(r: Request, ip: string): Promise<Response> {
   try {
     return await route(r, new URL(r.url), ip)
   } catch (e) {
