@@ -6,7 +6,7 @@ import type { Props } from './Dashboard'
 import { FieldPanel, TapEditor } from './Editing'
 import { wrong, type T, type Word } from './words'
 
-/** The five usual stages are shown in the client's language. One with a name of its own is shown as written. */
+/** The five usual stages are shown in plain words. One with a name of its own is shown as written. */
 const STAGE: Record<string, Word> = { plan: 's_plan', design: 's_design', build: 's_build', review: 's_review', live: 's_live' }
 export const stageName = (s: any, t: T) => { const w = STAGE[s.title.toLowerCase()]; return w ? t(w) : s.title }
 
@@ -17,7 +17,7 @@ const useWide = () => {
   return wide
 }
 
-export function Progress({ t, lang, data, site }: Props) {
+export function Progress({ t, data, site }: Props) {
   const here = (x: any) => x.site_id === site.id
   const updates = data.updates.filter(here)
   return (
@@ -26,14 +26,14 @@ export function Progress({ t, lang, data, site }: Props) {
         <ol className="track">
           {data.stages.filter(here).map((s: any) => (
             <li key={s.id} data-state={s.state} aria-current={s.state === 'doing' ? 'step' : undefined}>
-              <b>{stageName(s, t)}</b><small>{s.state === 'doing' ? t('stage_doing') : s.state === 'done' && s.done_on ? t('stage_done', { date: when(s.done_on, lang) }) : ''}</small>
+              <b>{stageName(s, t)}</b><small>{s.state === 'doing' ? t('stage_doing') : s.state === 'done' && s.done_on ? t('stage_done', { date: when(s.done_on) }) : ''}</small>
             </li>
           ))}
         </ol>
       </section>
       <section className="panel">
         <h2>{t('updates')}</h2>
-        {updates.length ? <ul className="notes">{updates.slice(0, 20).map((u: any) => <li key={u.id}><p>{u.body}</p><time dateTime={u.created_at}>{when(u.created_at, lang)}</time></li>)}</ul> : <p className="faint">{t('no_updates')}</p>}
+        {updates.length ? <ul className="notes">{updates.slice(0, 20).map((u: any) => <li key={u.id}><p>{u.body}</p><time dateTime={u.created_at}>{when(u.created_at)}</time></li>)}</ul> : <p className="faint">{t('no_updates')}</p>}
       </section>
     </div>
   )
@@ -42,7 +42,7 @@ export function Progress({ t, lang, data, site }: Props) {
 /** Each digit rolls into place. Only digits: letters of Indian scripts join up, so they cannot be split. */
 const Roll = ({ n }: { n: number }) => <b className="roll">{[...n.toLocaleString('en-IN')].map((c, i) => <span key={i} style={{ '--i': i } as CSSProperties}>{c}</span>)}</b>
 
-export function Visits({ t, lang, data, site }: Props) {
+export function Visits({ t, data, site }: Props) {
   const stats = data.stats.filter((s: any) => s.site_id === site.id)
   const [at, setAt] = useState<number | null>(null)
   if (!stats.length) return <section className="panel"><p className="lead">{t('visits_none')}</p></section>
@@ -57,10 +57,10 @@ export function Visits({ t, lang, data, site }: Props) {
       <section className="panel">
         <h2>{t('per_day')}</h2>
         <figure className="chart">
-          <figcaption aria-live="off">{at === null ? t('busiest', { date: when(most.day, lang), n: most.n }) : `${when(days[at].day, lang)}: ${t('visits', { n: days[at].n })}`}</figcaption>
+          <figcaption aria-live="off">{at === null ? t('busiest', { date: when(most.day), n: most.n }) : `${when(days[at].day)}: ${t('visits', { n: days[at].n })}`}</figcaption>
           <div className="bars" aria-hidden="true" onPointerMove={pick} onPointerDown={pick} onPointerLeave={(e) => e.pointerType === 'mouse' && setAt(null)}>{days.map((d, i) => <span key={d.day} data-on={at === i || undefined} style={{ '--h': d.n / top, '--i': i } as CSSProperties} />)}</div>
-          <div className="ends" aria-hidden="true"><span>{when(days[0].day, lang)}</span><span>{when(days[29].day, lang)}</span></div>
-          <div className="hide"><table><tbody>{days.map((d) => <tr key={d.day}><th scope="row">{when(d.day, lang)}</th><td>{d.n}</td></tr>)}</tbody></table></div>
+          <div className="ends" aria-hidden="true"><span>{when(days[0].day)}</span><span>{when(days[29].day)}</span></div>
+          <div className="hide"><table><tbody>{days.map((d) => <tr key={d.day}><th scope="row">{when(d.day)}</th><td>{d.n}</td></tr>)}</tbody></table></div>
         </figure>
       </section>
     </div>
@@ -186,7 +186,7 @@ export function Website({ t, data, load, put, say, site }: Props) {
   const [saves, setSaves] = useState(0)
   const { free_changes: all, free_used: used } = data.client
   if (!fields.length) return <section className="panel"><p className="lead">{t('no_fields')}</p></section>
-  const panel = open && <FieldPanel key={`${open.id} ${saves}`} field={open} {...{ data, t, load, put, say }} onDone={() => (wide ? setSaves((n) => n + 1) : setOpen(null))} />
+  const panel = open && <FieldPanel key={`${open.id} ${saves} ${JSON.stringify(standing(open, data, t).value)}`} field={open} {...{ data, t, load, put, say }} onDone={() => (wide ? setSaves((n) => n + 1) : setOpen(null))} />
   return (
     <>
       {data.ai && <AskBox {...{ site, t, load, say }} />}
@@ -224,7 +224,7 @@ export function Website({ t, data, load, put, say, site }: Props) {
   )
 }
 
-export function Payments({ t, lang, data }: Props) {
+export function Payments({ t, data }: Props) {
   const of = (...s: string[]) => data.charges.filter((c: any) => s.includes(c.status))
   const list = (title: string, items: any[], line: (c: any) => string) => items.length > 0 && (
     <section className="panel"><h2>{title}</h2><ul className="money">{items.map((c) => <li key={c.id}><span>{c.label}{line(c) && <small>{line(c)}</small>}</span><b>{rupees(c.amount_paise)}</b></li>)}</ul></section>
@@ -232,10 +232,10 @@ export function Payments({ t, lang, data }: Props) {
   const due = of('due')
   return (
     <div className="pair">
-      <section className="panel">{due.length ? <><h2>{t('owed')}</h2><ul className="money big">{due.map((c: any) => <li key={c.id}><span>{c.label}{c.due_on && <small>{t('due', { date: when(c.due_on, lang) })}</small>}</span><b>{rupees(c.amount_paise)}</b></li>)}</ul><p className="help">{t('pay_note')}</p></> : <p className="lead">{t('no_charges')}</p>}</section>
+      <section className="panel">{due.length ? <><h2>{t('owed')}</h2><ul className="money big">{due.map((c: any) => <li key={c.id}><span>{c.label}{c.due_on && <small>{t('due', { date: when(c.due_on) })}</small>}</span><b>{rupees(c.amount_paise)}</b></li>)}</ul><p className="help">{t('pay_note')}</p></> : <p className="lead">{t('no_charges')}</p>}</section>
       {list(t('agreed'), of('agreed'), () => '')}
-      {data.renewals.length > 0 && <section className="panel"><h2>{t('renewals')}</h2><ul className="money">{data.renewals.map((r: any) => <li key={r.id}><span>{r.label}<small>{t('renews', { date: when(r.renews_on, lang) })}</small></span>{r.amount_paise && <b>{rupees(r.amount_paise)}</b>}</li>)}</ul></section>}
-      {list(t('paid'), of('paid'), (c) => t('paid_on', { date: when(c.paid_on, lang) }))}
+      {data.renewals.length > 0 && <section className="panel"><h2>{t('renewals')}</h2><ul className="money">{data.renewals.map((r: any) => <li key={r.id}><span>{r.label}<small>{t('renews', { date: when(r.renews_on) })}</small></span>{r.amount_paise && <b>{rupees(r.amount_paise)}</b>}</li>)}</ul></section>}
+      {list(t('paid'), of('paid'), (c) => t('paid_on', { date: when(c.paid_on) }))}
     </div>
   )
 }

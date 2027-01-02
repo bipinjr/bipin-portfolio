@@ -228,9 +228,6 @@ export default async function run() {
   h = good(await A.get('do=client.home'), 'home'); assert.deepEqual(h.stats.map((s: any) => [s.visits, s.enquiries]), [[1, 1]]); ok('one person is one visit a day, and robots are not counted')
 
   assert.match(String(h.stats[0].day), /^\d{4}-\d\d-\d\d/); ok('visits come with their day')
-  for (const language of ['kn', 'hi', 'te', 'ta', 'en']) { good(await A.post('client.language', { language }), language); assert.equal(good(await A.get('do=client.home'), 'home').me.language, language) }
-  ok('all five languages are kept for the person')
-  refused(await A.post('client.language', { language: 'xx' }), 400, 'not_found', 'a language that is not offered is refused')
 
   // ---- site down, renewals, emails
   let up = true; const mail: any[] = []; let mailWorks = false

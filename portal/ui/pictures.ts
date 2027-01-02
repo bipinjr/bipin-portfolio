@@ -5,7 +5,7 @@
 // `at` is the part that stays in view when the picture is cropped. All three use the home page's island for now.
 
 export type Scene = { still: string; video?: string; at: string }
-const island: Scene = { still: '/images/places/island.webp', video: '/video/island-loop-light.mp4', at: '60% 50%' }
+const island: Scene = { still: '/images/places/island.webp', video: '/video/island-loop.mp4', at: '60% 50%' }
 
 export const SCENES = {
   'client-login': island,

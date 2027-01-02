@@ -1,4 +1,4 @@
-import { check, isId, isLang, type Kind, type Rules } from '../shared/fields.js'
+import { check, isId, type Kind, type Rules } from '../shared/fields.js'
 import { asClient, mode, rows, type Query } from './db.js'
 import { Fail, need } from './fail.js'
 import { checkFile } from './photos.js'
@@ -69,10 +69,6 @@ const actions: Record<string, (q: Query, b: any) => Promise<unknown>> = {
     await q('insert into portal.work_requests (site_id, client_id, body) values ($1, $2, $3)', [need(s).id, s.client_id, words(b.body, 4000)])
   },
   price: async (q, b) => need((await q(`select portal.${b.agree === true ? 'agree' : 'refuse'}_charge($1) as ok`, [id(b.charge)]))[0].ok || null),
-  language: async (q, b) => {
-    if (!isLang(b.language)) throw new Fail(400, 'not_found')
-    await q('select portal.set_language($1)', [b.language])
-  },
 }
 export const clientActions = Object.keys(actions)
 /** Actions after which Bipin may be waiting for an email. */

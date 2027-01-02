@@ -1,35 +1,22 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { get, post } from '../ui/api'
-import { Act, Picture, Problem } from '../ui/parts'
+import { Isle } from '../ui/Isle'
+import { Act, Problem } from '../ui/parts'
 import { smooth } from '../ui/smooth'
-import { isLang } from '../shared/fields'
 import { Dashboard } from './Dashboard'
-import { Door, FirstLanguage } from './Door'
-import { learn, speak, wrong, type Lang } from './words'
-
-const KEY = 'client-language'
-const stored = (): Lang | null => { try { const l = localStorage.getItem(KEY); return isLang(l) ? l : null } catch { return null } }
+import { Door } from './Door'
+import { t, wrong } from './words'
 
 export default function App() {
-  const [lang, setLang] = useState<Lang>('en'), [chosen, setChosen] = useState(() => !!stored())
   const [data, setData] = useState<any>(null)
   const [state, setState] = useState<'loading' | 'out' | 'in' | 'off' | 'error'>('loading')
   const [demo, setDemo] = useState<any>(null)
   const [fault, setFault] = useState<unknown>(null)
-  const t = useMemo(() => speak(lang), [lang])
 
-  const choose = useCallback(async (l: Lang, save = true) => {
-    await learn(l)
-    smooth(() => { setLang(l); setChosen(true) })
-    document.documentElement.lang = l
-    try { localStorage.setItem(KEY, l) } catch { /* private window */ }
-    if (save) post('client.language', { language: l }).catch(() => {})
-  }, [])
   const load = useCallback(async () => {
     try {
       const h = await get('client.home')
       smooth(() => { setData(h); setState('in') }, state !== 'in')
-      return h
     } catch (e: any) {
       if (e.code === 'signed_out') {
         const s = await get('status').catch(() => null)
@@ -42,14 +29,7 @@ export default function App() {
   /** Shows a change at once. The next load brings what the server really has. */
   const put = useCallback((change: (d: any) => void) => setData((d: any) => { const n = structuredClone(d); change(n); return n }), [])
 
-  useEffect(() => {
-    (async () => {
-      const l = stored()
-      if (l) { await learn(l); setLang(l); document.documentElement.lang = l }
-      const h = await load()
-      if (h?.me && h.me.language !== l) await choose(h.me.language, false)
-    })()
-  }, [])
+  useEffect(() => { load() }, [])
 
   // Look again every few seconds while something is on its way to the site, less often while something waits for Bipin,
   // and whenever the client comes back to this page.
@@ -64,18 +44,18 @@ export default function App() {
   }, [state, moving, waiting, load])
 
   if (state === 'loading') return <Waiting />
-  if (state === 'off') return <main className="shut"><Picture of="client-login" /><section className="door-card"><h1>{t('not_open')}</h1></section></main>
-  if (state === 'error') return <main className="shut"><Picture of="client-login" /><section className="door-card"><Problem>{wrong(t, fault)}</Problem><Act run={load}>{t('retry')}</Act></section></main>
-  if (state === 'out') return chosen
-    ? <Door t={t} lang={lang} choose={(l) => choose(l, false)} demo={demo} onIn={async () => { const h = await load(); if (h?.me && h.me.language !== lang) await choose(lang) }} />
-    : <FirstLanguage choose={(l) => choose(l, false)} />
-  return <Dashboard t={t} lang={lang} choose={choose} data={data} load={load} put={put} onOut={async () => { await post('client.signout').catch(() => {}); history.replaceState(null, '', location.pathname); await load() }} />
+  if (state === 'off') return <Shut><h1>{t('not_open')}</h1></Shut>
+  if (state === 'error') return <Shut><Problem>{wrong(t, fault)}</Problem><Act run={load}>{t('retry')}</Act></Shut>
+  if (state === 'out') return <Door demo={demo} onIn={load} />
+  return <Dashboard data={data} load={load} put={put} onOut={async () => { await post('client.signout').catch(() => {}); history.replaceState(null, '', location.pathname); await load() }} />
 }
+
+const Shut = ({ children }: { children: React.ReactNode }) => <main className="shut"><Isle /><section className="door-card">{children}</section></main>
 
 /** The shape of the first screen, so nothing jumps when the real one takes its place. */
 const Waiting = () => (
-  <div className="desk" data-place="home" aria-busy="true">
-    <div className="side" />
-    <main className="home ghost"><div className="hero" /><div className="panel" />{[1, 2, 3, 4].map((n) => <div key={n} className="card" />)}</main>
+  <div className="desk" aria-busy="true">
+    <header className="top" />
+    <main className="home ghost"><div className="hero-isle" /><div className="panel" />{[1, 2, 3].map((n) => <div key={n} className="card" />)}</main>
   </div>
 )

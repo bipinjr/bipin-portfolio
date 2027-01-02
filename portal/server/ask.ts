@@ -30,7 +30,7 @@ const answer = betaJSONSchemaOutputFormat({
         },
       },
     },
-    note: { type: 'string', description: 'One or two short, plain sentences to the owner, in their language' },
+    note: { type: 'string', description: 'One or two short, plain sentences to the owner, in English' },
   },
 })
 
@@ -38,9 +38,7 @@ const SYSTEM = `You help a small business owner in India change the words on the
 You get the items they are allowed to change, each with its key, name, kind and current value, and then what they asked for.
 Return new values only for items their request calls for, and give each one in full, not just the changed part. Keep their facts: never invent a price, a time, a phone number, an address, an offer or a claim they did not give you. Write the website text in the language the item is already written in unless they ask otherwise.
 If they ask for something these items cannot do (a new page, a photo, colours, layout), change nothing for that part and say in the note that they can ask Bipin under "Ask for more". If something they want is missing a fact, say which one.
-The note is written to the owner in the language named below, in everyday words.`
-
-const LANGUAGE: Record<string, string> = { en: 'English', kn: 'Kannada', hi: 'Hindi', te: 'Telugu', ta: 'Tamil' }
+The note is written to the owner in plain, everyday English.`
 
 export async function ask(session: string, body: { site?: unknown; prompt?: unknown }) {
   need(aiReady(), 'not_found')
@@ -50,7 +48,7 @@ export async function ask(session: string, body: { site?: unknown; prompt?: unkn
   const site = need(isId(body.site) && body.site)
 
   // First the limits, in a transaction of their own, so nothing stays open while Claude thinks.
-  const { fields, language, turn, who } = await asClient(session, async (q) => {
+  const { fields, turn, who } = await asClient(session, async (q) => {
     const [{ me }] = await q('select portal.me() as me')
     need(me, 'signed_out', 401)
     const [{ fine }] = await q("select portal.allow_try($1, 20, '1 hour', '1 hour') as fine", [`ai:${keyed('tries', me)}`])
@@ -60,9 +58,8 @@ export async function ask(session: string, body: { site?: unknown; prompt?: unkn
         coalesce((select c.new_value from portal.changes c where c.field_id = f.id and c.status in ('draft', 'waiting') order by c.created_at desc limit 1), f.value) as value
       from portal.site_fields f where f.site_id = $1 and f.kind not in ('photo', 'photo_list') order by f.position, f.label limit 60`, [site]))
     need(fields.length > 0, 'not_found')
-    const [login] = await rows(q, 'select language from portal.my_login()')
     const [{ turn }] = await q('select portal.start_ai_turn($1, null, $2, $3) as turn', [site, prompt, RESERVE])
-    return { fields, language: LANGUAGE[login?.language] ?? 'English', turn: turn as string, who: keyed('ai-user', me) }
+    return { fields, turn: turn as string, who: keyed('ai-user', me) }
   })
 
   // Only the server's admin role can correct what a turn cost, so nothing done as the client can lower its own bill.
@@ -79,7 +76,7 @@ export async function ask(session: string, body: { site?: unknown; prompt?: unkn
       fallbacks: 'default',
       metadata: { user_id: who },
       system: SYSTEM,
-      messages: [{ role: 'user', content: `Write the note in ${language}.\n\nItems:\n${JSON.stringify(items).slice(0, 30_000)}\n\nWhat they asked for:\n${prompt}` }],
+      messages: [{ role: 'user', content: `Items:\n${JSON.stringify(items).slice(0, 30_000)}\n\nWhat they asked for:\n${prompt}` }],
       output_config: { effort: 'low', format: answer },
     })
   } catch (e) {

@@ -3,6 +3,7 @@ import { check } from '../shared/fields'
 import { asDataUrl, photoUrl, post } from '../ui/api'
 import { Act, Edit, Problem, type Field } from '../ui/parts'
 import { standing } from './pages'
+import { SendBar } from './SendBar'
 import { wrong, type T } from './words'
 
 const NEW = 'new'
@@ -79,6 +80,7 @@ export function TapEditor({ site, fields, data, t, load, put, say, onClose }: { 
   return (
     <dialog ref={ref} className="tap" aria-label={t('tap_h')} onCancel={(e) => { e.preventDefault(); open ? leave() : onClose() }}>
       <header className="tap-top"><Act run={onClose}>{t('back')}</Act><p role="status">{t(state === 'ready' ? 'tap_hint' : state === 'wait' ? 'tap_wait' : 'tap_no')}</p></header>
+      <SendBar {...{ site, data, t, load, say }} />
       <div className="tap-body">
         <iframe ref={frame} title={site.name} src={site.open_url} sandbox={ours ? 'allow-scripts' : 'allow-scripts allow-same-origin'} referrerPolicy="strict-origin" />
         {open && (

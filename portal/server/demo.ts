@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { file } from './admin.js'
 import { asAdmin, rows, type Query } from './db.js'
 import { hash, newTotpSecret, seal, totpNow, unseal } from './secrets.js'
 
@@ -71,7 +72,13 @@ export async function demoSite(siteId: string, origin: string) {
   const [v] = await asAdmin((q) => rows(q, `select v.content, v.number, s.name from portal.site_versions v join portal.sites s on s.id = v.site_id
     where v.site_id = $1 and (v.status = 'live' or v.live_at is not null) order by v.number desc limit 1`, [siteId]))
   if (!v) return null
-  const c = v.content, src = (p: any) => esc(p?.photo ? `/api/portal?demo-photo=${p.photo}` : p?.src)
+  const c = v.content
+  const inline = async (p: any) => {
+    const f = p?.photo ? await file('photos', p.photo) : null
+    if (f) return `data:${f.mime};base64,${Buffer.from(f.data).toString('base64')}`
+    return p?.src?.endsWith('demo=cloth') ? `data:image/svg+xml;base64,${Buffer.from(cloth()).toString('base64')}` : String(p?.src ?? '')
+  }
+  const cover = c.cover ? esc(await inline(c.cover)) : ''
   const kit = await readFile(join(process.cwd(), 'portal/kit/site-kit.js'), 'utf8')
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(v.name)}</title>
 <style>*{box-sizing:border-box}body{margin:0;font:17px/1.55 Georgia,serif;color:#33201a;background:#fff8ec}header,section{max-width:60rem;margin:auto;padding:1.5rem}header{display:flex;justify-content:space-between;align-items:center;gap:1rem}
@@ -79,7 +86,7 @@ b{font-size:1.2rem}h1{font-size:clamp(2rem,7vw,3.6rem);line-height:1.08;margin:.
 .two{display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}h2{font-size:1rem;font-weight:400;color:#9a3412;margin:0 0 .3rem}td{padding:.6rem 0;border-bottom:1px solid #ecd9bd}td:last-child{text-align:right}table{width:100%;border-collapse:collapse}</style>
 <header><b>${esc(v.name)}</b><a href="tel:${esc(String(c.phone).replace(/\s/g, ''))}" data-edit="phone">${esc(c.phone)}</a></header>
 <section><h1 data-edit="headline">${esc(c.headline)}</h1><p data-edit="about" style="white-space:pre-line;max-width:38em">${esc(c.about)}</p></section>
-${c.cover ? `<div data-edit="cover"><img src="${src(c.cover)}" alt="${esc(c.cover.alt)}"></div>` : ''}
+${c.cover ? `<div data-edit="cover"><img src="${cover}" alt="${esc(c.cover.alt)}"></div>` : ''}
 <section class="two"><div><h2>Open</h2><p data-edit="hours" style="margin:0">${esc(c.hours)}</p></div>
 ${Array.isArray(c.prices) ? `<div><h2>Prices</h2><table data-edit="prices">${c.prices.map((r: string[]) => `<tr>${r.map((x) => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table></div>` : ''}</section>
 <script data-home="${esc(origin)}" data-site="${esc(siteId)}">${kit.replace(/<\//g, '<\\/')}</script></html>`

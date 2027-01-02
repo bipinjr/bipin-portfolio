@@ -108,7 +108,6 @@ All twelve are wanted and built.
 | **Needed from you** | Bipin lists what is missing, such as "Your logo". The client answers or uploads a photo or PDF, and Bipin marks it done. | Only that client and Bipin can open the files |
 | **WhatsApp login message** | Making a code shows a button that opens WhatsApp with the message written | It has to be at that moment, because a code cannot be read again later. Bipin still presses send. |
 | **Before and after, with undo** | Both are shown side by side before approving. Any older version can be published again with one tap. | Undo makes a new version, so nothing is lost. Items added to the site since then stay as they are. It covers words and photos; a layout change is undone in GitHub. |
-| **Five languages** | Kannada, English, Hindi, Telugu and Tamil. The first visit asks in all five, and the choice is kept for each person. | Written by machine, so someone fluent should read each before launch: see [translations-to-check.md](translations-to-check.md). What clients and Bipin type is not translated. |
 | **Payments and renewals** | What is quoted, agreed, due and paid, and when each domain and hosting plan renews | A record only. It takes no money, so UPI or bank transfer carries on as now. |
 | **Email when a client sends something** | One email to Bipin covering everything waiting from that client, not one for each item | Needs a free Resend account. Alerts are queued, so if email is down they go out later. |
 | **Free change limit** | A monthly number for each client. Approved changes count; declined ones do not, and Bipin can excuse any. Both see "3 of 5 used". | Past the limit, admin asks Bipin for a price. Once a change has a price, it cannot go out until the client agrees to it. |
@@ -163,24 +162,24 @@ These are estimates at Claude Opus 5.6 prices ($4 per million tokens in, $20 out
 
 ## Look
 
-The dashboard is the same floating island as the home page. **Each part of it is a place on the island,** with its own picture and its own deep colour, so a shop owner can find their way by picture and colour as well as by words.
+The client area looks like the rest of the portfolio: the same paper and cream cards, the same ink and terracotta, Onest with an italic serif accent, round buttons, and the hosts' speech bubbles. English only.
 
-| Part | Place | Colour |
+| Part | Place on the island | Host |
 |---|---|---|
-| Home | The whole island | Deep blue |
-| My website | Workshops | Slate |
-| Progress | Summit with the flags | Olive |
-| Needed from you | Clock tower | Brick |
-| Visitors | Lighthouse | Amber brown |
-| Payments | Harbour | Teal |
-| Ask for more | Glasshouse | Green |
+| Home | Arrival Plaza, with a pin for every part | Jr |
+| My website | Foundry | Bolt |
+| Progress | Summit | Scout |
+| Needed from you | Clock tower | Lofi |
+| Visitors | Lighthouse | Echo |
+| Payments | Sky Harbour | Juno |
+| Ask for more | Glasshouse | Dash |
 
-- **Home opens with what the client has to do next,** then one card for each part. Each card leads into its page.
-- **Opening a card:** its picture grows into the top of the new page, and Back returns to the same card at the same place.
-- **Phone and computer feel different on purpose.** Phone: a bar at the bottom within thumb reach, and editing in a sheet that slides up. Computer: a menu at the side, with the list and the editor next to each other.
-- **Signing in:** the view flies across the moving island as the page is scrolled, and stops at four places that say what the client can do.
-- **Small motions that say something:** a button turns into "Sent", a number rolls in, bars grow, removing something takes a one-second hold. No blur anywhere. People who ask their phone for less motion get none of it.
-- **Type:** the Anek family by the Indian foundry Ek Type, which covers all five scripts in one style. Text always sits on a solid colour, never on a picture.
+- **The island is the home page's sharp film,** moving. Moving between places slides it; it is never zoomed while scrolling, and nothing is blurred.
+- **Home opens with what the client has to do next,** then one card for each part. A card opens into its page, and Back returns to the same place.
+- **Signing in:** the island stays put while the page scrolls. At each step a path lights up to a place, its host speaks, and a small example shows the thing happening: words being changed, steps ticking off, a bill turning to Paid, a change going live.
+- **Phone:** the island on top or behind, a bar under the thumb, editing in a sheet. **Computer:** the portfolio's top menu, with the list and editor side by side.
+- **Saved but not sent** shows a Send bar everywhere, the tap editor included.
+- People who ask their phone for less motion get a still picture.
 
 ### Where the videos go
 
@@ -220,7 +219,7 @@ To add one: put a silent, looping 16:9 mp4 of about 2 MB and a still of its firs
 1. Local database and the server function, so building can start before the hosting choice
 2. Sign-in for clients and for admin, with the limits tested
 3. Admin: add a client, logins with the WhatsApp message, progress, editable content
-4. Client dashboard: progress, editing, photos, sending. Later redesigned as the island, in five languages.
+4. Client dashboard: progress, editing, photos, sending. Later redesigned twice: the second time in the portfolio's own look, in English.
 5. Approving and publishing with before, after and undo, proven end to end on a made-up demo site
 6. Needed from you, something new, payments and renewals, free changes, email alerts, visits
 7. Click to edit

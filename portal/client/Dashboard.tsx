@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { post, rupees, when } from '../ui/api'
-import { Act, Icon, Picture, Toast } from '../ui/parts'
+import { Act, Icon, Toast } from '../ui/parts'
+import { hostOf, Isle } from '../ui/Isle'
 import { smooth, still } from '../ui/smooth'
-import { Arrow, Languages } from './Door'
+import { Arrow, Title } from './Door'
+import { SendBar } from './SendBar'
 import { Ask, Needs, Payments, Progress, Quote, stageName, Visits, Website } from './pages'
 import { ALL, PLACES, THUMB, wordOf, type PlaceId } from './places'
-import { wrong, type Lang, type T } from './words'
+import { t, wrong, type T } from './words'
 
-export type Props = { t: T; lang: Lang; data: any; load: () => Promise<any>; put: (change: (d: any) => void) => void; say: (s: string) => void; site: any; go: (to: PlaceId) => void }
+export type Props = { t: T; data: any; load: () => Promise<any>; put: (change: (d: any) => void) => void; say: (s: string) => void; site: any; go: (to: PlaceId) => void }
 const here = (): PlaceId => { const h = location.hash.slice(1) as PlaceId; return ALL.includes(h) ? h : 'home' }
 const named = (on: boolean, name: string): CSSProperties | undefined => (on ? { viewTransitionName: name } : undefined)
 
@@ -37,13 +39,12 @@ function useTravel() {
   return { place, card, go, back }
 }
 
-export function Dashboard({ t, lang, choose, data, load, put, onOut }: { t: T; lang: Lang; choose: (l: Lang) => void; data: any; load: () => Promise<any>; put: Props['put']; onOut: () => Promise<void> }) {
+export function Dashboard({ data, load, put, onOut }: { data: any; load: () => Promise<any>; put: Props['put']; onOut: () => Promise<void> }) {
   const { place, card, go, back } = useTravel()
   const [siteId, setSite] = useState<string>(data.sites[0]?.id)
   const [toast, say] = useState('')
   const site = data.sites.find((s: any) => s.id === siteId) ?? data.sites[0]
-  const props: Props = { t, lang, data, load, put, say, site, go }
-  const drafts = data.changes.filter((c: any) => c.status === 'draft' && c.site_id === site?.id).length
+  const props: Props = { t, data, load, put, say, site, go }
   const title = useRef<HTMLHeadingElement>(null), first = useRef(true)
   // A new page is announced from its title. Back returns to the card that was opened.
   useEffect(() => {
@@ -57,31 +58,28 @@ export function Dashboard({ t, lang, choose, data, load, put, onOut }: { t: T; l
   ))
   const Page = { website: Website, progress: Progress, needs: Needs, visits: Visits, payments: Payments, ask: Ask }[place as 'website']
   return (
-    <div className="desk" data-place={place}>
-      <aside className="side">
-        <b className="side-name">{data.client.name}</b>
-        <nav aria-label={data.client.name}>{menu(ALL)}</nav>
-        <Languages lang={lang} choose={choose} t={t} />
+    <div className="desk">
+      <header className="top">
+        <button type="button" className="mark" aria-label={t('home')} onClick={() => go('home')}>b<i>.</i></button>
+        <nav aria-label={t('main')}>{menu(ALL)}</nav>
+        <span className="who-pill">{data.client.name}</span>
         <Act kind="quiet" run={onOut}>{t('signout')}</Act>
-      </aside>
-      {place === 'home' || !site ? <Home {...props} choose={choose} card={card} open={(p) => go(p, true)} title={title} onOut={onOut} sites={data.sites.length > 1 && <label className="languages"><span className="hide">{t('website')}</span><select value={site.id} onChange={(e) => setSite(e.target.value)}>{data.sites.map((s: any) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>} /> : (
+      </header>
+      {place === 'home' || !site ? <Home {...props} card={card} open={(p) => go(p, true)} title={title} onOut={onOut} sites={data.sites.length > 1 && <label className="sites"><span className="hide">{t('website')}</span><select value={site.id} onChange={(e) => setSite(e.target.value)}>{data.sites.map((s: any) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>} /> : (
         <main className="place" key={place}>
-          <div className="place-top" style={named(true, 'place')}><img src={PLACES[place].picture} alt="" style={{ objectPosition: PLACES[place].at }} /></div>
-          <button type="button" className="place-back" onClick={back}><Icon name="back" />{t('home')}</button>
+          <div className="place-top" style={named(true, 'place')}>
+            <Isle focus={PLACES[place].spot} close pins={[{ spot: PLACES[place].spot, label: hostOf(PLACES[place].spot).name, on: true }]} say={{ spot: PLACES[place].spot, line: t(PLACES[place].say) }} />
+            <button type="button" className="place-back" onClick={back}><Icon name="back" />{t('home')}</button>
+          </div>
           <div className="place-body" style={named(true, 'place-body')}>
-            <h1 ref={title} tabIndex={-1}>{t(PLACES[place].word)}</h1>
+            <h1 ref={title} tabIndex={-1}><Title>{t(PLACES[place].title)}</Title></h1>
             <Page {...props} />
           </div>
         </main>
       )}
       <div className="foot-bar">
-        {drafts > 0 && (
-          <div className="sendbar" role="region" aria-label={t('send')}>
-            <p>{drafts === 1 ? t('send_bar_1') : t('send_bar', { n: drafts })}</p>
-            <Act done={t('sent_short')} after={async () => { await load(); say(t('sent')) }} run={async () => { try { await post('client.send', { site: site.id }) } catch (e) { say(wrong(t, e)); return false } }}>{t('send')}</Act>
-          </div>
-        )}
-        <nav className="dock" aria-label={data.client.name} style={{ ['--at' as string]: Math.max(0, THUMB.indexOf(place)) }}>{menu(THUMB)}</nav>
+        <SendBar {...{ site, data, t, load, say }} />
+        <nav className="dock" aria-label={t('main')} style={{ ['--at' as string]: Math.max(0, THUMB.indexOf(place)) }}>{menu(THUMB)}</nav>
       </div>
       {toast && <Toast text={toast} onGone={() => say('')} />}
     </div>
@@ -96,7 +94,7 @@ const tilt = (e: PointerEvent<HTMLElement>) => {
 }
 const flat = (e: PointerEvent<HTMLElement>) => { e.currentTarget.style.removeProperty('--x'); e.currentTarget.style.removeProperty('--y') }
 
-function Home({ t, lang, data, load, put, say, site, go, choose, card, open, title, onOut, sites }: Props & { choose: (l: Lang) => void; card: PlaceId | null; open: (p: PlaceId) => void; title: React.RefObject<HTMLHeadingElement | null>; onOut: () => Promise<void>; sites: ReactNode }) {
+function Home({ data, load, put, say, site, go, card, open, title, onOut, sites }: Props & { card: PlaceId | null; open: (p: PlaceId) => void; title: React.RefObject<HTMLHeadingElement | null>; onOut: () => Promise<void>; sites: ReactNode }) {
   const mine = (x: any) => x.site_id === site?.id
   const quotes = data.charges.filter((c: any) => c.status === 'quoted'), due = data.charges.filter((c: any) => c.status === 'due')
   const needs = data.needs.filter((n: any) => mine(n) && n.status === 'open').length
@@ -111,31 +109,31 @@ function Home({ t, lang, data, load, put, say, site, go, choose, card, open, tit
     progress: stage ? `${stageName(stage, t)}: ${t('stage_doing')}` : '',
     needs: needs === 0 ? t('c_needs_0') : needs === 1 ? t('c_needs_1') : t('c_needs', { n: needs }),
     visits: visits ? `${t('visits_h')}: ${t('visits', { n: visits })}` : t('visits_none'),
-    payments: due.length ? t('c_due', { amount: rupees(due.reduce((n: number, c: any) => n + c.amount_paise, 0)) }) : renewal ? `${renewal.label}: ${t('renews', { date: when(renewal.renews_on, lang) })}` : t('no_charges'),
+    payments: due.length ? t('c_due', { amount: rupees(due.reduce((n: number, c: any) => n + c.amount_paise, 0)) }) : renewal ? `${renewal.label}: ${t('renews', { date: when(renewal.renews_on) })}` : t('no_charges'),
     ask: t('c_ask'),
   }
   return (
     <main className="home">
+      <div className="hero-isle" style={named(!card, 'place')}>
+        <Isle pins={(Object.keys(PLACES) as Exclude<PlaceId, 'home'>[]).map((p) => ({ spot: PLACES[p].spot, label: t(PLACES[p].word), go: () => open(p) }))} say={{ spot: 'plaza', line: t('say_home') }} />
+      </div>
       <header className="hero">
-        <div className="hero-pic" style={named(!card, 'place')}><Picture of="client-dashboard" /></div>
-        <div className="hero-text">
-          <h1 ref={title} tabIndex={-1}>{t('hello', { name: data.me?.person_name ?? data.client.name })}</h1>
-          {health && <p className="health" data-state={health}>{t(health === 'ok' ? 'site_ok' : 'site_down')}</p>}
-          <div className="row">{site?.open_url && <a className="b" href={site.open_url} target="_blank" rel="noopener">{t('open_site')}</a>}{sites}<span className="only-phone"><Languages lang={lang} choose={choose} t={t} /></span></div>
-        </div>
+        <h1 ref={title} tabIndex={-1}><Title>{t('hello', { name: data.me?.person_name ?? data.client.name })}</Title></h1>
+        {health && <p className="health" data-state={health}>{t(health === 'ok' ? 'site_ok' : 'site_down')}</p>}
+        <div className="row">{site?.open_url && <a className="b" href={site.open_url} target="_blank" rel="noopener">{t('open_site')}</a>}{sites}</div>
       </header>
       <section className="panel next">
         <h2>{t('next')}</h2>
         {quotes.map((q: any) => <Quote key={q.id} {...{ q, t, load, put, say }} />)}
         {needs > 0 && <button type="button" className="todo" onClick={() => go('needs')}><span>{data.needs.find((n: any) => mine(n) && n.status === 'open').title}</span><Arrow /></button>}
-        {due.map((c: any) => <button type="button" className="todo" key={c.id} onClick={() => go('payments')}><span>{c.label}<small>{t('c_due', { amount: rupees(c.amount_paise) })}{c.due_on ? `, ${t('due', { date: when(c.due_on, lang) })}` : ''}</small></span><Arrow /></button>)}
+        {due.map((c: any) => <button type="button" className="todo" key={c.id} onClick={() => go('payments')}><span>{c.label}<small>{t('c_due', { amount: rupees(c.amount_paise) })}{c.due_on ? `, ${t('due', { date: when(c.due_on) })}` : ''}</small></span><Arrow /></button>)}
         {!quotes.length && !needs && !due.length && <p className="lead">{t('clear')}</p>}
-        {note && <div className="note"><h3>{t('updates')}</h3><p>{note.body}</p><time dateTime={note.created_at}>{when(note.created_at, lang)}</time></div>}
+        {note && <div className="note"><h3>{t('updates')}</h3><p>{note.body}</p><time dateTime={note.created_at}>{when(note.created_at)}</time></div>}
       </section>
       {(Object.keys(PLACES) as Exclude<PlaceId, 'home'>[]).map((p) => (
-        <button key={p} type="button" className={`card card-${p}`} data-place={p} onClick={() => open(p)} onPointerMove={tilt} onPointerLeave={flat}>
+        <button key={p} type="button" className={`card card-${p}`} onClick={() => open(p)} onPointerMove={tilt} onPointerLeave={flat}>
           <span className="card-pic" style={named(card === p, 'place')}><img src={PLACES[p].picture} alt="" loading="lazy" style={{ objectPosition: PLACES[p].at }} /></span>
-          <span className="card-text" style={named(card === p, 'place-body')}><b>{t(PLACES[p].word)}</b><span>{facts[p]}</span><Arrow /></span>
+          <span className="card-text" style={named(card === p, 'place-body')}><small>{hostOf(PLACES[p].spot).name}</small><b>{t(PLACES[p].word)}</b><span>{facts[p]}</span><Arrow /></span>
         </button>
       ))}
       <footer className="built">

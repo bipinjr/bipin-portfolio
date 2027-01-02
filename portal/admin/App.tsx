@@ -1,11 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { KINDS, limitOf } from '../shared/fields'
-import { speak, loginMessage } from '../client/words'
+import { t, loginMessage } from '../client/words'
 import { get, post, rupees, when } from '../ui/api'
 import { Act, Edit, Hold, Picture, Problem, Sheet, Toast, Value } from '../ui/parts'
 import { smooth } from '../ui/smooth'
 
-const t = speak('en')
 const SAYS: Record<string, string> = {
   wrong: 'That password and app code do not match. Check both. A code works once, so wait for the next one if you just used it.',
   locked: 'Too many tries. Wait 15 minutes and try again.', offline: 'No internet connection. Check it and try again.', broken: 'Something went wrong on the server. Try again in a minute.', signed_out: 'You were signed out. Sign in again.',
@@ -169,15 +168,14 @@ function Form({ open, title, asks, go, save, children, kind = 'plain', danger }:
     </>
   )
 }
-const LANG: [string, string][] = [['en', 'English'], ['kn', 'Kannada'], ['hi', 'Hindi'], ['te', 'Telugu'], ['ta', 'Tamil']]
 const AddClient = ({ run }: { run: Run }) => (
   <Form kind="main" open="Add a client" title="Add a client" go="Add client" save={async (v) => { const o = await run('client.add', v); if (o?.client) location.hash = `client/${o.client}` }} asks={[
-    { name: 'name', label: 'Business name' }, { name: 'person', label: 'Who signs in' }, { name: 'phone', label: 'Their phone number', type: 'tel' }, { name: 'language', label: 'Their language', type: 'pick', options: LANG }, { name: 'live_url', label: 'Website address', type: 'url', optional: true, help: 'Starts with https://' },
+    { name: 'name', label: 'Business name' }, { name: 'person', label: 'Who signs in' }, { name: 'phone', label: 'Their phone number', type: 'tel' }, { name: 'live_url', label: 'Website address', type: 'url', optional: true, help: 'Starts with https://' },
   ]} />
 )
 
 function NewCode({ l, onClose }: { l: any; onClose: () => void }) {
-  const text = loginMessage(l.language, l.person, l.code, `${location.origin}/client`)
+  const text = loginMessage(l.person, l.code, `${location.origin}/client`)
   const [copied, setCopied] = useState(false)
   return (
     <Sheet title={`Code for ${l.person}`} onClose={onClose}>
@@ -437,7 +435,7 @@ function People({ d, run, quick }: P) {
             <Act kind="quiet" run={() => quick('login.off', { id: l.id, off: !l.disabled_at })}>{l.disabled_at ? 'Turn on' : 'Turn off'}</Act>
           </div></li>
       ))}</ul>
-      <Form open="Add a person" title="Add a person" go="Add" save={(v) => run('login.add', { client: d.client.id, ...v })} asks={[{ name: 'person', label: 'Name' }, { name: 'phone', label: 'Phone number', type: 'tel' }, { name: 'language', label: 'Language', type: 'pick', options: LANG }]} />
+      <Form open="Add a person" title="Add a person" go="Add" save={(v) => run('login.add', { client: d.client.id, ...v })} asks={[{ name: 'person', label: 'Name' }, { name: 'phone', label: 'Phone number', type: 'tel' }]} />
     </section>
   )
 }
