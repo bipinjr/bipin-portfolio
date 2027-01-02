@@ -7,6 +7,9 @@ import { SendBar } from './SendBar'
 import { wrong, type T } from './words'
 
 const NEW = 'new'
+/** The same content, whatever order its parts are in. */
+const same = (a: any, b: any): boolean =>
+  a === b || (!!a && !!b && typeof a === 'object' && typeof b === 'object' && Object.keys(a).length === Object.keys(b).length && Object.keys(a).every((k) => same(a[k], b[k])))
 
 /** Editing one item. Used from the list and from the tap editor, so both follow the same rules. */
 export function FieldPanel({ field, data, t, load, put, say, onDone, onShow }: { field: Field; data: any; t: T; load: () => Promise<any>; put: (change: (d: any) => void) => void; say: (s: string) => void; onDone: () => void; onShow?: (v: any, local?: Blob) => void }) {
@@ -16,7 +19,12 @@ export function FieldPanel({ field, data, t, load, put, say, onDone, onShow }: {
     const c = check(field.kind, field.rules, value)
     if (c.error) return setFault({ code: c.error })
     // Shown as saved at once. If the server refuses it, the old value comes back with the reason.
-    put((d) => { d.changes = [{ id: NEW, site_id: field.site_id, field_id: field.id, new_value: c.value, status: 'draft' }, ...d.changes.filter((x: any) => !(x.field_id === field.id && x.status === 'draft'))] })
+    put((d) => {
+      d.changes = d.changes.filter((x: any) => !(x.field_id === field.id && x.status === 'draft'))
+      // What is already on the site is not a change, so there is nothing to send.
+      if (same(c.value, field.value) && !d.changes.some((x: any) => x.field_id === field.id && x.status === 'waiting')) return
+      d.changes.unshift({ id: NEW, site_id: field.site_id, field_id: field.id, new_value: c.value, status: 'draft' })
+    })
     onDone()
     post('client.save', { field: field.id, value: c.value }).catch((e) => say(wrong(t, e))).then(load).catch(() => {})
   }
