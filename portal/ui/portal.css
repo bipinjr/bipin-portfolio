@@ -220,5 +220,5 @@ dialog { border: 0; padding: 0; color: var(--ink); background: var(--panel) } di
 
 /* ---------------------------------------------------------------- admin spacing */
 .office .notes > li > .row { margin-top: .75rem } .office .page > section > .title { padding: 0 } .details dd small { margin-top: .15rem }
-.rail > .b-quiet[aria-current] { background: var(--ink); color: var(--paper); padding-inline: 1.1rem }
+.rail > .b-quiet[aria-current] { align-self: stretch; justify-self: stretch; width: auto; margin-inline: -.75rem; padding-inline: .75rem; border-radius: 14px; justify-content: flex-start; text-align: left; background: var(--ink); color: var(--paper) }
 .launch > p { margin-inline: auto } .launch > .b { justify-self: center }
