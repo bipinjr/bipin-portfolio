@@ -286,6 +286,36 @@ export default async function run() {
     refused(await A.post('client.prompt', { site, prompt: 'x' }), 404, 'not_found', 'without a key the helper is off')
   }
 
+  // ---- invoices
+  {
+    const pay = async (client: string, label: string, status: string) => {
+      good(await boss.post('admin.charge.add', { client, label, amount: '1500', status }), 'charge')
+      return (await see(client)).charges.find((c: any) => c.label === label).id
+    }
+    const first = await pay(a.client, 'First job', 'due'), other = await pay(b.client, 'Other job', 'due'), asked = await pay(a.client, 'Only a price', 'quoted')
+    refused(await boss.post('admin.invoice.make', { charge: asked }), 409, 'no_invoice', 'a price nobody agreed to cannot be invoiced')
+    good(await boss.post('admin.business.save', { name: 'Made Up Studio', pay_to: 'UPI: made@up' }), 'business')
+    const one = good(await boss.post('admin.invoice.make', { charge: first }), 'invoice').invoice
+    refused(await boss.post('admin.invoice.make', { charge: first }), 409, 'invoiced', 'one payment has one invoice')
+    good(await boss.post('admin.invoice.make', { charge: other }), 'invoice B')
+    const inv = async (c: string) => (await see(c)).invoices
+    const [x] = await inv(a.client), [y] = await inv(b.client)
+    assert.match(x.number, /^\d{4}-\d{2}\/\d{3}$/); assert.equal(+y.number.slice(-3), +x.number.slice(-3) + 1); assert.equal(x.data.from.name, 'Made Up Studio'); ok('invoices are numbered in one series, across clients')
+    good(await boss.post('admin.business.save', { name: 'Renamed' }), 'rename')
+    assert.equal((await inv(a.client))[0].data.from.name, 'Made Up Studio'); ok('an invoice keeps what it said when it was made')
+    await assert.rejects(asAdmin((q) => q('update portal.invoices set number = $1', ['x'])), /permission denied/); await assert.rejects(asAdmin((q) => q('delete from portal.invoices')), /permission denied/); ok('and the server cannot edit or remove one')
+    refused(await boss.post('admin.charge.set', { id: first, status: 'cancelled' }), 409, 'has_invoice', 'an invoiced payment is not cancelled behind the invoice')
+    good(await boss.post('admin.invoice.cancel', { id: one, reason: 'Wrong name' }), 'cancel')
+    refused(await boss.post('admin.invoice.cancel', { id: one, reason: 'again' }), 404, 'not_found', 'an invoice is cancelled once')
+    good(await boss.post('admin.invoice.make', { charge: first }), 'replace')
+    const [now, old] = await inv(a.client)
+    assert.equal(old.number, x.number); assert.ok(old.cancelled_on); assert.equal(now.replaces, old.number); assert.equal(+now.number.slice(-3), +y.number.slice(-3) + 1); ok('a replacement gets a new number and the old one stays, marked cancelled')
+    const mine = good(await A.get('do=client.home'), 'A').invoices, theirs = good(await B.get('do=client.home'), 'B').invoices
+    assert.deepEqual([mine.length, theirs.length], [2, 1]); assert.ok(mine.every((i: any) => i.data.to.name === 'Test Bakery')); ok('each client gets only their own invoices')
+    await assert.rejects(asClient('', (q) => q('select portal.issue_invoice($1)', [asked])), /permission denied/); ok('and a client cannot make one')
+    refused(await A.post('client.invoice.make', { charge: asked }), 404, 'not_found', 'nor through the server')
+  }
+
   // ---- closing the door
   good(await boss.post('admin.login.code', { id: (await see(a.client)).logins[0].id }), 'new code'); refused(await A.get('do=client.home'), 401, 'signed_out', 'a new code signs that person out everywhere')
   good(await boss.post('admin.client.save', { id: b.client, name: 'Test Garage', status: 'paused' }), 'pause'); refused(await B.get('do=client.home'), 401, 'signed_out', 'pausing a client closes their dashboard at once')

@@ -52,6 +52,7 @@ export const home = () =>
   asAdmin(async (q) => {
     const all = (sql: string) => rows(q, sql)
     return {
+      business: (await all('select name, address, phone, email, pan, pay_to from portal.business'))[0],
       emailReady: !!(process.env.RESEND_API_KEY && process.env.ALERT_EMAIL),
       publishReady: mode() === 'demo' || !!process.env.PUBLISH_GITHUB_TOKEN,
       clients: await all(`select c.id, c.name, c.status,
@@ -93,6 +94,7 @@ export const client = (which: unknown) =>
       files: await all('select id, need_id, name, mime from portal.need_files where client_id = $1 order by created_at'),
       requests: await all('select id, site_id, body, status, reply, created_at from portal.work_requests where client_id = $1 order by created_at desc'),
       charges: await all('select id, label, detail, amount_paise, status, due_on, paid_on, change_id, work_request_id, created_at from portal.charges where client_id = $1 order by created_at desc'),
+      invoices: await all('select id, charge_id, number, issued_on, data, replaces, cancelled_on, cancel_reason from portal.invoices where client_id = $1 order by fy desc, seq desc'),
       renewals: await all('select id, site_id, kind, label, renews_on, amount_paise from portal.renewals where client_id = $1 order by renews_on'),
       stats: await all(`select site_id, day, visits, enquiries from portal.site_stats where client_id = $1 and day > (now() at time zone 'Asia/Kolkata')::date - 30 order by day`),
     }
@@ -126,13 +128,13 @@ type Action = (q: Query, b: any) => Promise<unknown>
 const actions: Record<string, Action> = {
   // ---- clients, people and sites
   'client.add': async (q, b) => {
-    const [{ id: c }] = await q('insert into portal.clients (name) values ($1) returning id', [words(b.name, 120)])
+    const [{ id: c }] = await q('insert into portal.clients (name, address) values ($1, $2) returning id', [words(b.name, 120), maybe(b.address, 500)])
     await addSite(q, c, { site: b.site || b.name, live_url: b.live_url })
     await note(q, c, 'client added')
     return { client: c, ...(await addLogin(q, c, b)) }
   },
-  'client.save': async (q, b) => done(await q('update portal.clients set name = $2, status = $3, notes = $4, free_changes = $5 where id = $1 returning id',
-    [id(b.id), words(b.name, 120), oneOf(b.status, ['active', 'paused', 'archived']), maybe(b.notes, 4000), count(b.free_changes, 1000)])),
+  'client.save': async (q, b) => done(await q('update portal.clients set name = $2, status = $3, notes = $4, free_changes = $5, address = $6 where id = $1 returning id',
+    [id(b.id), words(b.name, 120), oneOf(b.status, ['active', 'paused', 'archived']), maybe(b.notes, 4000), count(b.free_changes, 1000), maybe(b.address, 500)])),
   'login.add': async (q, b) => addLogin(q, need((await q('select id from portal.clients where id = $1', [id(b.client)]))[0]).id, b),
   'login.code': async (q, b) => {
     const code = newCode()
@@ -252,6 +254,11 @@ const actions: Record<string, Action> = {
     done(await q(`update portal.charges set status = $2, due_on = coalesce($3::date, due_on), paid_on = case when $2 = 'paid' then coalesce($4::date, (now() at time zone 'Asia/Kolkata')::date) end
       where id = $1 and ($2 = 'cancelled' or status in ('agreed', 'due', 'paid')) returning id`, [id(b.id), status, day(b.due_on), day(b.paid_on)]))
   },
+  // ---- invoices
+  'invoice.make': async (q, b) => ({ invoice: (await q('select portal.issue_invoice($1) as id', [id(b.charge)]))[0].id }),
+  'invoice.cancel': async (q, b) => need((await q('select portal.cancel_invoice($1, $2) as ok', [id(b.id), words(b.reason, 300)]))[0].ok || null),
+  'business.save': async (q, b) => done(await q('update portal.business set name = $1, address = $2, phone = $3, email = $4, pan = $5, pay_to = $6 returning one',
+    [words(b.name, 120), maybe(b.address, 500), maybe(b.phone, 40), maybe(b.email, 120), maybe(b.pan, 20).toUpperCase(), maybe(b.pay_to, 500)])),
   'renewal.add': async (q, b) => {
     const s = await ownSite(q, b.site)
     await q('insert into portal.renewals (site_id, client_id, kind, label, renews_on, amount_paise) values ($1, $2, $3, $4, $5, $6)',

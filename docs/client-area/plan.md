@@ -264,3 +264,11 @@ Everything before its step is built and tested without it. Keys go into the host
 1. **Vercel's plan, before launch.** The free plan is for personal, non-commercial use, and Vercel can pause sites that break that. A client area for paid work counts as commercial, as do client sites hosted on the same account. Pro is $20 a month. The preview can be built and reviewed before deciding.
 2. **One sentence on the portfolio's Privacy page.** It says the site uses no cookies, which stops being true once `/client` sets a sign-in cookie. It is the only portfolio change proposed, and it waits for a yes.
 3. **The box's model and limit.** It uses Claude Opus 5.6 with a $3 monthly limit for each client. The client's words and listed items are sent to Anthropic, which the sentence on the Privacy page should say too.
+
+## Invoices
+
+- Made in admin from an agreed, due or paid amount. The client opens them under Payments and saves them as a PDF from the print button. A paid one also gives a receipt.
+- Numbered in one unbroken series for each financial year, April to March (`2026-27/001`).
+- Once made, an invoice cannot be edited or removed. A wrong one is cancelled and a new one takes a new number.
+- Titled "Invoice", with no GST line. The GST setting in the database is held off until Bipin registers.
+- Business details, PAN and payment details are typed in admin under "My invoice details". Never put real ones in this repository.

@@ -137,6 +137,9 @@ const fromDatabase: [RegExp, number, string][] = [
   [/not agreed the price/, 409, 'not_agreed'],
   [/unknown photo/, 400, 'bad_photo'],
   [/agreed price cannot/, 409, 'price_fixed'],
+  [/nothing to invoice/, 409, 'no_invoice'],
+  [/already invoiced/, 409, 'invoiced'],
+  [/cancel the invoice first/, 409, 'has_invoice'],
   [/unknown version/, 404, 'not_found'],
   [/monthly limit reached/, 429, 'ai_limit'],
 ]

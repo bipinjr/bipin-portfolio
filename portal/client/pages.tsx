@@ -1,3 +1,4 @@
+import { InvoiceButtons, invoiceState } from '../ui/Invoice'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { post, rupees, send, shrink, when } from '../ui/api'
 import { Act, Sheet, Value, type Field } from '../ui/parts'
@@ -232,6 +233,7 @@ export function Payments({ t, data }: Props) {
   const due = of('due')
   return (
     <div className="pair">
+      {data.invoices.length > 0 && <section className="panel"><h2>Invoices</h2><ul className="money">{data.invoices.map((i: any) => <li key={i.id}><span>{i.data.label}<small>No. {i.number} · {invoiceState(i, data.charges)}</small><span className="row"><InvoiceButtons inv={i} charges={data.charges} /></span></span><b>{rupees(i.data.amount_paise)}</b></li>)}</ul></section>}
       <section className="panel">{due.length ? <><h2>{t('owed')}</h2><ul className="money big">{due.map((c: any) => <li key={c.id}><span>{c.label}{c.due_on && <small>{t('due', { date: when(c.due_on) })}</small>}</span><b>{rupees(c.amount_paise)}</b></li>)}</ul><p className="help">{t('pay_note')}</p></> : <p className="lead">{t('no_charges')}</p>}</section>
       {list(t('agreed'), of('agreed'), () => '')}
       {data.renewals.length > 0 && <section className="panel"><h2>{t('renewals')}</h2><ul className="money">{data.renewals.map((r: any) => <li key={r.id}><span>{r.label}<small>{t('renews', { date: when(r.renews_on) })}</small></span>{r.amount_paise && <b>{rupees(r.amount_paise)}</b>}</li>)}</ul></section>}

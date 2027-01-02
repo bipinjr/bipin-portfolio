@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { KINDS, limitOf } from '../shared/fields'
 import { t, loginMessage } from '../client/words'
 import { get, post, rupees, when } from '../ui/api'
+import { InvoiceButtons, invoiceState } from '../ui/Invoice'
 import { Act, Edit, Hold, Picture, Problem, Sheet, Toast, Value } from '../ui/parts'
 import { smooth } from '../ui/smooth'
 
@@ -12,6 +13,7 @@ const SAYS: Record<string, string> = {
   bad_link: 'Use a full web address that starts with https://', bad_repo: 'Write the repository as owner/name.', bad_path: 'That path will not work. Use letters, numbers, dots, dashes and slashes.', bad_amount: 'Write the amount as a number above zero.', bad_date: 'Pick a date.', bad_choice: 'Pick one of the choices.',
   bad_photo: 'That photo will not open. Use JPG, PNG or WebP.', too_big: 'That file is over 4 MB.', too_many: 'That is the most this item can hold.', bad_email: 'That does not look like an email address.', not_found: 'That is gone or has changed. Refresh the page.',
   bad_ticket: 'That setup code is wrong or too old. Run connect.sql again to get a new one.', bad_code: 'That 6-digit code does not match. Wait for the next one and try again.', short_password: 'Use 12 letters or more.',
+  no_invoice: 'Only an agreed, due or paid amount can be invoiced.', invoiced: 'There is already an invoice for this.', has_invoice: 'It has an invoice. Cancel the invoice first.',
   not_waiting: 'That is no longer waiting. Refresh the page.', not_agreed: 'The client has not said yes to the price yet.', price_fixed: 'The client already agreed this price, so it cannot be changed.',
 }
 const say = (e: unknown) => SAYS[(e as { code?: string })?.code ?? ''] ?? SAYS.broken
@@ -72,13 +74,26 @@ export default function App() {
           <a href="#todo" aria-current={!id ? 'page' : undefined}>To do <b>{count || ''}</b></a>
           {home.clients.map((c: any) => <a key={c.id} href={`#client/${c.id}`} aria-current={id === c.id ? 'page' : undefined} data-quiet={c.status !== 'active' || undefined}><span>{c.name}<small>{c.status !== 'active' ? c.status : c.down ? 'Site is down' : c.stage}</small></span><b>{c.waiting || ''}</b></a>)}
         </nav>
+        <a className="b b-quiet" href="#business" aria-current={at === 'business' ? 'page' : undefined}>My invoice details</a>
         <AddClient run={run} />
         <Act kind="quiet" run={() => post('admin.signout').then(() => load(null))}>Sign out</Act>
       </aside>
-      <main className="page">{id ? (one?.client.id === id ? <Client key={id} d={one} run={run} quick={quick} ready={home.publishReady} /> : <p className="faint">Opening</p>) : <Todo h={home} quick={quick} run={run} />}</main>
+      <main className="page">{id ? (one?.client.id === id ? <Client key={id} d={one} run={run} quick={quick} ready={home.publishReady} /> : <p className="faint">Opening</p>) : at === 'business' ? <Business b={home.business} run={run} /> : <Todo h={home} quick={quick} run={run} />}</main>
       {toast && <Toast text={toast} onGone={() => setToast('')} />}
       {login && <NewCode l={login} onClose={() => setLogin(null)} />}
     </div>
+  )
+}
+
+function Business({ b, run }: { b: any; run: Run }) {
+  const rows = [['name', 'Your name or trade name'], ['address', 'Address'], ['phone', 'Phone'], ['email', 'Email'], ['pan', 'PAN'], ['pay_to', 'How to pay you']]
+  return (
+    <section>
+      <h2 className="title">My invoice details</h2>
+      <p className="help">Printed on new invoices. Only the name is needed. Invoices already made keep the details they had.</p>
+      <dl className="details">{rows.map(([k, n]) => <div key={k}><dt>{n}</dt><dd>{b[k] || <span className="faint">Not added</span>}</dd></div>)}</dl>
+      <Form kind="main" open="Edit details" title="My invoice details" go="Save" save={(v) => run('business.save', v, 'Saved')} asks={rows.map(([k, n]) => ({ name: k, label: n, value: b[k], optional: k !== 'name', ...(k === 'address' || k === 'pay_to' ? { type: 'area' as const } : {}), ...(k === 'pay_to' ? { help: 'UPI ID or bank details. Shown on unpaid invoices.' } : {}) }))} />
+    </section>
   )
 }
 
@@ -171,7 +186,7 @@ function Form({ open, title, asks, go, save, children, kind = 'plain', danger }:
 const AddClient = ({ run }: { run: Run }) => (
   <Form kind="main" open="Add a client" title="Add a client" go="Add client" save={async (v) => { const o = await run('client.add', v); if (o?.client) location.hash = `client/${o.client}` }} asks={[
     { name: 'name', label: 'Business name' }, { name: 'person', label: 'Who signs in' }, { name: 'phone', label: 'Their phone number', type: 'tel' }, { name: 'live_url', label: 'Website address', type: 'url', optional: true, help: 'Starts with https://' },
-  ]} />
+    { name: 'address', label: 'Billing address', type: 'area', optional: true }]} />
 )
 
 function NewCode({ l, onClose }: { l: any; onClose: () => void }) {
@@ -408,9 +423,11 @@ function Money({ d, run, quick, site, here }: P) {
             <span className="row">
               {h.status === 'agreed' && <Form open="Ask for payment" title="Ask for payment" go="Save" save={(v) => run('charge.set', { id: h.id, status: 'due', ...v })} asks={[{ name: 'due_on', label: 'Pay by', type: 'date', optional: true }]} />}
               {['agreed', 'due'].includes(h.status) && <Form open="Mark paid" title={`${h.label} paid?`} go="Mark paid" save={(v) => run('charge.set', { id: h.id, status: 'paid', ...v }, 'Marked as paid')} asks={[{ name: 'paid_on', label: 'Paid on', type: 'date', value: today() }]} />}
-              {h.status === 'paid' ? <Act kind="quiet" run={() => quick('charge.set', { id: h.id, status: 'due' })}>Not paid after all</Act> : <Form kind="quiet" open="Cancel" title={`Cancel ${h.label}?`} go="Cancel it" asks={[]} save={() => run('charge.set', { id: h.id, status: 'cancelled' })}><p>The client will no longer see it.</p></Form>}
+              {(() => { const inv = d.invoices.find((i: any) => i.charge_id === h.id && !i.cancelled_on); return inv ? <><InvoiceButtons inv={inv} charges={d.charges} /><Form kind="quiet" open="Cancel invoice" title={`Cancel invoice ${inv.number}?`} go="Cancel invoice" save={(v) => run('invoice.cancel', { id: inv.id, ...v }, 'Invoice cancelled')} asks={[{ name: 'reason', label: 'Why', help: 'The client reads this' }]}><p>The number is never used again. You can then make a corrected invoice.</p></Form></> : h.status !== 'quoted' && <Act run={() => quick('invoice.make', { charge: h.id }, 'Invoice made')}>Make invoice</Act> })()}
+              {d.invoices.some((i: any) => i.charge_id === h.id && !i.cancelled_on) && h.status !== 'paid' ? null : h.status === 'paid' ? <Act kind="quiet" run={() => quick('charge.set', { id: h.id, status: 'due' })}>Not paid after all</Act> : <Form kind="quiet" open="Cancel" title={`Cancel ${h.label}?`} go="Cancel it" asks={[]} save={() => run('charge.set', { id: h.id, status: 'cancelled' })}><p>The client will no longer see it.</p></Form>}
             </span></span><b>{rupees(h.amount_paise)}</b></li>
         ))}</ul>
+        {d.invoices.some((i: any) => i.cancelled_on) && <><h3>Cancelled invoices</h3><ul className="money">{d.invoices.filter((i: any) => i.cancelled_on).map((i: any) => <li key={i.id}><span>No. {i.number}<small>{invoiceState(i, d.charges)}. {i.cancel_reason}</small><span className="row"><InvoiceButtons inv={i} charges={d.charges} /></span></span><b>{rupees(i.data.amount_paise)}</b></li>)}</ul></>}
         <Form open="Add a payment" title="Add a payment" go="Add" save={(v) => run('charge.add', { client: d.client.id, ...v })} asks={[{ name: 'label', label: 'What it is for' }, { name: 'amount', label: 'Amount in rupees', type: 'number' }, { name: 'status', label: 'Do they need to agree first?', type: 'pick', options: [['due', 'No, it is already agreed'], ['quoted', 'Yes, send it as a price']] }, { name: 'due_on', label: 'Pay by', type: 'date', optional: true }, { name: 'detail', label: 'What they get', type: 'area', optional: true }]} />
       </section>
       <section>
@@ -460,7 +477,7 @@ function Site({ d, run, site, ready }: P) {
       <section>
         <h3>Client</h3>
         <dl className="facts"><dt>Status</dt><dd>{{ active: 'Active', paused: 'Paused, cannot sign in', archived: 'Archived, cannot sign in' }[c.status as string]}</dd><dt>Free changes a month</dt><dd>{c.free_changes === null ? 'No limit' : `${c.free_used} of ${c.free_changes} used`}</dd><dt>Private notes</dt><dd className="long">{c.notes || 'None'}</dd></dl>
-        <Form open="Edit" title={c.name} go="Save" save={(v) => run('client.save', { id: c.id, ...v }, 'Saved')} asks={[{ name: 'name', label: 'Business name', value: c.name }, { name: 'status', label: 'Status', type: 'pick', value: c.status, options: [['active', 'Active'], ['paused', 'Paused'], ['archived', 'Archived']] }, { name: 'free_changes', label: 'Free changes a month', type: 'number', value: c.free_changes ?? '', optional: true, help: 'Leave empty for no limit' }, { name: 'notes', label: 'Private notes', type: 'area', value: c.notes, optional: true, help: 'The client never sees these' }]} />
+        <Form open="Edit" title={c.name} go="Save" save={(v) => run('client.save', { id: c.id, ...v }, 'Saved')} asks={[{ name: 'name', label: 'Business name', value: c.name }, { name: 'status', label: 'Status', type: 'pick', value: c.status, options: [['active', 'Active'], ['paused', 'Paused'], ['archived', 'Archived']] }, { name: 'free_changes', label: 'Free changes a month', type: 'number', value: c.free_changes ?? '', optional: true, help: 'Leave empty for no limit' }, { name: 'address', label: 'Billing address', type: 'area', value: c.address, optional: true, help: 'Printed on their invoices' }, { name: 'notes', label: 'Private notes', type: 'area', value: c.notes, optional: true, help: 'The client never sees these' }]} />
       </section>
     </>
   )

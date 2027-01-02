@@ -17,6 +17,7 @@ create table portal.clients (
   name       text not null check (length(name) between 1 and 120),
   status     text not null default 'active' check (status in ('active', 'paused', 'archived')),
   notes      text not null default '',            -- Bipin only: portal_client has no access to this column
+  address    text not null default '',            -- printed on invoices
   free_changes   int check (free_changes >= 0),   -- free approved changes a month; empty means no limit
   ai_limit_cents int not null default 300 check (ai_limit_cents >= 0),  -- most the prompt editor may spend a month, US cents
   created_at timestamptz not null default now()
@@ -300,12 +301,52 @@ create table portal.charges (
   agreed_at       timestamptz,
   check ((status = 'paid') = (paid_on is not null)),
   check (num_nonnulls(change_id, edit_id, work_request_id) <= 1),
+  unique (id, client_id),
   foreign key (site_id, client_id) references portal.sites (id, client_id),
   foreign key (change_id, client_id) references portal.changes (id, client_id) on delete set null (change_id),
   foreign key (edit_id, client_id) references portal.site_edits (id, client_id),
   foreign key (work_request_id, client_id) references portal.work_requests (id, client_id)
 );
 create index on portal.charges (client_id, status);
+
+-- ---------------------------------------------------------------- invoices
+
+-- Bipin's own details, typed by him in the admin. One row. Every field but the name may stay empty.
+create table portal.business (
+  one     boolean primary key default true check (one),
+  name    text not null default 'Bipin A' check (length(name) between 1 and 120),
+  address text not null default '',
+  phone   text not null default '',
+  email   text not null default '',
+  pan     text not null default '',
+  pay_to  text not null default '',                -- bank or UPI details, shown on unpaid invoices
+  gst_on  boolean not null default false check (not gst_on)  -- not registered: invoices carry no GST
+);
+insert into portal.business default values;
+
+-- One unbroken series for each financial year, April to March.
+create table portal.invoice_counters (
+  fy   int primary key,
+  last int not null
+);
+
+-- Everything printed is copied into `data` when the invoice is made, so later edits never change it.
+create table portal.invoices (
+  id            uuid primary key default gen_random_uuid(),
+  client_id     uuid not null references portal.clients,
+  charge_id     uuid not null,
+  fy            int not null,
+  seq           int not null,
+  number        text not null unique,
+  issued_on     date not null,
+  data          jsonb not null,
+  replaces      text,                              -- number of the cancelled invoice this one takes the place of
+  cancelled_on  date,
+  cancel_reason text,
+  unique (fy, seq),
+  foreign key (charge_id, client_id) references portal.charges (id, client_id)
+);
+create unique index on portal.invoices (charge_id) where cancelled_on is null;
 
 create table portal.renewals (
   id           uuid primary key default gen_random_uuid(),
@@ -613,10 +654,41 @@ begin
   if new.amount_paise <> old.amount_paise then
     raise exception 'an agreed price cannot be changed';
   end if;
+  if new.status = 'cancelled' and exists (select 1 from portal.invoices where charge_id = old.id and cancelled_on is null) then
+    raise exception 'cancel the invoice first';
+  end if;
   return new;
 end $$;
 create trigger guard before update on portal.charges for each row
   when (old.status <> 'quoted') execute function portal.guard_charge();
+
+-- The number and the invoice are written together, so a failure leaves no gap.
+create function portal.issue_invoice(p_charge uuid) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare h portal.charges; c portal.clients; b portal.business; d date := (now() at time zone 'Asia/Kolkata')::date; y int; n int; out_id uuid;
+begin
+  select * into h from portal.charges where id = p_charge for update;
+  if h.id is null or h.status not in ('agreed', 'due', 'paid') then raise exception 'nothing to invoice'; end if;
+  if exists (select 1 from portal.invoices where charge_id = h.id and cancelled_on is null) then raise exception 'already invoiced'; end if;
+  select * into c from portal.clients where id = h.client_id;
+  select * into b from portal.business;
+  y := extract(year from d)::int - case when extract(month from d) < 4 then 1 else 0 end;
+  insert into portal.invoice_counters values (y, 1) on conflict (fy) do update set last = portal.invoice_counters.last + 1 returning last into n;
+  insert into portal.invoices (client_id, charge_id, fy, seq, number, issued_on, data, replaces) values
+    (h.client_id, h.id, y, n, y || '-' || lpad(((y + 1) % 100)::text, 2, '0') || '/' || lpad(n::text, greatest(3, length(n::text)), '0'), d,
+     jsonb_build_object('from', to_jsonb(b) - 'one' - 'gst_on', 'to', jsonb_build_object('name', c.name, 'address', c.address),
+       'label', h.label, 'detail', h.detail, 'qty', 1, 'amount_paise', h.amount_paise, 'due_on', h.due_on),
+     (select number from portal.invoices where charge_id = h.id order by fy desc, seq desc limit 1))
+    returning id into out_id;
+  return out_id;
+end $$;
+
+create function portal.cancel_invoice(p_invoice uuid, p_reason text) returns boolean
+language sql security definer set search_path = '' as $$
+  with done as (update portal.invoices set cancelled_on = (now() at time zone 'Asia/Kolkata')::date, cancel_reason = left(p_reason, 300)
+    where id = p_invoice and cancelled_on is null returning 1)
+  select exists (select 1 from done);
+$$;
 
 create function portal.my_login() returns table (person_name text, language text)
 language sql stable security definer set search_path = '' as $$
@@ -726,7 +798,7 @@ begin
     execute format('create policy admin_all on portal.%I for all to portal_admin using (true) with check (true)', t);
   end loop;
   foreach t in array array['sites', 'site_stages', 'site_updates', 'site_fields', 'site_versions', 'photos', 'changes',
-    'site_edits', 'ai_turns', 'needs', 'need_files', 'work_requests', 'charges', 'renewals', 'site_stats'] loop
+    'site_edits', 'ai_turns', 'needs', 'need_files', 'work_requests', 'charges', 'invoices', 'renewals', 'site_stats'] loop
     execute format('create policy own_read on portal.%I for select to portal_client using (client_id = (select portal.me()))', t);
   end loop;
 end $$;
@@ -752,6 +824,9 @@ grant select, insert, update, delete on all tables in schema portal to portal_ad
 revoke insert, update, delete on portal.admins from portal_admin;
 revoke all on portal.setup_tickets from portal_admin;
 grant update (password_hash, totp_secret, totp_last) on portal.admins to portal_admin;
+-- Invoices are only ever made and cancelled by the two functions above: never edited, never removed, never renumbered.
+revoke insert, update, delete on portal.invoices, portal.invoice_counters from portal_admin;
+revoke insert, delete on portal.business from portal_admin;
 
 -- Named columns only: no notes, repository names, error text, phone numbers or hashes.
 grant select (id, name, free_changes) on portal.clients to portal_client;
@@ -759,7 +834,7 @@ grant select (id, client_id, name, live_url, preview_url, checked_at, down_since
 grant select (id, site_id, client_id, number, status, created_at, live_at, restored_from) on portal.site_versions to portal_client;
 grant select (id, site_id, client_id, title, status, preview_url, reply, created_at, sent_at, decided_at) on portal.site_edits to portal_client;
 grant select (id, site_id, client_id, edit_id, prompt, reply, status, created_at) on portal.ai_turns to portal_client;
-grant select on portal.needs, portal.need_files, portal.work_requests, portal.charges, portal.renewals, portal.site_stats to portal_client;
+grant select on portal.needs, portal.need_files, portal.work_requests, portal.charges, portal.invoices, portal.renewals, portal.site_stats to portal_client;
 grant update (answer, status) on portal.needs to portal_client;
 grant insert (need_id, site_id, client_id, name, mime, bytes, data) on portal.need_files to portal_client;
 grant insert (site_id, client_id, body) on portal.work_requests to portal_client;
@@ -779,4 +854,5 @@ grant execute on function portal.agree_charge(uuid), portal.refuse_charge(uuid),
   portal.start_ai_turn(uuid, uuid, text, numeric), portal.count_hit(uuid, text, text) to portal_client;
 grant execute on function portal.approve_changes(uuid, uuid[]), portal.restore_version(uuid, int),
   portal.new_version(portal.sites, int), portal.free_used(uuid), portal.allow_try(text, int, interval, interval), portal.clear_tries(text),
-  portal.ticket_ok(text), portal.claim_admin(text, text, text, text, bigint) to portal_admin;
+  portal.ticket_ok(text), portal.claim_admin(text, text, text, text, bigint),
+  portal.issue_invoice(uuid), portal.cancel_invoice(uuid, text) to portal_admin;

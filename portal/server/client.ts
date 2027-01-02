@@ -28,6 +28,7 @@ export async function home(s: string) {
       files: await all('select id, need_id, name from portal.need_files order by created_at'),
       requests: await all('select id, site_id, body, status, reply, created_at from portal.work_requests order by created_at desc limit 30'),
       charges: await all(`select id, label, detail, amount_paise, status, due_on, paid_on, change_id, work_request_id from portal.charges where status <> 'cancelled' order by created_at desc`),
+      invoices: await all('select id, charge_id, number, issued_on, data, replaces, cancelled_on, cancel_reason from portal.invoices order by fy desc, seq desc'),
       renewals: await all('select id, site_id, kind, label, renews_on, amount_paise from portal.renewals order by renews_on'),
       stats: await all(`select site_id, day, visits, enquiries from portal.site_stats
         where day > (now() at time zone 'Asia/Kolkata')::date - 30 order by day`),
