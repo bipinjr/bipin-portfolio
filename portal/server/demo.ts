@@ -17,10 +17,13 @@ export async function demoSignIns() {
 
 export async function seed(q: Query) {
   await q("insert into portal.admins (name, email, password_hash, totp_secret) values ('Bipin', 'owner@example.com', $1, $2)", [await hash(ADMIN_PASSWORD), seal(newTotpSecret())])
+  // The same ids every time: a preview runs on several servers, each with its own copy, and a link has to open on any of them.
+  let n = 0
+  const same = () => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`
   const add = async (name: string, person: string, who: { phone: string; code: string }, url: string, free: number | null) => {
-    const [{ id: c }] = await q('insert into portal.clients (name, free_changes) values ($1, $2) returning id', [name, free])
+    const [{ id: c }] = await q('insert into portal.clients (id, name, free_changes) values ($1, $2, $3) returning id', [same(), name, free])
     await q('insert into portal.client_logins (client_id, person_name, phone, code_hash) values ($1, $2, $3, $4)', [c, person, who.phone, await hash(who.code)])
-    const [{ id: s }] = await q("insert into portal.sites (client_id, name, live_url, delivery, repo, checked_at) values ($1, $2, $3, 'github', 'example/demo', now()) returning id", [c, name, url])
+    const [{ id: s }] = await q("insert into portal.sites (id, client_id, name, live_url, delivery, repo, checked_at) values ($1, $2, $3, $4, 'github', 'example/demo', now()) returning id", [same(), c, name, url])
     return [s as string, c as string]
   }
   const stages = (s: string, c: string, at: number) =>
@@ -49,7 +52,7 @@ export async function seed(q: Query) {
   await q("insert into portal.renewals (site_id, client_id, kind, label, renews_on, amount_paise) values ($1, $2, 'domain', 'marigold.example', current_date + 24, 99900), ($1, $2, 'hosting', 'Hosting', current_date + 210, 240000)", [s, c])
   await q("insert into portal.charges (client_id, label, detail, amount_paise, status, paid_on) values ($1, 'Website, first half', '', 750000, 'paid', current_date - 30)", [c])
   await q("insert into portal.charges (client_id, label, detail, amount_paise, status, due_on) values ($1, 'Website, second half', '', 750000, 'due', current_date + 9)", [c])
-  await q("update portal.business set address = '00 Example Street, Madeup Nagar, 560000', email = 'billing@example.com', pay_to = 'UPI: madeup@example', whatsapp = '+910000000000'")
+  await q("update portal.business set address = '00 Example Street, Madeup Nagar, 560000', email = 'billing@example.com', pay_to = 'UPI: madeup@example'")
   await q("update portal.clients set address = '12 Temple Road, Madeup Town' where id = $1", [c])
   for (const h of await q('select id from portal.charges where client_id = $1 and status in (\'paid\', \'due\') order by label', [c])) await q('select portal.issue_invoice($1)', [h.id])
   const [{ id: r }] = await q("insert into portal.work_requests (site_id, client_id, body, status) values ($1, $2, 'Can customers book a fitting time on the site?', 'quoted') returning id", [s, c])

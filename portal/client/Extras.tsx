@@ -159,7 +159,7 @@ export function Review({ data, site, t, load, say }: { data: any; site: any; t: 
 
 export function Poster({ site, t }: { site: any; t: T }) {
   const [shown, setShown] = useState(false)
-  const code = () => { const q = qrcode(0, 'M'); q.addData(site.live_url); q.make(); return q.createDataURL(12, 24) }
+  const code = () => { const q = qrcode(0, 'M'); q.addData(site.open_url?.startsWith('/') ? new URL(site.open_url, location.href).href : site.live_url); q.make(); return q.createDataURL(12, 24) }
   return (
     <>
       <button type="button" className="b poster-open" onClick={() => setShown(true)}>{t('qr_open')}</button>

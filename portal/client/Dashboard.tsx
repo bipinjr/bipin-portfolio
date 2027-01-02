@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
+import { profile } from '../../src/data/profile'
 import { post, rupees, when } from '../ui/api'
 import { Act, Icon, Toast } from '../ui/parts'
 import { hostOf, Isle } from '../ui/Isle'
@@ -113,6 +114,7 @@ function Home({ data, load, put, say, site, go, card, open, title, onOut, sites 
     payments: due.length ? t('c_due', { amount: rupees(due.reduce((n: number, c: any) => n + c.amount_paise, 0)) }) : renewal ? `${renewal.label}: ${t('renews', { date: when(renewal.renews_on) })}` : t('no_charges'),
     ask: t('c_ask'),
   }
+  const chat = (data.whatsapp || profile.whatsapp).replace(/\D/g, '')
   const tour = useTour(data.client.id)
   const at = tour.stop && PLACES[tour.stop]
   return (
@@ -123,7 +125,7 @@ function Home({ data, load, put, say, site, go, card, open, title, onOut, sites 
       <header className="hero">
         <h1 ref={title} tabIndex={-1}><Title>{t('hello', { name: data.me?.person_name ?? data.client.name })}</Title></h1>
         {health && <p className="health" data-state={health}>{t(health === 'ok' ? 'site_ok' : 'site_down')}</p>}
-        <div className="row">{site?.open_url && <a className="b" href={site.open_url} target="_blank" rel="noopener">{t('open_site')}</a>}{data.whatsapp && <a className="b" href={`https://wa.me/${data.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(t('wa_text', { name: data.client.name }))}`} target="_blank" rel="noopener">{t('wa')}</a>}{sites}</div>
+        <div className="row">{site?.open_url && <a className="b" href={site.open_url} target="_blank" rel="noopener">{t('open_site')}</a>}{chat && <a className="b" href={`https://wa.me/${chat}?text=${encodeURIComponent(t('wa_text', { name: data.client.name }))}`} target="_blank" rel="noopener">{t('wa')}</a>}{sites}</div>
       </header>
       <Approved {...{ data, site, t }} />
       <LaunchDay {...{ data, site, t }} />

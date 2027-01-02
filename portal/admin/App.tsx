@@ -96,7 +96,7 @@ function Business({ b, run }: { b: any; run: Run }) {
       <h2 className="title">My details</h2>
       <p className="help">Your details go on new invoices. Only the name is needed. Invoices already made keep the details they had.</p>
       <dl className="details">{rows.map(([k, n]) => <div key={k}><dt>{n}</dt><dd>{b[k] || <span className="faint">Not added</span>}</dd></div>)}</dl>
-      <Form kind="main" open="Edit details" title="My details" go="Save" save={(v) => run('business.save', v, 'Saved')} asks={rows.map(([k, n]) => ({ name: k, label: n, value: b[k], optional: k !== 'name', ...(k === 'address' || k === 'pay_to' ? { type: 'area' as const } : {}), ...(k === 'pay_to' ? { help: 'UPI ID or bank details. Shown on unpaid invoices.' } : {}), ...(k === 'whatsapp' ? { help: 'Clients get a button that opens a chat with this number. Leave it empty for no button.' } : {}) }))} />
+      <Form kind="main" open="Edit details" title="My details" go="Save" save={(v) => run('business.save', v, 'Saved')} asks={rows.map(([k, n]) => ({ name: k, label: n, value: b[k], optional: k !== 'name', ...(k === 'address' || k === 'pay_to' ? { type: 'area' as const } : {}), ...(k === 'pay_to' ? { help: 'UPI ID or bank details. Shown on unpaid invoices.' } : {}), ...(k === 'whatsapp' ? { help: 'Clients get a button that opens a chat with this number. Leave it empty to use the number on your portfolio.' } : {}) }))} />
     </section>
   )
 }
