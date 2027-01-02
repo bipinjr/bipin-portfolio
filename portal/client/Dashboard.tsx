@@ -5,6 +5,7 @@ import { Act, Icon, Toast } from '../ui/parts'
 import { hostOf, Isle } from '../ui/Isle'
 import { smooth, still } from '../ui/smooth'
 import { Arrow, Title } from './Door'
+import { Install, LaunchDay, Tour, useTour } from './Extras'
 import { SendBar } from './SendBar'
 import { Ask, Needs, Payments, Progress, Quote, stageName, Visits, Website } from './pages'
 import { ALL, PLACES, THUMB, wordOf, type PlaceId } from './places'
@@ -112,16 +113,19 @@ function Home({ data, load, put, say, site, go, card, open, title, onOut, sites 
     payments: due.length ? t('c_due', { amount: rupees(due.reduce((n: number, c: any) => n + c.amount_paise, 0)) }) : renewal ? `${renewal.label}: ${t('renews', { date: when(renewal.renews_on) })}` : t('no_charges'),
     ask: t('c_ask'),
   }
+  const tour = useTour(data.client.id)
+  const at = tour.stop && PLACES[tour.stop]
   return (
     <main className="home">
       <div className="hero-isle" style={named(!card, 'place')}>
-        <Isle pins={(Object.keys(PLACES) as Exclude<PlaceId, 'home'>[]).map((p) => ({ spot: PLACES[p].spot, label: t(PLACES[p].word), go: () => open(p) }))} say={{ spot: 'plaza', line: t(matchMedia('(max-width: 59.99rem)').matches ? 'say_home_phone' : 'say_home') }} />
+        <Isle pins={(Object.keys(PLACES) as Exclude<PlaceId, 'home'>[]).map((p) => ({ spot: PLACES[p].spot, label: t(PLACES[p].word), go: () => open(p) }))} focus={at ? at.spot : undefined} say={at ? { spot: at.spot, line: t(at.say) } : { spot: 'plaza', line: t(matchMedia('(max-width: 59.99rem)').matches ? 'say_home_phone' : 'say_home') }} />
       </div>
       <header className="hero">
         <h1 ref={title} tabIndex={-1}><Title>{t('hello', { name: data.me?.person_name ?? data.client.name })}</Title></h1>
         {health && <p className="health" data-state={health}>{t(health === 'ok' ? 'site_ok' : 'site_down')}</p>}
         <div className="row">{site?.open_url && <a className="b" href={site.open_url} target="_blank" rel="noopener">{t('open_site')}</a>}{sites}</div>
       </header>
+      <LaunchDay {...{ data, site, t }} />
       <section className="panel next">
         <h2>{t('next')}</h2>
         {quotes.map((q: any) => <Quote key={q.id} {...{ q, t, load, put, say }} />)}
@@ -139,8 +143,10 @@ function Home({ data, load, put, say, site, go, card, open, title, onOut, sites 
       <footer className="built">
         <p>{t('built')}</p>
         <div className="row"><a href="/" target="_blank" rel="noopener">{t('built_more')}</a><button type="button" onClick={() => go('ask')}>{t('ask_h')}</button></div>
+        <Install t={t} />
         <span className="only-phone"><Act kind="quiet" run={onOut}>{t('signout')}</Act></span>
       </footer>
+      <Tour tour={tour} t={t} />
     </main>
   )
 }

@@ -1,4 +1,5 @@
 import { InvoiceButtons, invoiceState } from '../ui/Invoice'
+import { Poster, Report } from './Extras'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { post, rupees, send, shrink, when } from '../ui/api'
 import { Act, Sheet, Value, type Field } from '../ui/parts'
@@ -46,7 +47,8 @@ const Roll = ({ n }: { n: number }) => <b className="roll">{[...n.toLocaleString
 export function Visits({ t, data, site }: Props) {
   const stats = data.stats.filter((s: any) => s.site_id === site.id)
   const [at, setAt] = useState<number | null>(null)
-  if (!stats.length) return <section className="panel"><p className="lead">{t('visits_none')}</p></section>
+  const report = <Report data={data} site={site} t={t} />
+  if (!stats.length) return <><section className="panel"><p className="lead">{t('visits_none')}</p></section>{report}</>
   const by = new Map<string, any>(stats.map((s: any) => [String(s.day).slice(0, 10), s]))
   const days = Array.from({ length: 30 }, (_, i) => { const day = new Date(Date.now() + 19_800_000 - (29 - i) * 86_400_000).toISOString().slice(0, 10); return { day, n: Number(by.get(day)?.visits ?? 0) } })
   const sum = (k: string) => stats.reduce((n: number, s: any) => n + Number(s[k]), 0)
@@ -64,6 +66,7 @@ export function Visits({ t, data, site }: Props) {
           <div className="hide"><table><tbody>{days.map((d) => <tr key={d.day}><th scope="row">{when(d.day)}</th><td>{d.n}</td></tr>)}</tbody></table></div>
         </figure>
       </section>
+      {report}
     </div>
   )
 }
@@ -190,6 +193,7 @@ export function Website({ t, data, load, put, say, site }: Props) {
   const panel = open && <FieldPanel key={`${open.id} ${saves} ${JSON.stringify(standing(open, data, t).value)}`} field={open} {...{ data, t, load, put, say }} onDone={() => (wide ? setSaves((n) => n + 1) : setOpen(null))} />
   return (
     <>
+      {site.live_url && <Poster site={site} t={t} />}
       {data.ai && <AskBox {...{ site, t, load, say }} />}
       {site.open_url && <section className="tap-card"><p>{t('tap_p')}</p><Act run={() => smooth(() => setTap(true))}>{t('tap_h')}</Act></section>}
       <div className="pair list-first">

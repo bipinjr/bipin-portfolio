@@ -172,3 +172,16 @@ dialog { border: 0; padding: 0; color: var(--ink); background: var(--panel) } di
 }
 .details { margin: 1rem 0 1.25rem } .details > div { padding: .6rem 0; border-top: 1px solid var(--line) } .details dt { font-size: .9rem; color: var(--soft) } .details dd { margin: 0; white-space: pre-line; overflow-wrap: anywhere }
 .dock[data-none]::before { display: none }
+
+/* ---------------------------------------------------------------- tour, launch day, report, poster */
+.tour { position: fixed; z-index: 6; left: .75rem; right: .75rem; bottom: calc(5.25rem + env(safe-area-inset-bottom)); max-width: 28rem; margin-inline: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding: .9rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 1.5rem; box-shadow: var(--lift); animation: up .35s var(--ease) }
+.tour p { margin: 0; animation: in .25s var(--ease) } .tour b { display: block } .tour small { color: var(--soft) }
+@media (min-width: 60rem) { .tour { bottom: 1.5rem } }
+.launch { position: relative; overflow: hidden; text-align: center; grid-column: 1 / -1 } .launch h2 { font-size: 2.2rem } .launch h2 em { font-family: var(--serif); font-weight: 400; color: var(--tone) } .launch > :not(.works) { position: relative }
+.works i { position: absolute; left: calc(22% + var(--b) * 28%); top: calc(2.5rem + var(--b) * .7rem); width: .5rem; height: .5rem; border-radius: 50%; background: var(--sun); opacity: 0; animation: burst 1.6s calc(var(--b) * .5s) var(--ease) 3 }
+.works i:nth-child(3n) { background: var(--tone) } .works i:nth-child(3n+1) { background: var(--blush) }
+@keyframes burst { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0) } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-4.5rem) } }
+.report { grid-column: 1 / -1 } .report dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin: .5rem 0 1rem } .report dl > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; background: var(--tint); border-radius: 1rem; padding: .75rem } .report dt { color: var(--soft); font-size: .9rem } .report dd { margin: 0; font-size: 1.8rem; font-weight: 700; font-variant-numeric: tabular-nums }
+.poster-open { justify-self: start }
+.poster { text-align: center } .inv-page .poster h2 { font-size: 3.2rem; line-height: 1.1 } .poster p { font-size: 1.4rem; margin-block: .75rem } .poster img { width: min(100%, 22rem); image-rendering: pixelated } .inv-page .poster .url { font-size: 1.1rem; font-weight: 600 }
+.install { display: grid; justify-items: center; gap: .4rem; margin-block: .75rem }

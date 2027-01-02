@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { rupees } from './api'
 
@@ -10,25 +10,34 @@ export const invoiceState = (inv: any, charges: any[]) => {
   return inv.cancelled_on ? 'Cancelled' : c?.status === 'paid' ? 'Paid' : 'Not paid'
 }
 
+/** A page on its own, which prints or saves as a PDF. */
+export function PrintSheet({ title, onClose, closeWord = 'Close', children }: { title: string; onClose: () => void; closeWord?: string; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const d = ref.current!, was = document.title
+    d.showModal()
+    document.title = title // the name a saved PDF gets
+    return () => { document.title = was; d.close() }
+  }, [])
+  return createPortal(
+    <dialog ref={ref} className="inv" aria-label={title} onCancel={(e) => { e.preventDefault(); onClose() }}>
+      <div className="inv-bar">
+        <button type="button" className="b b-main" onClick={() => print()}>Print or save as PDF</button>
+        <button type="button" className="b b-quiet" onClick={onClose}>{closeWord}</button>
+      </div>
+      <article className="inv-page">{children}</article>
+    </dialog>,
+    document.body,
+  )
+}
+
 /** An invoice, or its receipt once paid, on one sheet that prints or saves as a PDF. */
 export function InvoiceSheet({ inv, charge, receipt, onClose }: { inv: any; charge?: any; receipt?: boolean; onClose: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null)
   const { from, to, label, detail, qty, amount_paise, due_on } = inv.data
   const paid = !inv.cancelled_on && charge?.status === 'paid'
   const kind = receipt && paid ? 'Receipt' : 'Invoice'
-  useEffect(() => {
-    const d = ref.current!, title = document.title
-    d.showModal()
-    document.title = `${kind} ${inv.number.replace('/', '-')}` // the name a saved PDF gets
-    return () => { document.title = title; d.close() }
-  }, [])
-  return createPortal(
-    <dialog ref={ref} className="inv" aria-label={`${kind} ${inv.number}`} onCancel={(e) => { e.preventDefault(); onClose() }}>
-      <div className="inv-bar">
-        <button type="button" className="b b-main" onClick={() => print()}>Print or save as PDF</button>
-        <button type="button" className="b b-quiet" onClick={onClose}>Close</button>
-      </div>
-      <article className="inv-page">
+  return (
+    <PrintSheet title={`${kind} ${inv.number.replace('/', '-')}`} onClose={onClose}>
         <header>
           <div><h2>{kind}</h2><p>No. {inv.number}<br />{day(inv.issued_on)}</p></div>
           <p className={`inv-stamp${paid ? ' is-paid' : ''}`}>{inv.cancelled_on ? 'Cancelled' : paid ? 'Paid' : 'Not paid'}</p>
@@ -49,9 +58,7 @@ export function InvoiceSheet({ inv, charge, receipt, onClose }: { inv: any; char
           {due_on && <p><strong>Please pay by {day(due_on)}.</strong></p>}
           {from.pay_to && <section><h3>How to pay</h3><p className="lines">{from.pay_to}</p></section>}
         </>}
-      </article>
-    </dialog>,
-    document.body,
+    </PrintSheet>
   )
 }
 

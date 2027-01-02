@@ -26,6 +26,11 @@ const en = {
   s_plan: 'Plan', s_design: 'Design', s_build: 'Build', s_review: 'Your check', s_live: 'Live', per_day: 'Visits each day', busiest: 'Busiest day: {date}, {n} visits', sent_short: 'Sent', built: 'Built and looked after by Bipin', built_more: 'See more of Bipin’s work',
   h_website: 'Your *website*', h_progress: 'How far it has *come*', h_needs: 'Bipin needs this *from you*', h_visits: 'Who *came by*', h_payments: 'Money, *in the open*', h_ask: 'Want something *new*?',
   say_home: 'Welcome back! Tap any place on the island to go there.', say_home_phone: 'Welcome back! Tap a card below to go there.', say_door: 'Sign in and I will walk you around your own website.', say_website: 'Tell me what to change. Bipin checks it before it goes up.', say_progress: 'Every step, from the plan to the finished site.', say_needs: 'One small thing from you keeps the work moving.', say_visits: 'Who came by lately. I keep watch.', say_payments: 'Every price before the work. No surprises.', say_check: 'Bipin reads every change. I only open the gate when he says yes.', say_ask: 'Have an idea? Plant it here and Bipin will price it.',
+  tour_next: 'Next', tour_skip: 'Skip', tour_done: 'Got it', tour_count: '{n} of {all}',
+  launch_h: 'Your website is *live*', launch_p: 'It is on the internet for everyone. Tell your customers.', launch_share: 'Share the news', launch_text: '{name} now has a website: {url}', launch_card: 'is online',
+  report_open: 'Make a picture of the last 30 days', report_h: 'The last 30 days', report_visits: 'visits', report_calls: 'calls and messages', report_changes: 'changes done', report_share: 'Share or save the picture', report_by: 'Looked after by Bipin',
+  qr_open: 'Poster for your counter', qr_scan: 'Scan to see our website',
+  install: 'Add to your phone', install_ios: 'To add this to your phone, tap Share, then Add to Home Screen.',
   eg_was: 'Open 9 am to 6 pm', eg_now: 'Open 9 am to 8 pm', eg_site: 'Marigold Tailors', eg_field: 'Opening hours', eg_bill: 'Booking form', eg_agreed: 'You said yes', eg_paid: 'Paid', eg_label: 'An example', main: 'Sections',
 }
 
