@@ -33,6 +33,7 @@ create table portal.client_logins (
   code_set_at timestamptz not null default now(),
   disabled_at timestamptz,
   language    text not null default 'en' check (language in ('en', 'kn', 'hi', 'te', 'ta')),
+  last_in     timestamptz,                        -- kept here, because signing out deletes the session
   unique (id, client_id)
 );
 
@@ -582,6 +583,7 @@ $$;
 
 create function portal.open_session(p_login uuid, p_token_hash text) returns void
 language sql security definer set search_path = '' as $$
+  update portal.client_logins set last_in = now() where id = p_login and disabled_at is null;
   insert into portal.sessions (token_hash, login_id, client_id, expires_at)
   select p_token_hash, l.id, l.client_id, now() + interval '30 days'
     from portal.client_logins l where l.id = p_login and l.disabled_at is null;

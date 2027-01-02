@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import qrcode from 'qrcode-generator'
 import { PrintSheet } from '../ui/Invoice'
 import { post } from '../ui/api'
@@ -103,7 +103,16 @@ export function LaunchDay({ data, site, t }: { data: any; site: any; t: T }) {
 
 // ---------------------------------------------------------------- a change said yes to
 
-const Works = () => <div className="works" aria-hidden="true">{Array.from({ length: 36 }, (_, i) => <i key={i} style={{ '--a': `${(i % 12) * 30}deg`, '--b': Math.floor(i / 12) } as CSSProperties} />)}</div>
+/** Fireworks that wait until the card is well inside the screen, so nobody misses them. */
+function Works() {
+  const box = useRef<HTMLDivElement>(null), [on, setOn] = useState(false)
+  useEffect(() => {
+    const o = new IntersectionObserver((seen) => { if (seen.some((e) => e.isIntersecting)) { setOn(true); o.disconnect() } }, { rootMargin: '0px 0px -30% 0px' })
+    o.observe(box.current!)
+    return () => o.disconnect()
+  }, [])
+  return <div className="works" ref={box} data-on={on || undefined} aria-hidden="true">{Array.from({ length: 36 }, (_, i) => <i key={i} style={{ '--a': `${(i % 12) * 30}deg`, '--b': Math.floor(i / 12) } as CSSProperties} />)}</div>
+}
 
 /** What Bipin approved, before and after, until the client has seen it. */
 export function Approved({ data, site, t }: { data: any; site: any; t: T }) {

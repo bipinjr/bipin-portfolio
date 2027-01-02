@@ -347,6 +347,7 @@ export default async function run() {
 
   // ---- closing the door
   good(await boss.post('admin.login.code', { id: (await see(a.client)).logins[0].id }), 'new code'); refused(await A.get('do=client.home'), 401, 'signed_out', 'a new code signs that person out everywhere')
+  assert.ok((await see(a.client)).logins[0].last_in); ok('admin still sees when they last signed in, after they are signed out')
   good(await boss.post('admin.client.save', { id: b.client, name: 'Test Garage', status: 'paused' }), 'pause'); refused(await B.get('do=client.home'), 401, 'signed_out', 'pausing a client closes their dashboard at once')
   await assert.rejects(asClient('', (q) => q('select notes from portal.clients')), /permission denied/); await assert.rejects(asAdmin((q) => q('delete from portal.admins')), /permission denied/); ok('the server itself has no right to do either')
   refused(await browser().get('do=jobs'), 401, 'signed_out', 'the background jobs need their key')

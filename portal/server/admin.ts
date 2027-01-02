@@ -82,7 +82,7 @@ export const client = (which: unknown) =>
     need(row)
     return {
       client: row,
-      logins: await all('select id, person_name, phone, language, disabled_at, code_set_at, (select max(created_at) from portal.sessions s where s.login_id = l.id) as last_in from portal.client_logins l where client_id = $1 order by person_name'),
+      logins: await all('select id, person_name, phone, language, disabled_at, code_set_at, last_in from portal.client_logins where client_id = $1 order by person_name'),
       sites: (await all(`select s.*, (select content from portal.site_versions v where v.site_id = s.id order by number desc limit 1)
           is distinct from (select jsonb_object_agg(key, value) from portal.site_fields f where f.site_id = s.id) as unpublished
         from portal.sites s where client_id = $1 order by name, id`)).map(withAddress),

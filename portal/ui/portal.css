@@ -178,7 +178,7 @@ dialog { border: 0; padding: 0; color: var(--ink); background: var(--panel) } di
 .tour p { margin: 0; animation: in .25s var(--ease) } .tour b { display: block } .tour small { color: var(--soft) }
 @media (min-width: 60rem) { .tour { bottom: 1.5rem } }
 .launch { position: relative; overflow: hidden; text-align: center; grid-column: 1 / -1 } .launch h2 { font-size: 2.2rem } .launch h2 em { font-family: var(--serif); font-weight: 400; color: var(--tone) } .launch > :not(.works) { position: relative }
-.works i { position: absolute; left: calc(22% + var(--b) * 28%); top: calc(2.5rem + var(--b) * .7rem); width: .5rem; height: .5rem; border-radius: 50%; background: var(--sun); opacity: 0; animation: burst 1.6s calc(var(--b) * .5s) var(--ease) 3 }
+.works i { position: absolute; left: calc(22% + var(--b) * 28%); top: calc(2.5rem + var(--b) * .7rem); width: .5rem; height: .5rem; border-radius: 50%; background: var(--sun); opacity: 0 } .works[data-on] i { animation: burst 1.6s calc(var(--b) * .5s) var(--ease) 3 }
 .works i:nth-child(3n) { background: var(--tone) } .works i:nth-child(3n+1) { background: var(--blush) }
 @keyframes burst { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0) } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-4.5rem) } }
 .report { grid-column: 1 / -1 } .report dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin: .5rem 0 1rem } .report dl > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; background: var(--tint); border-radius: 1rem; padding: .75rem } .report dt { color: var(--soft); font-size: .9rem } .report dd { margin: 0; font-size: 1.8rem; font-weight: 700; font-variant-numeric: tabular-nums }
@@ -189,7 +189,7 @@ dialog { border: 0; padding: 0; color: var(--ink); background: var(--panel) } di
 /* ---------------------------------------------------------------- offers and reviews */
 .banners { display: flex; flex-wrap: wrap; gap: .4rem } .banners .b[aria-pressed='false']:hover { background: transparent; color: var(--ink) } .banners .b[aria-pressed='true'] { background: var(--ink); color: var(--paper) }
 .when { display: block; color: var(--soft) }
-.review { grid-column: 1 / -1 } .check { display: flex; align-items: flex-start; gap: .6rem } .check input { flex: none; width: 1.4rem; height: 1.4rem; margin: .1rem 0 0; accent-color: var(--tone) }
+.review { grid-column: 1 / -1 } .check { display: flex; align-items: flex-start; gap: .6rem } .review .stack { max-width: 38rem } .check input { flex: none; width: 1.4rem; height: 1.4rem; min-height: 0; margin: calc((1lh - 1.4rem) / 2) 0 0; accent-color: var(--tone) } .offer-stop { justify-self: start; align-self: flex-start }
 
 /* ---------------------------------------------------------------- the island's clock */
 .sky { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply }

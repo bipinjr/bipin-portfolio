@@ -22,7 +22,8 @@ export default function App() {
       if (e.code === 'signed_out') {
         const s = await get('status').catch(() => null)
         setDemo(s?.demo?.client ?? null)
-        smooth(() => { setThrown(state === 'in' && !leaving.current); setData(null); setState('out') }, true, () => scrollTo(0, 0))
+        const forced = state === 'in' && !leaving.current // read now: the screen changes a moment later
+        smooth(() => { setThrown(forced); setData(null); setState('out') }, true, () => scrollTo(0, 0))
         leaving.current = false
       } else if (e.code === 'not_open') setState('off')
       else { setFault(e); setState((s) => (s === 'in' ? s : 'error')); if (state === 'in') throw e }

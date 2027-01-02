@@ -211,7 +211,10 @@ set role portal_client;
 select pg_temp.ok(portal.allow_try('p:x', 5, '15 min', '15 min'), 'open again once the lock ends');
 
 -- Ending access
+select portal.open_session((select login_id from portal.find_login('+910000000002')), 'hash-b2');
+select portal.close_session('hash-b2');
 set role portal_admin;
+select pg_temp.ok((select last_in is not null from portal.client_logins where phone = '+910000000002'), 'signing in is remembered after signing out');
 update portal.client_logins set code_hash = 'scrypt$test$new' where phone = '+910000000001';
 set role portal_client;
 select pg_temp.ok((select count(*) = 0 from portal.sites), 'a new code signs the client out everywhere');

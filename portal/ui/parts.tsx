@@ -158,7 +158,7 @@ export function Edit({ field, value, onChange, onBusy, onError, t, admin }: { fi
         <label className="f"><span>{t('offer_text')}</span><input value={v.text} maxLength={max} onChange={(e) => on({ text: e.target.value })} /></label>
         <div className="row"><label className="f grow"><span>{t('offer_from')}</span><input type="date" value={v.from} onChange={(e) => on({ from: e.target.value })} /></label>
           <label className="f grow"><span>{t('offer_until')}</span><input type="date" value={v.to} min={v.from} onChange={(e) => on({ to: e.target.value })} /></label></div>
-        {v.text && <button type="button" className="b b-quiet" onClick={() => onChange({ text: '', from: '', to: '' })}>{t('offer_stop')}</button>}
+        {v.text && <button type="button" className="b b-quiet offer-stop" onClick={() => onChange({ text: '', from: '', to: '' })}>{t('offer_stop')}</button>}
       </div>
     )
   }
