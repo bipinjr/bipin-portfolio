@@ -282,3 +282,7 @@ Everything before its step is built and tested without it. Keys go into the host
 - **Launch day.** For two weeks after the Live step is done: fireworks and a card to share.
 - **Festival offers.** An item of kind `offer` (words, from, until). It is a change like any other, so it waits for approval. A site shows it with `<p data-offer data-from data-to hidden>` and the site kit keeps it hidden outside the dates.
 - **Reviews.** One per client, after launch. It is public only if the client allowed it and Bipin approved it, through `portal.public_reviews()`. Nobody can edit a client's words. On a preview the portfolio labels them as made-up examples.
+- **Before and after.** After Bipin approves, the client's home shows what was there and what is there now, with fireworks, until they tap Got it. The device remembers that.
+- **The island's clock.** Morning, day, sunset and night follow the viewer's own clock, with windows and lamps lit at night. `?time=night` shows one on purpose.
+- **WhatsApp.** Bipin types a number under My details; clients get a button that opens a chat. `portal.whatsapp()` gives a client that number and nothing else of his details.
+- **Phone home.** Places sit two across.

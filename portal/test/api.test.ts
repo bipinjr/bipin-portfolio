@@ -335,6 +335,16 @@ export default async function run() {
     await assert.rejects(asAdmin((q) => q('update portal.reviews set body = $1', ['x'])), /permission denied/); ok('nor can a client’s words be edited')
   }
 
+  // ---- WhatsApp and before-and-after
+  {
+    refused(await boss.post('admin.business.save', { name: 'Made Up Studio', whatsapp: 'call me' }), 400, 'bad_phone', 'the WhatsApp number has to be a number')
+    good(await boss.post('admin.business.save', { name: 'Made Up Studio', whatsapp: '00000 00009' }), 'whatsapp')
+    const mine = good(await A.get('do=client.home'), 'A')
+    assert.equal(mine.whatsapp, '+910000000009'); ok('a client gets Bipin’s WhatsApp number and nothing else of his details')
+    assert.equal(mine.business, undefined)
+    assert.ok(mine.changes.every((c: any) => 'old_value' in c)); ok('a change carries what was there before')
+  }
+
   // ---- closing the door
   good(await boss.post('admin.login.code', { id: (await see(a.client)).logins[0].id }), 'new code'); refused(await A.get('do=client.home'), 401, 'signed_out', 'a new code signs that person out everywhere')
   good(await boss.post('admin.client.save', { id: b.client, name: 'Test Garage', status: 'paused' }), 'pause'); refused(await B.get('do=client.home'), 401, 'signed_out', 'pausing a client closes their dashboard at once')

@@ -320,6 +320,7 @@ create table portal.business (
   email   text not null default '',
   pan     text not null default '',
   pay_to  text not null default '',                -- bank or UPI details, shown on unpaid invoices
+  whatsapp text not null default '',               -- clients get a button that opens a chat with it
   gst_on  boolean not null default false check (not gst_on)  -- not registered: invoices carry no GST
 );
 insert into portal.business default values;
@@ -718,6 +719,10 @@ language sql stable security definer set search_path = '' as $$
   select r.person, r.business, r.body from portal.reviews r where r.status = 'approved' and r.may_show order by r.decided_at desc limit 6;
 $$;
 
+-- The one thing on Bipin's row that a client's screen needs.
+create function portal.whatsapp() returns text
+language sql stable security definer set search_path = '' as $$ select whatsapp from portal.business; $$;
+
 create function portal.my_login() returns table (person_name text, language text)
 language sql stable security definer set search_path = '' as $$
   select l.person_name, l.language from portal.sessions s join portal.client_logins l on l.id = s.login_id
@@ -878,7 +883,7 @@ grant update (new_value, status) on portal.changes to portal_client;
 grant delete on portal.changes to portal_client;
 
 revoke execute on all functions in schema portal from public;
-grant execute on function portal.me(), portal.send_drafts(uuid), portal.add_review(text, boolean), portal.public_reviews() to portal_client;
+grant execute on function portal.me(), portal.send_drafts(uuid), portal.add_review(text, boolean), portal.public_reviews(), portal.whatsapp() to portal_client;
 grant execute on function portal.allow_try(text, int, interval, interval), portal.clear_tries(text),
   portal.find_login(text), portal.open_session(uuid, text), portal.close_session(text) to portal_client;
 grant execute on function portal.agree_charge(uuid), portal.refuse_charge(uuid), portal.my_login(), portal.set_language(text),

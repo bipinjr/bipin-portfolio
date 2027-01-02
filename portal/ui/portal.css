@@ -190,3 +190,25 @@ dialog { border: 0; padding: 0; color: var(--ink); background: var(--panel) } di
 .banners { display: flex; flex-wrap: wrap; gap: .4rem } .banners .b[aria-pressed='false']:hover { background: transparent; color: var(--ink) } .banners .b[aria-pressed='true'] { background: var(--ink); color: var(--paper) }
 .when { display: block; color: var(--soft) }
 .review { grid-column: 1 / -1 } .check { display: flex; align-items: flex-start; gap: .6rem } .check input { flex: none; width: 1.4rem; height: 1.4rem; margin: .1rem 0 0; accent-color: var(--tone) }
+
+/* ---------------------------------------------------------------- the island's clock */
+.sky { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply }
+[data-time=morning] .sky { background: linear-gradient(168deg, #ffe1a8 0%, #fff2d8 45%, #f4f7ff 100%) }
+[data-time=sunset] .sky { background: linear-gradient(180deg, #ff9e7a 0%, #ffc08a 40%, #e8a4a8 100%) }
+[data-time=night] .sky { background: linear-gradient(180deg, #232c5c 0%, #3a4784 45%, #4a5590 100%) }
+.lamps { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen }
+.star { animation: twinkle 2.4s ease-in-out infinite alternate } @keyframes twinkle { from { opacity: .25 } }
+
+/* ---------------------------------------------------------------- approved, before and after */
+.approved { text-align: left } .approved > h2, .approved > .b { justify-self: center }
+.was-now { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem } .was-now h3, .was-now .state { grid-column: 1 / -1; margin: 0 }
+.was-now > div { display: grid; gap: .2rem; align-content: start; min-width: 0; overflow-wrap: anywhere; background: var(--tint); border-radius: 1rem; padding: .7rem } .was-now > div[data-now] { background: var(--card); border: 2px solid var(--tone) } .was-now small { color: var(--soft); font-weight: 600 }
+
+/* ---------------------------------------------------------------- phone home, two cards across */
+@media (max-width: 59.99rem) {
+  .home { grid-template-columns: repeat(2, minmax(0, 1fr)) } .home > :not(.card) { grid-column: 1 / -1 }
+  .ghost > .card { grid-column: auto }
+  .home > .card { grid-template: 5.5rem auto / 1fr; min-height: 0; align-content: start }
+  .home .card-text { padding: .65rem .75rem .8rem; align-content: start } .home .card-text b { font-size: 1.05rem } .home .card-text > span { font-size: .85rem; line-height: 1.35 } .home .card-text small { font-size: .8rem } .home .card-text .icon { display: none }
+}
+@media (max-width: 59.99rem) { .hero .row { display: flex; flex-direction: row; flex-wrap: wrap; gap: .5rem } .hero .row > .b { padding-inline: 1rem } }

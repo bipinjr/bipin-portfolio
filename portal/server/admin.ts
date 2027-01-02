@@ -53,7 +53,7 @@ export const home = () =>
     const all = (sql: string) => rows(q, sql)
     return {
       reviews: await all("select id, client_id, person, business, body, may_show, status from portal.reviews where status <> 'declined' order by created_at desc"),
-      business: (await all('select name, address, phone, email, pan, pay_to from portal.business'))[0],
+      business: (await all('select name, address, phone, email, pan, pay_to, whatsapp from portal.business'))[0],
       emailReady: !!(process.env.RESEND_API_KEY && process.env.ALERT_EMAIL),
       publishReady: mode() === 'demo' || !!process.env.PUBLISH_GITHUB_TOKEN,
       clients: await all(`select c.id, c.name, c.status,
@@ -259,8 +259,8 @@ const actions: Record<string, Action> = {
   // ---- invoices
   'invoice.make': async (q, b) => ({ invoice: (await q('select portal.issue_invoice($1) as id', [id(b.charge)]))[0].id }),
   'invoice.cancel': async (q, b) => need((await q('select portal.cancel_invoice($1, $2) as ok', [id(b.id), words(b.reason, 300)]))[0].ok || null),
-  'business.save': async (q, b) => done(await q('update portal.business set name = $1, address = $2, phone = $3, email = $4, pan = $5, pay_to = $6 returning one',
-    [words(b.name, 120), maybe(b.address, 500), maybe(b.phone, 40), maybe(b.email, 120), maybe(b.pan, 20).toUpperCase(), maybe(b.pay_to, 500)])),
+  'business.save': async (q, b) => done(await q('update portal.business set name = $1, address = $2, phone = $3, email = $4, pan = $5, pay_to = $6, whatsapp = $7 returning one',
+    [words(b.name, 120), maybe(b.address, 500), maybe(b.phone, 40), maybe(b.email, 120), maybe(b.pan, 20).toUpperCase(), maybe(b.pay_to, 500), maybe(b.whatsapp, 40) ? phone(b.whatsapp) : ''])),
   'renewal.add': async (q, b) => {
     const s = await ownSite(q, b.site)
     await q('insert into portal.renewals (site_id, client_id, kind, label, renews_on, amount_paise) values ($1, $2, $3, $4, $5, $6)',

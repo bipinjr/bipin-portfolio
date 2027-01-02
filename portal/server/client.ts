@@ -21,13 +21,14 @@ export async function home(s: string) {
       stages: await all('select id, site_id, title, state, done_on from portal.site_stages order by position'),
       updates: await all('select id, site_id, body, created_at from portal.site_updates order by created_at desc limit 20'),
       fields: await all('select id, site_id, key, label, help, section, kind, rules, value from portal.site_fields order by position, label'),
-      changes: await all(`select id, site_id, field_id, new_value, status, reply, sent_at, decided_at, version_id from portal.changes
+      changes: await all(`select id, site_id, field_id, old_value, new_value, status, reply, sent_at, decided_at, version_id from portal.changes
         where status in ('draft', 'waiting') or (status in ('approved', 'declined') and decided_at > now() - interval '30 days') order by created_at desc`),
       versions: await all('select id, site_id, number, status, live_at from portal.site_versions order by number desc limit 30'),
       needs: await all('select id, site_id, title, detail, status, answer from portal.needs order by created_at'),
       files: await all('select id, need_id, name from portal.need_files order by created_at'),
       requests: await all('select id, site_id, body, status, reply, created_at from portal.work_requests order by created_at desc limit 30'),
       charges: await all(`select id, label, detail, amount_paise, status, due_on, paid_on, change_id, work_request_id from portal.charges where status <> 'cancelled' order by created_at desc`),
+      whatsapp: (await q('select portal.whatsapp() as n'))[0].n,
       reviews: await all('select body, may_show, status from portal.reviews'),
       invoices: await all('select id, charge_id, number, issued_on, data, replaces, cancelled_on, cancel_reason from portal.invoices order by fy desc, seq desc'),
       renewals: await all('select id, site_id, kind, label, renews_on, amount_paise from portal.renewals order by renews_on'),

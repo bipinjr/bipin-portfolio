@@ -5,7 +5,7 @@ import { Act, Icon, Toast } from '../ui/parts'
 import { hostOf, Isle } from '../ui/Isle'
 import { smooth, still } from '../ui/smooth'
 import { Arrow, Title } from './Door'
-import { Install, LaunchDay, Review, Tour, useTour } from './Extras'
+import { Approved, Install, LaunchDay, Review, Tour, useTour } from './Extras'
 import { SendBar } from './SendBar'
 import { Ask, Needs, Payments, Progress, Quote, stageName, Visits, Website } from './pages'
 import { ALL, PLACES, THUMB, wordOf, type PlaceId } from './places'
@@ -123,8 +123,9 @@ function Home({ data, load, put, say, site, go, card, open, title, onOut, sites 
       <header className="hero">
         <h1 ref={title} tabIndex={-1}><Title>{t('hello', { name: data.me?.person_name ?? data.client.name })}</Title></h1>
         {health && <p className="health" data-state={health}>{t(health === 'ok' ? 'site_ok' : 'site_down')}</p>}
-        <div className="row">{site?.open_url && <a className="b" href={site.open_url} target="_blank" rel="noopener">{t('open_site')}</a>}{sites}</div>
+        <div className="row">{site?.open_url && <a className="b" href={site.open_url} target="_blank" rel="noopener">{t('open_site')}</a>}{data.whatsapp && <a className="b" href={`https://wa.me/${data.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(t('wa_text', { name: data.client.name }))}`} target="_blank" rel="noopener">{t('wa')}</a>}{sites}</div>
       </header>
+      <Approved {...{ data, site, t }} />
       <LaunchDay {...{ data, site, t }} />
       <section className="panel next">
         <h2>{t('next')}</h2>

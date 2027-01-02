@@ -29,6 +29,7 @@ const en = {
   e_bad_date: 'Pick both dates, with the end on or after the start.',
   offer_pick: 'Pick a banner', offer_text: 'What the banner says', offer_from: 'From', offer_until: 'Until', offer_to: 'to', offer_none: 'No offer on', offer_stop: 'Take the offer off',
   review_h: 'How was working with Bipin?', review_label: 'In your own words', review_show: 'Bipin may show this, with my name and business name, on his website', review_send: 'Send', review_waiting: 'Thank you. Bipin has your note.', review_approved: 'Thank you. Your note is on Bipin’s website.', review_declined: 'Thank you for your note.',
+  wa: 'WhatsApp Bipin', wa_text: 'Hello Bipin, this is {name}.', ok_h: 'Bipin said *yes*', ok_before: 'Before', ok_after: 'Now',
   tour_next: 'Next', tour_skip: 'Skip', tour_done: 'Got it', tour_count: '{n} of {all}',
   launch_h: 'Your website is *live*', launch_p: 'It is on the internet for everyone. Tell your customers.', launch_share: 'Share the news', launch_text: '{name} now has a website: {url}', launch_card: 'is online',
   report_open: 'Make a picture of the last 30 days', report_h: 'The last 30 days', report_visits: 'visits', report_calls: 'calls and messages', report_changes: 'changes done', report_share: 'Share or save the picture', report_by: 'Looked after by Bipin',

@@ -78,7 +78,7 @@ export default function App() {
           <a href="#todo" aria-current={!id ? 'page' : undefined}>To do <b>{count || ''}</b></a>
           {home.clients.map((c: any) => <a key={c.id} href={`#client/${c.id}`} aria-current={id === c.id ? 'page' : undefined} data-quiet={c.status !== 'active' || undefined}><span>{c.name}<small>{c.status !== 'active' ? c.status : c.down ? 'Site is down' : c.stage}</small></span><b>{c.waiting || ''}</b></a>)}
         </nav>
-        <a className="b b-quiet" href="#business" aria-current={at === 'business' ? 'page' : undefined}>My invoice details</a>
+        <a className="b b-quiet" href="#business" aria-current={at === 'business' ? 'page' : undefined}>My details</a>
         <AddClient run={run} />
         <Act kind="quiet" run={() => post('admin.signout').then(() => load(null))}>Sign out</Act>
       </aside>
@@ -90,13 +90,13 @@ export default function App() {
 }
 
 function Business({ b, run }: { b: any; run: Run }) {
-  const rows = [['name', 'Your name or trade name'], ['address', 'Address'], ['phone', 'Phone'], ['email', 'Email'], ['pan', 'PAN'], ['pay_to', 'How to pay you']]
+  const rows = [['name', 'Your name or trade name'], ['address', 'Address'], ['phone', 'Phone'], ['email', 'Email'], ['pan', 'PAN'], ['pay_to', 'How to pay you'], ['whatsapp', 'WhatsApp number for clients']]
   return (
     <section>
-      <h2 className="title">My invoice details</h2>
-      <p className="help">Printed on new invoices. Only the name is needed. Invoices already made keep the details they had.</p>
+      <h2 className="title">My details</h2>
+      <p className="help">Your details go on new invoices. Only the name is needed. Invoices already made keep the details they had.</p>
       <dl className="details">{rows.map(([k, n]) => <div key={k}><dt>{n}</dt><dd>{b[k] || <span className="faint">Not added</span>}</dd></div>)}</dl>
-      <Form kind="main" open="Edit details" title="My invoice details" go="Save" save={(v) => run('business.save', v, 'Saved')} asks={rows.map(([k, n]) => ({ name: k, label: n, value: b[k], optional: k !== 'name', ...(k === 'address' || k === 'pay_to' ? { type: 'area' as const } : {}), ...(k === 'pay_to' ? { help: 'UPI ID or bank details. Shown on unpaid invoices.' } : {}) }))} />
+      <Form kind="main" open="Edit details" title="My details" go="Save" save={(v) => run('business.save', v, 'Saved')} asks={rows.map(([k, n]) => ({ name: k, label: n, value: b[k], optional: k !== 'name', ...(k === 'address' || k === 'pay_to' ? { type: 'area' as const } : {}), ...(k === 'pay_to' ? { help: 'UPI ID or bank details. Shown on unpaid invoices.' } : {}), ...(k === 'whatsapp' ? { help: 'Clients get a button that opens a chat with this number. Leave it empty for no button.' } : {}) }))} />
     </section>
   )
 }

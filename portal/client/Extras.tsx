@@ -2,7 +2,7 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import qrcode from 'qrcode-generator'
 import { PrintSheet } from '../ui/Invoice'
 import { post } from '../ui/api'
-import { Act, Icon } from '../ui/parts'
+import { Act, Icon, Value } from '../ui/parts'
 import { PLACES, type PlaceId } from './places'
 import { wrong, type T } from './words'
 
@@ -93,10 +93,42 @@ export function LaunchDay({ data, site, t }: { data: any; site: any; t: T }) {
   })
   return (
     <section className="panel launch">
-      <div className="works" aria-hidden="true">{Array.from({ length: 36 }, (_, i) => <i key={i} style={{ '--a': `${(i % 12) * 30}deg`, '--b': Math.floor(i / 12) } as CSSProperties} />)}</div>
+      <Works />
       <h2>{t('launch_h').split('*').map((p, i) => (i % 2 ? <em key={i}>{p}</em> : p))}</h2>
       <p>{t('launch_p')}</p>
       <button type="button" className="b b-main" onClick={share}>{t('launch_share')}</button>
+    </section>
+  )
+}
+
+// ---------------------------------------------------------------- a change said yes to
+
+const Works = () => <div className="works" aria-hidden="true">{Array.from({ length: 36 }, (_, i) => <i key={i} style={{ '--a': `${(i % 12) * 30}deg`, '--b': Math.floor(i / 12) } as CSSProperties} />)}</div>
+
+/** What Bipin approved, before and after, until the client has seen it. */
+export function Approved({ data, site, t }: { data: any; site: any; t: T }) {
+  const [, again] = useState(0)
+  const fresh = data.changes.filter((c: any) => c.site_id === site?.id && c.status === 'approved' && Date.now() - Date.parse(c.decided_at) < 14 * 86_400_000 && !remembered(`seen-${c.id}`))
+    .sort((a: any, b: any) => (a.decided_at < b.decided_at ? 1 : -1))
+  if (!fresh.length) return null
+  const up = (c: any) => data.versions.find((v: any) => v.id === c.version_id)?.status === 'live'
+  return (
+    <section className="panel launch approved">
+      <Works />
+      <h2>{t('ok_h').split('*').map((p, i) => (i % 2 ? <em key={i}>{p}</em> : p))}</h2>
+      {fresh.slice(0, 3).map((c: any) => {
+        const f = data.fields.find((x: any) => x.id === c.field_id)
+        if (!f) return null
+        return (
+          <div className="was-now" key={c.id}>
+            <h3>{f.label}</h3>
+            <div><small>{t('ok_before')}</small><Value kind={f.kind} value={c.old_value} rules={f.rules} t={t} /></div>
+            <div data-now><small>{t('ok_after')}</small><Value kind={f.kind} value={c.new_value} rules={f.rules} t={t} /></div>
+            <p className="state" data-state={up(c) ? 'live' : 'waiting'}>{t(up(c) ? 'live' : 'going')}</p>
+          </div>
+        )
+      })}
+      <button type="button" className="b b-main" onClick={() => { fresh.forEach((c: any) => remember(`seen-${c.id}`)); again((n) => n + 1) }}>{t('tour_done')}</button>
     </section>
   )
 }
