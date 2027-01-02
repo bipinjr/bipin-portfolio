@@ -13,6 +13,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
     "@electric-sql/pglite": "^0.6.4",
+    "@vercel/functions": "^4.0.10",
     "pg": "^8.23.1",
     "qrcode-generator": "^1.5.2",
     "react": "^19.3.1",

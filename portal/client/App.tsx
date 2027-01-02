@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { get, post } from '../ui/api'
 import { Isle } from '../ui/Isle'
-import { Act, Problem } from '../ui/parts'
+import { Act, Opening, Problem } from '../ui/parts'
 import { smooth } from '../ui/smooth'
 import { Dashboard } from './Dashboard'
 import { Door } from './Door'
@@ -12,6 +12,7 @@ export default function App() {
   const [state, setState] = useState<'loading' | 'out' | 'in' | 'off' | 'error'>('loading')
   const [demo, setDemo] = useState<any>(null)
   const [fault, setFault] = useState<unknown>(null)
+  const leaving = useRef(false), [thrown, setThrown] = useState(false) // signed out on purpose, or by the server
 
   const load = useCallback(async () => {
     try {
@@ -21,7 +22,8 @@ export default function App() {
       if (e.code === 'signed_out') {
         const s = await get('status').catch(() => null)
         setDemo(s?.demo?.client ?? null)
-        smooth(() => { setData(null); setState('out') })
+        smooth(() => { setThrown(state === 'in' && !leaving.current); setData(null); setState('out') }, true, () => scrollTo(0, 0))
+        leaving.current = false
       } else if (e.code === 'not_open') setState('off')
       else { setFault(e); setState((s) => (s === 'in' ? s : 'error')); if (state === 'in') throw e }
     }
@@ -46,8 +48,8 @@ export default function App() {
   if (state === 'loading') return <Waiting />
   if (state === 'off') return <Shut><h1>{t('not_open')}</h1></Shut>
   if (state === 'error') return <Shut><Problem>{wrong(t, fault)}</Problem><Act run={load}>{t('retry')}</Act></Shut>
-  if (state === 'out') return <Door demo={demo} onIn={load} />
-  return <Dashboard data={data} load={load} put={put} onOut={async () => { await post('client.signout').catch(() => {}); history.replaceState(null, '', location.pathname); await load() }} />
+  if (state === 'out') return <Door demo={demo} out={thrown} onIn={load} />
+  return <Dashboard data={data} load={load} put={put} onOut={async () => { leaving.current = true; await post('client.signout').catch(() => {}); history.replaceState(null, '', location.pathname); await load() }} />
 }
 
 const Shut = ({ children }: { children: React.ReactNode }) => <main className="shut"><Isle /><section className="door-card">{children}</section></main>
@@ -55,7 +57,8 @@ const Shut = ({ children }: { children: React.ReactNode }) => <main className="s
 /** The shape of the first screen, so nothing jumps when the real one takes its place. */
 const Waiting = () => (
   <div className="desk" aria-busy="true">
-    <header className="top" />
+    <header className="top"><span className="mark">b<i>.</i></span></header>
+    <Opening text={t('loading')} />
     <main className="home ghost"><div className="hero-isle" /><div className="panel" />{[1, 2, 3].map((n) => <div key={n} className="card" />)}</main>
   </div>
 )

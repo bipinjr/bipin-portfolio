@@ -2,7 +2,7 @@ import Anthropic from '@anthropic-ai/sdk'
 import { betaJSONSchemaOutputFormat } from '@anthropic-ai/sdk/helpers/beta/json-schema'
 import { check, isId, type Kind, type Rules } from '../shared/fields.js'
 import { save } from './client.js'
-import { asAdmin, asClient, mode, rows } from './db.js'
+import { aiReady, asAdmin, asClient, rows } from './db.js'
 import { Fail, need } from './fail.js'
 import { keyed } from './secrets.js'
 
@@ -12,9 +12,6 @@ import { keyed } from './secrets.js'
 export const MODEL = 'claude-opus-5-6'
 /** Held against the month's limit while Claude works, then replaced by what it really cost. US cents. */
 const RESERVE = 20
-
-/** Off until the key is set. The demo is open to anyone with the link, so it never spends money unless a test asks. */
-export const aiReady = () => !!process.env.ANTHROPIC_API_KEY && (mode() === 'live' || process.env.PORTAL_AI_DEMO === '1')
 
 const answer = betaJSONSchemaOutputFormat({
   type: 'object', additionalProperties: false, required: ['changes', 'note'],

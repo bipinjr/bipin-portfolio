@@ -40,9 +40,9 @@ function useStep() {
   return { page, step }
 }
 
-export function Door({ demo, onIn }: { demo: any; onIn: () => Promise<void> }) {
+export function Door({ demo, out, onIn }: { demo: any; out?: boolean; onIn: () => Promise<void> }) {
   const [phone, setPhone] = useState(''), [code, setCode] = useState('')
-  const [busy, setBusy] = useState(false), [fault, setFault] = useState<unknown>(null)
+  const [busy, setBusy] = useState(false), [fault, setFault] = useState<unknown>(out ? { code: 'signed_out' } : null)
   const { page, step } = useStep()
   const now = step ? STEPS[step - 1] : null
   const to = (el: Element | null | undefined) => el?.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: matchMedia('(min-width: 60rem)').matches ? 'center' : 'start' })

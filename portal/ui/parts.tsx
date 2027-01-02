@@ -63,6 +63,10 @@ export function Sheet({ title, onClose, children, closeWord = 'Close' }: { title
   )
 }
 
+/** Shown while the first screen is on its way. The second line comes only when it takes a while. The same words are
+ *  in the page itself, so they are there before any of this code is. */
+export const Opening = ({ text }: { text: string }) => <div className="opening" role="status"><p>{text}</p><i /><small>Still opening. The first visit takes a little longer.</small></div>
+
 /** A short message at the bottom that leaves by itself. */
 export function Toast({ text, onGone }: { text: string; onGone: () => void }) {
   useEffect(() => { const t = setTimeout(onGone, 5000); return () => clearTimeout(t) }, [text])

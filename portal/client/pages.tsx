@@ -1,4 +1,4 @@
-import { InvoiceButtons, invoiceState } from '../ui/Invoice'
+import { InvoiceButtons } from '../ui/Invoice'
 import { Poster, Report } from './Extras'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { post, rupees, send, shrink, when } from '../ui/api'
@@ -230,18 +230,19 @@ export function Website({ t, data, load, put, say, site }: Props) {
 }
 
 export function Payments({ t, data }: Props) {
-  const of = (...s: string[]) => data.charges.filter((c: any) => s.includes(c.status))
-  const list = (title: string, items: any[], line: (c: any) => string) => items.length > 0 && (
-    <section className="panel"><h2>{title}</h2><ul className="money">{items.map((c) => <li key={c.id}><span>{c.label}{line(c) && <small>{line(c)}</small>}</span><b>{rupees(c.amount_paise)}</b></li>)}</ul></section>
-  )
-  const due = of('due')
+  const of = (status: string) => data.charges.filter((c: any) => c.status === status)
+  const live = (c: any) => data.invoices.find((i: any) => i.charge_id === c.id && !i.cancelled_on)
+  // Each bill is listed once, with its invoice beside it.
+  const row = (c: any, line: string) => { const inv = live(c); return <li key={c.id}><span>{c.label}<small>{[line, inv && t('inv_no', { n: inv.number })].filter(Boolean).join(', ')}</small>{inv && <span className="row"><InvoiceButtons inv={inv} charges={data.charges} /></span>}</span><b>{rupees(c.amount_paise)}</b></li> }
+  const list = (title: string, items: any[], line: (c: any) => string) => items.length > 0 && <section className="panel"><h2>{title}</h2><ul className="money">{items.map((c) => row(c, line(c)))}</ul></section>
+  const due = of('due'), old = data.invoices.filter((i: any) => i.cancelled_on)
   return (
     <div className="pair">
-      {data.invoices.length > 0 && <section className="panel"><h2>Invoices</h2><ul className="money">{data.invoices.map((i: any) => <li key={i.id}><span>{i.data.label}<small>No. {i.number} · {invoiceState(i, data.charges)}</small><span className="row"><InvoiceButtons inv={i} charges={data.charges} /></span></span><b>{rupees(i.data.amount_paise)}</b></li>)}</ul></section>}
-      <section className="panel">{due.length ? <><h2>{t('owed')}</h2><ul className="money big">{due.map((c: any) => <li key={c.id}><span>{c.label}{c.due_on && <small>{t('due', { date: when(c.due_on) })}</small>}</span><b>{rupees(c.amount_paise)}</b></li>)}</ul><p className="help">{t('pay_note')}</p></> : <p className="lead">{t('no_charges')}</p>}</section>
+      <section className="panel">{due.length ? <><h2>{t('owed')}</h2><ul className="money big">{due.map((c: any) => row(c, c.due_on ? t('due', { date: when(c.due_on) }) : ''))}</ul><p className="help">{t('pay_note')}</p></> : <p className="lead">{t('no_charges')}</p>}</section>
       {list(t('agreed'), of('agreed'), () => '')}
       {data.renewals.length > 0 && <section className="panel"><h2>{t('renewals')}</h2><ul className="money">{data.renewals.map((r: any) => <li key={r.id}><span>{r.label}<small>{t('renews', { date: when(r.renews_on) })}</small></span>{r.amount_paise && <b>{rupees(r.amount_paise)}</b>}</li>)}</ul></section>}
       {list(t('paid'), of('paid'), (c) => t('paid_on', { date: when(c.paid_on) }))}
+      {old.length > 0 && <section className="panel"><h2>{t('inv_old')}</h2><ul className="money">{old.map((i: any) => <li key={i.id}><span>{i.data.label}<small>{t('inv_no', { n: i.number })}. {i.cancel_reason}</small><span className="row"><InvoiceButtons inv={i} charges={data.charges} /></span></span><b>{rupees(i.data.amount_paise)}</b></li>)}</ul></section>}
     </div>
   )
 }

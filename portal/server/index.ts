@@ -1,8 +1,8 @@
 import { isId } from '../shared/fields.js'
 import * as admin from './admin.js'
 import * as client from './client.js'
-import { asClient, mode } from './db.js'
-import { aiReady, ask } from './ask.js'
+import { waitUntil } from '@vercel/functions'
+import { aiReady, asClient, mode, wake } from './db.js'
 import { Fail, need } from './fail.js'
 import { runJobs, sendAlerts } from './jobs.js'
 import { checkLive } from './publish.js'
@@ -48,7 +48,11 @@ async function route(r: Request, url: URL, ip: string): Promise<Response> {
   if (now === 'off') return what === 'status' ? json({ mode: now }) : json({ error: 'not_open' }, 503)
 
   if (r.method === 'GET') {
-    if (what === 'status') return json({ mode: now, ...(now === 'demo' ? { demo: await (await import('./demo.js')).demoSignIns() } : { setup: await needsAdmin() }) })
+    if (what === 'status') {
+      if (now !== 'demo') return json({ mode: now, setup: await needsAdmin() })
+      waitUntil(wake()) // the made-up database gets ready while the sign-in page is being read
+      return json({ mode: now, demo: (await import('./demo.js')).demoSignIns() })
+    }
     if (what === 'jobs') {
       const key = process.env.CRON_SECRET
       if (!key || !same(r.headers.get('authorization') ?? '', `Bearer ${key}`)) return json({ error: 'signed_out' }, 401)
@@ -119,7 +123,7 @@ async function route(r: Request, url: URL, ip: string): Promise<Response> {
   if (area === 'client') {
     if (!mine) throw new Fail(401, 'signed_out')
     if (name === 'upload') return json(await client.upload(sha256(mine), { site: p.get('site'), need: p.get('need'), name: p.get('name') }, await bytesOf(r)))
-    if (name === 'prompt') return json(await ask(sha256(mine), await bodyOf(r)))
+    if (name === 'prompt') return json(await (await import('./ask.js')).ask(sha256(mine), await bodyOf(r)))
     if (!client.clientActions.includes(name)) throw new Fail(404, 'not_found')
     const out = await client.act(sha256(mine), name, await bodyOf(r))
     if (client.tellsBipin.has(name)) await sendAlerts().catch((e) => console.error('alerts', e)) // it stays queued for the next run

@@ -19,6 +19,9 @@ export const mode = (): 'live' | 'demo' | 'off' =>
       ? 'demo'
       : 'off'
 
+/** The prompt editor is off until the key is set. The demo is open to anyone with the link, so it never spends money unless a test asks. */
+export const aiReady = () => !!process.env.ANTHROPIC_API_KEY && (mode() === 'live' || process.env.PORTAL_AI_DEMO === '1')
+
 const store = globalThis as { portalDb?: Promise<Run> }
 
 async function live(): Promise<Run> {
@@ -44,20 +47,31 @@ async function live(): Promise<Run> {
   }
 }
 
+const one = () => ({ get: async () => null, set: async () => {}, delete: async () => {} })
+
 async function demo(): Promise<Run> {
   const { PGlite } = await import('@electric-sql/pglite')
   const db = new PGlite()
   await db.exec(await readFile(join(process.cwd(), 'portal/db/schema.sql'), 'utf8'))
-  process.env.PORTAL_SECRET ||= 'made-up secret for the demo database only'
   const { seed } = await import('./demo.js')
-  await seed(async (sql, params) => (await db.query(sql, params)).rows)
+  const { Shared } = await import('./shared.js')
+  // On Vercel the servers share one set of rows, new for every version of the site. Anywhere else there is only one server.
+  const box = process.env.VERCEL ? (await import('@vercel/functions')).getCache({ namespace: 'bipin-portfolio-client-area' }) : one()
+  const shared = new Shared(db, box, `demo:${process.env.VERCEL_GIT_COMMIT_SHA ?? 'local'}`)
+  await shared.run(async (tx) => {
+    const q: Query = async (sql, params) => (await tx.query(sql, params)).rows
+    if (!(await q('select 1 from portal.admins')).length) await seed(q)
+  })
   return (role, session, work) =>
-    db.transaction(async (tx) => {
+    shared.run(async (tx) => {
       await tx.query(`set local role ${role}`)
       await tx.query("select set_config('portal.session', $1, true)", [session])
       return work(async (sql, params) => (await tx.query(sql, params)).rows)
     })
 }
+
+/** Starts the database before anyone needs it, so signing in does not have to wait for it. */
+export const wake = () => open().then(() => {}, () => {})
 
 const open = () => {
   store.portalDb ??= (mode() === 'live' ? live() : demo()).catch((e) => {

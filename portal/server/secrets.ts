@@ -1,8 +1,9 @@
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, randomInt, scrypt, timingSafeEqual } from 'node:crypto'
+import { mode } from './db.js'
 
 // PORTAL_SECRET lives in the host's settings, never in the database, so a copy of the database alone is not enough to test codes.
 const secret = () => {
-  const s = process.env.PORTAL_SECRET
+  const s = process.env.PORTAL_SECRET || (mode() === 'demo' ? 'made-up secret for the demo database only' : '')
   if (!s || s.length < 32) throw new Error('PORTAL_SECRET is missing or shorter than 32 characters')
   return s
 }

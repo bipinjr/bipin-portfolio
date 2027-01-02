@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { profile } from '../../src/data/profile'
 import { KINDS, limitOf } from '../shared/fields'
 import { t, loginMessage } from '../client/words'
 import { get, post, rupees, when } from '../ui/api'
 import { InvoiceButtons, invoiceState } from '../ui/Invoice'
-import { Act, Edit, Hold, Picture, Problem, Sheet, Toast, Value } from '../ui/parts'
+import { Act, Edit, Hold, Opening, Picture, Problem, Sheet, Toast, Value } from '../ui/parts'
 import { smooth } from '../ui/smooth'
 
 const SAYS: Record<string, string> = {
@@ -28,10 +29,10 @@ export default function App() {
   const [demo, setDemo] = useState<any>(null), [setup, setSetup] = useState(false), [fault, setFault] = useState<unknown>(null)
   const [home, setHome] = useState<any>(null), [one, setOne] = useState<any>(null)
   const [at, setAt] = useState(location.hash.slice(1)), [toast, setToast] = useState(''), [login, setLogin] = useState<any>(null)
-  const id = at.startsWith('client/') ? at.split('/')[1] : null
+  const id = at.startsWith('client/') ? at.split('/')[1] : null, mine = at === 'business'
 
   const fail = useCallback(async (e: any) => {
-    if (e.code === 'signed_out') { const s = await get('status').catch(() => null); setDemo(s?.demo?.admin ?? null); setSetup(!!s?.setup); smooth(() => { setHome(null); setOne(null); setState('out') }) }
+    if (e.code === 'signed_out') { const s = await get('status').catch(() => null); setDemo(s?.demo?.admin ?? null); setSetup(!!s?.setup); smooth(() => { setHome(null); setOne(null); setState('out') }, true, () => scrollTo(0, 0)) }
     else if (e.code === 'not_open') setState('off')
     else { setFault(e); setState((s) => (s === 'in' ? s : 'error')) }
   }, [])
@@ -46,6 +47,7 @@ export default function App() {
   }, [id, fail])
   useEffect(() => { const f = () => setAt(location.hash.slice(1)); addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
   useEffect(() => { load(id, true); scrollTo({ top: 0 }) }, [id])
+  useEffect(() => { scrollTo({ top: 0 }) }, [mine])
   // What a client just sent shows as soon as Bipin changes tab or comes back to the page.
   const opened = useRef(at)
   useEffect(() => { if (state === 'in' && at !== opened.current) load(); opened.current = at }, [at])
@@ -64,30 +66,33 @@ export default function App() {
   }
   const quick: Run = (name, body, told) => run(name, body, told).catch((e) => { setToast(say(e)); return null })
 
-  if (state === 'loading') return <main className="shut"><Picture of="admin" /></main>
+  if (state === 'loading') return <main className="shut"><Picture of="admin" /><Opening text="Opening admin" /></main>
   if (state === 'off') return <main className="shut"><Picture of="admin" /><section className="door-card"><h1>Admin is not open yet</h1><p>No database is connected to this site.</p></section></main>
   if (state === 'error') return <main className="shut"><Picture of="admin" /><section className="door-card"><Problem>{say(fault)}</Problem><Act run={() => load()}>Try again</Act></section></main>
   if (state === 'out') return setup ? <Setup onIn={() => { setSetup(false); return load(id, true) }} /> : <Door demo={demo} onIn={() => load(id, true)} />
   const count = home.reviews.filter((r: any) => r.status === 'waiting').length + home.waiting.length + home.answered.length + home.requests.length + home.down.length + home.sending.filter((v: any) => v.status === 'failed' || v.delivery === 'manual').length
   return (
-    <div className="office">
+    <div className="office" data-open={id || mine || undefined}>
       <aside className="rail">
         <Picture of="admin" className="rail-pic" />
         <h1>Clients</h1>
         <nav aria-label="Clients">
-          <a href="#todo" aria-current={!id ? 'page' : undefined}>To do <b>{count || ''}</b></a>
+          <a href="#todo" aria-current={!id && !mine ? 'page' : undefined}>To do <b>{count || ''}</b></a>
           {home.clients.map((c: any) => <a key={c.id} href={`#client/${c.id}`} aria-current={id === c.id ? 'page' : undefined} data-quiet={c.status !== 'active' || undefined}><span>{c.name}<small>{c.status !== 'active' ? c.status : c.down ? 'Site is down' : c.stage}</small></span><b>{c.waiting || ''}</b></a>)}
         </nav>
-        <a className="b b-quiet" href="#business" aria-current={at === 'business' ? 'page' : undefined}>My details</a>
+        <a className="b b-quiet" href="#business" aria-current={mine ? 'page' : undefined}>My details</a>
         <AddClient run={run} />
         <Act kind="quiet" run={() => post('admin.signout').then(() => load(null))}>Sign out</Act>
       </aside>
-      <main className="page">{id ? (one?.client.id === id ? <Client key={id} d={one} run={run} quick={quick} ready={home.publishReady} /> : <p className="faint">Opening</p>) : at === 'business' ? <Business b={home.business} run={run} /> : <Todo h={home} quick={quick} run={run} />}</main>
+      <main className="page">{id ? (one?.client.id === id ? <Client key={id} d={one} run={run} quick={quick} ready={home.publishReady} /> : <p className="faint">Opening</p>) : mine ? <Business b={home.business} run={run} /> : <Todo h={home} quick={quick} run={run} />}</main>
       {toast && <Toast text={toast} onGone={() => setToast('')} />}
       {login && <NewCode l={login} onClose={() => setLogin(null)} />}
     </div>
   )
 }
+
+/** What clients' WhatsApp button uses until another number is typed here. */
+const sitePhone = profile.whatsapp?.replace(/^(91)(\d{5})(\d{5})$/, '+$1 $2 $3')
 
 function Business({ b, run }: { b: any; run: Run }) {
   const rows = [['name', 'Your name or trade name'], ['address', 'Address'], ['phone', 'Phone'], ['email', 'Email'], ['pan', 'PAN'], ['pay_to', 'How to pay you'], ['whatsapp', 'WhatsApp number for clients']]
@@ -95,7 +100,7 @@ function Business({ b, run }: { b: any; run: Run }) {
     <section>
       <h2 className="title">My details</h2>
       <p className="help">Your details go on new invoices. Only the name is needed. Invoices already made keep the details they had.</p>
-      <dl className="details">{rows.map(([k, n]) => <div key={k}><dt>{n}</dt><dd>{b[k] || <span className="faint">Not added</span>}</dd></div>)}</dl>
+      <dl className="details">{rows.map(([k, n]) => <div key={k}><dt>{n}</dt><dd>{b[k] || (k === 'whatsapp' && sitePhone ? <>{sitePhone}<small>From your portfolio. Edit to use a different one.</small></> : <span className="faint">Not added</span>)}</dd></div>)}</dl>
       <Form kind="main" open="Edit details" title="My details" go="Save" save={(v) => run('business.save', v, 'Saved')} asks={rows.map(([k, n]) => ({ name: k, label: n, value: b[k], optional: k !== 'name', ...(k === 'address' || k === 'pay_to' ? { type: 'area' as const } : {}), ...(k === 'pay_to' ? { help: 'UPI ID or bank details. Shown on unpaid invoices.' } : {}), ...(k === 'whatsapp' ? { help: 'Clients get a button that opens a chat with this number. Leave it empty to use the number on your portfolio.' } : {}) }))} />
     </section>
   )
@@ -383,12 +388,12 @@ function Progress({ d, run, quick, site, here }: P) {
     <>
       <section>
         <h3>Progress</h3>
-        <ul className="money">{d.stages.filter(here).map((s: any) => <li key={s.id}><span>{s.title}<small>{s.state === 'done' ? `Done ${s.done_on ? when(s.done_on) : ''}` : s.state === 'doing' ? 'Happening now' : 'Not started'}</small></span><span className="row"><Act run={() => quick('stage.save', { ...s, state: next[s.state] })}>{go[s.state]}</Act><Form kind="quiet" open="Rename" title="Rename" go="Save" save={(v) => run('stage.save', { ...s, ...v })} asks={[{ name: 'title', label: 'Name', value: s.title }]} /><Act kind="quiet" run={() => quick('stage.drop', { id: s.id })}>Remove</Act></span></li>)}</ul>
+        <ul className="money">{d.stages.filter(here).map((s: any) => <li key={s.id}><span>{s.title}<small>{s.state === 'done' ? `Done ${s.done_on ? when(s.done_on) : ''}` : s.state === 'doing' ? 'Happening now' : 'Not started'}</small></span><span className="row"><Act run={() => quick('stage.save', { ...s, state: next[s.state] })}>{go[s.state]}</Act><Form kind="quiet" open="Rename" title="Rename" go="Save" save={(v) => run('stage.save', { ...s, ...v })} asks={[{ name: 'title', label: 'Name', value: s.title }]} /><Form danger kind="quiet" open="Remove" title={`Remove ${s.title}?`} go="Remove" asks={[]} save={() => run('stage.drop', { id: s.id }, 'Removed')}><p>The client no longer sees this stage. It cannot be brought back, only added again.</p></Form></span></li>)}</ul>
         <Form open="Add a stage" title="Add a stage" go="Add" save={(v) => run('stage.add', { site: site.id, ...v })} asks={[{ name: 'title', label: 'Name' }]} />
       </section>
       <section>
         <h3>Notes to the client</h3>
-        <ul className="notes">{d.updates.filter(here).map((u: any) => <li key={u.id}><p>{u.body}</p><small>{when(u.created_at)}</small> <Act kind="quiet" run={() => quick('update.drop', { id: u.id })}>Remove</Act></li>)}</ul>
+        <ul className="notes">{d.updates.filter(here).map((u: any) => <li key={u.id}><p>{u.body}</p><small>{when(u.created_at)}</small><div className="row"><Form danger kind="quiet" open="Remove" title={`Remove this note?`} go="Remove" asks={[]} save={() => run('update.drop', { id: u.id }, 'Removed')}><p>The client can no longer read it. It cannot be brought back.</p></Form></div></li>)}</ul>
         <Form open="Write a note" title="Write a note" go="Post" save={(v) => run('update.add', { site: site.id, ...v }, 'Posted')} asks={[{ name: 'body', label: 'What is new', type: 'area' }]} />
       </section>
       <section>
@@ -440,7 +445,7 @@ function Money({ d, run, quick, site, here }: P) {
       </section>
       <section>
         <h3>Renewals</h3>
-        <ul className="money">{d.renewals.filter(here).map((r: any) => <li key={r.id}><span>{r.label}<small>{when(r.renews_on)}</small><span className="row"><Act run={() => quick('renewal.renewed', { id: r.id }, 'Moved to next year')}>Renewed for a year</Act><Act kind="quiet" run={() => quick('renewal.drop', { id: r.id })}>Remove</Act></span></span>{r.amount_paise && <b>{rupees(r.amount_paise)}</b>}</li>)}</ul>
+        <ul className="money">{d.renewals.filter(here).map((r: any) => <li key={r.id}><span>{r.label}<small>{when(r.renews_on)}</small><span className="row"><Act run={() => quick('renewal.renewed', { id: r.id }, 'Moved to next year')}>Renewed for a year</Act><Form danger kind="quiet" open="Remove" title={`Remove ${r.label}?`} go="Remove" asks={[]} save={() => run('renewal.drop', { id: r.id }, 'Removed')}><p>The client no longer sees it, and you get no more reminders for it.</p></Form></span></span>{r.amount_paise && <b>{rupees(r.amount_paise)}</b>}</li>)}</ul>
         <Form open="Add a renewal" title="Add a renewal" go="Add" save={(v) => run('renewal.add', { site: site.id, ...v })} asks={[{ name: 'kind', label: 'What renews', type: 'pick', options: [['domain', 'Domain'], ['hosting', 'Hosting'], ['care', 'Care plan'], ['other', 'Something else']] }, { name: 'label', label: 'Name', help: 'For example, the domain itself' }, { name: 'renews_on', label: 'Renews on', type: 'date' }, { name: 'amount', label: 'Amount in rupees', type: 'number', optional: true }]} />
         <p className="help">You are reminded 30 days, 7 days and 1 day before.</p>
       </section>

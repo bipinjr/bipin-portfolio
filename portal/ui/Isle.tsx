@@ -28,6 +28,13 @@ type Pt = [number, number]
 const AT = Object.fromEntries(PLACES.map((p) => { const a = p.at ?? [50, 50], b = p.end ?? a; return [p.id, [(a[0] + b[0]) / 200, (a[1] + b[1]) / 200] as Pt] })) as Record<Spot, Pt>
 export const hostOf = (s: Spot) => PLACES.find((p) => p.id === s)!.host
 
+/** The time of day, kept up to date while the page is open. */
+export function useTime() {
+  const [time, setTime] = useState(timeNow)
+  useEffect(() => { const id = setInterval(() => setTime(timeNow()), 60_000); return () => clearInterval(id) }, [])
+  return time
+}
+
 type Props = {
   focus?: Spot | Pt; close?: boolean; className?: string; children?: ReactNode
   pins?: { spot: Spot; label: string; on?: boolean; go?: () => void }[]
@@ -38,8 +45,7 @@ type Props = {
 export function Isle({ focus = [0.52, 0.5], close, className = '', pins = [], routes = [], say, children }: Props) {
   const frame = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState<Pt>([0, 0])
-  const [time, setTime] = useState(timeNow)
-  useEffect(() => { const id = setInterval(() => setTime(timeNow()), 60_000); return () => clearInterval(id) }, [])
+  const time = useTime()
   const [moves] = useState(() => !still() && !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData)
   useEffect(() => {
     const el = frame.current!

@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom'
 import { profile } from '../../src/data/profile'
 import { post, rupees, when } from '../ui/api'
 import { Act, Icon, Toast } from '../ui/parts'
-import { hostOf, Isle } from '../ui/Isle'
+import { hostOf, Isle, useTime } from '../ui/Isle'
 import { smooth, still } from '../ui/smooth'
 import { Arrow, Title } from './Door'
 import { Approved, Install, LaunchDay, Review, Tour, useTour } from './Extras'
@@ -108,17 +108,18 @@ function Home({ data, load, put, say, site, go, card, open, title, onOut, sites 
   const health = site?.down_since ? 'down' : site?.checked_at && Date.now() - Date.parse(site.checked_at) < 7_200_000 ? 'ok' : null
   const facts: Record<Exclude<PlaceId, 'home'>, string> = {
     website: waiting ? t('c_waiting', { n: waiting }) : data.fields.filter(mine).length === 1 ? t('c_fields_1') : t('c_fields', { n: data.fields.filter(mine).length }),
-    progress: stage ? `${stageName(stage, t)}: ${t('stage_doing')}` : '',
+    progress: stage ? `${stageName(stage, t)}: ${t('stage_doing')}` : data.stages.some(mine) && data.stages.filter(mine).every((s: any) => s.state === 'done') ? t('c_done') : '',
     needs: needs === 0 ? t('c_needs_0') : needs === 1 ? t('c_needs_1') : t('c_needs', { n: needs }),
     visits: visits ? `${t('visits_h')}: ${t('visits', { n: visits })}` : t('visits_none'),
     payments: due.length ? t('c_due', { amount: rupees(due.reduce((n: number, c: any) => n + c.amount_paise, 0)) }) : renewal ? `${renewal.label}: ${t('renews', { date: when(renewal.renews_on) })}` : t('no_charges'),
     ask: t('c_ask'),
   }
   const chat = (data.whatsapp || profile.whatsapp).replace(/\D/g, '')
+  const time = useTime()
   const tour = useTour(data.client.id)
   const at = tour.stop && PLACES[tour.stop]
   return (
-    <main className="home">
+    <main className="home" data-time={time}>
       <div className="hero-isle" style={named(!card, 'place')}>
         <Isle pins={(Object.keys(PLACES) as Exclude<PlaceId, 'home'>[]).map((p) => ({ spot: PLACES[p].spot, label: t(PLACES[p].word), go: () => open(p) }))} focus={at ? at.spot : undefined} say={at ? { spot: at.spot, line: t(at.say) } : { spot: 'plaza', line: t(matchMedia('(max-width: 59.99rem)').matches ? 'say_home_phone' : 'say_home') }} />
       </div>
@@ -139,7 +140,7 @@ function Home({ data, load, put, say, site, go, card, open, title, onOut, sites 
       </section>
       {(Object.keys(PLACES) as Exclude<PlaceId, 'home'>[]).map((p) => (
         <button key={p} type="button" className={`card card-${p}`} onClick={() => open(p)} onPointerMove={tilt} onPointerLeave={flat}>
-          <span className="card-pic" style={named(card === p, 'place')}><img src={PLACES[p].picture} alt="" loading="lazy" style={{ objectPosition: PLACES[p].at }} /></span>
+          <span className="card-pic" style={named(card === p, 'place')}><img src={PLACES[p].picture} alt="" loading="lazy" style={{ objectPosition: PLACES[p].at }} /><i className="sky" /></span>
           <span className="card-text" style={named(card === p, 'place-body')}><small>{hostOf(PLACES[p].spot).name}</small><b>{t(PLACES[p].word)}</b><span>{facts[p]}</span><Arrow /></span>
         </button>
       ))}

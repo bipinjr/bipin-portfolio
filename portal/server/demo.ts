@@ -2,21 +2,19 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { file } from './admin.js'
 import { asAdmin, rows, type Query } from './db.js'
-import { hash, newTotpSecret, seal, totpNow, unseal } from './secrets.js'
+import { hash, seal, totpNow } from './secrets.js'
 
 // Made-up clients for previews and development. This is never used once a real database is connected.
 // Their numbers cannot exist: Indian mobile numbers start with 6 to 9.
 
 const ADMIN_PASSWORD = 'island-demo'
+const ADMIN_APP = 'MADEUPDEMOKEY234MADEUPDEMOKEY234' // the same on every server, and shown on the preview's own sign-in page
 const PEOPLE = { asha: { phone: '+910000000001', code: 'ASHA2345' }, ravi: { phone: '+910000000002', code: 'RAVI2345' } }
 
-export async function demoSignIns() {
-  const [a] = await asAdmin((q) => q('select totp_secret from portal.admins'))
-  return { client: { phone: '00000 00001', code: 'ASHA-2345' }, admin: { password: ADMIN_PASSWORD, code: totpNow(unseal(a.totp_secret)) } }
-}
+export const demoSignIns = () => ({ client: { phone: '00000 00001', code: 'ASHA-2345' }, admin: { password: ADMIN_PASSWORD, code: totpNow(ADMIN_APP) } })
 
 export async function seed(q: Query) {
-  await q("insert into portal.admins (name, email, password_hash, totp_secret) values ('Bipin', 'owner@example.com', $1, $2)", [await hash(ADMIN_PASSWORD), seal(newTotpSecret())])
+  await q("insert into portal.admins (name, email, password_hash, totp_secret) values ('Bipin', 'owner@example.com', $1, $2)", [await hash(ADMIN_PASSWORD), seal(ADMIN_APP)])
   // The same ids every time: a preview runs on several servers, each with its own copy, and a link has to open on any of them.
   let n = 0
   const same = () => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`
